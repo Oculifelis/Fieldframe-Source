@@ -37,6 +37,9 @@ public final class LogicBehaviors {
                 ctx.emit("channel_out", v);
                 out = 0;
                 ctx.setStatus(on(v));
+                // World redstone only changes with a neighbour update, which wakes every module (ChassisCore#wakeAll);
+                // the core keeps driving the emitted value while this sleeps. The 20-tick re-check is a safety net.
+                ctx.sleep(20);
             } else {
                 int v = Math.max(0, ctx.signal("channel_in"));
                 if (!ctx.config().bool("analog")) {

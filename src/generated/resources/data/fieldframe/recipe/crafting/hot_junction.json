@@ -6,7 +6,7 @@
       "item": "fieldframe:blank_module"
     },
     {
-      "item": "minecraft:copper_ingot"
+      "tag": "c:ingots/bronze"
     },
     {
       "item": "minecraft:iron_ingot"

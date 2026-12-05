@@ -1,0 +1,123 @@
+package dev.fieldframe.neoforge.recipe;
+
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
+import dev.fieldframe.api.id.FfId;
+import dev.fieldframe.core.material.RecipeFilters;
+import dev.fieldframe.core.material.RecipeFolds;
+import dev.fieldframe.neoforge.Fieldframe;
+import dev.fieldframe.neoforge.registry.FfContent;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Reads other mods' machine recipes named in the fold table ({@link RecipeFolds}, {@code fieldframe/recipe_folds}) from
+ * the loaded recipes and turns them into Fieldframe recipes, so Railcraft's crusher, coke oven and blast furnace recipes
+ * run in the Crusher, Pyrolyzer and Heater. Each recipe is encoded with its own codec, so its load conditions
+ * and pack edits apply. A type whose mod is not installed is skipped, so nothing happens without that mod.
+ */
+public final class RecipeFoldMirror {
+    public record Folded(RecipeFolds.Fold fold, RecipeHolder<FfProcessRecipe> holder) {
+    }
+
+    private RecipeFoldMirror() {
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static List<Folded> read(RecipeManager map, HolderLookup.Provider registries) {
+        List<Folded> out = new ArrayList<>();
+        if (map == null) {
+            return out;
+        }
+        var ops = registries.createSerializationContext(JsonOps.INSTANCE);
+        RecipeFolds.Lookup lookup = lookup(registries);
+        for (RecipeFolds.Fold f : RecipeFolds.all()) {
+            ResourceLocation typeId = ResourceLocation.tryParse(f.type());
+            RecipeType type = typeId == null ? null : BuiltInRegistries.RECIPE_TYPE.getOptional(typeId).orElse(null);
+            if (type == null) {
+                continue;
+            }
+            String serializer = FfContent.PROCESS_SERIALIZERS.containsKey(f.family().path()) && f.family().namespace().equals(Fieldframe.MOD_ID)
+                    ? f.family().path() : "process";
+            int skipped = 0;
+            for (Object raw : map.getAllRecipesFor(type)) {
+                RecipeHolder<?> holder = (RecipeHolder<?>) raw;
+                String srcId = holder.id().toString();
+                try {
+                    FfId ffId = RecipeFolds.foldedId(f, srcId);
+                    ResourceLocation rl = ResourceLocation.fromNamespaceAndPath(ffId.namespace(), ffId.path());
+                    if (map.byKey(rl).isPresent() || RecipeFilters.removed(ffId, f.family())) {
+                        continue;
+                    }
+                    JsonObject src = Recipe.CODEC.encodeStart(ops, holder.value()).getOrThrow().getAsJsonObject();
+                    JsonObject ff = RecipeFolds.convert(f, src, lookup);
+                    FfProcessRecipe r = FfContent.PROCESS_SERIALIZERS.get(serializer).get().codec().codec().parse(ops, ff).getOrThrow();
+                    out.add(new Folded(f, new RecipeHolder<>(rl, r)));
+                } catch (RuntimeException e) {
+                    skipped++;
+                    Fieldframe.LOG.debug("Fieldframe: {} recipe {} not folded: {}", f.type(), srcId, e.getMessage());
+                }
+            }
+            if (skipped > 0) {
+                Fieldframe.LOG.info("Fieldframe: {} {} recipes could not be folded into {}", skipped, f.type(), f.family());
+            }
+        }
+        return out;
+    }
+
+    /** Another mod's recipe as its own JSON (tests), or null when it is not loaded. */
+    public static JsonObject describe(net.minecraft.server.level.ServerLevel level, String recipeId) {
+        ResourceLocation id = ResourceLocation.tryParse(recipeId);
+        RecipeHolder<?> holder = id == null ? null : level.getRecipeManager().byKey(id).orElse(null);
+        if (holder == null) {
+            return null;
+        }
+        return Recipe.CODEC.encodeStart(level.registryAccess().createSerializationContext(JsonOps.INSTANCE), holder.value())
+                .getOrThrow().getAsJsonObject();
+    }
+
+    static RecipeFolds.Lookup lookup(HolderLookup.Provider registries) {
+        var items = registries.lookupOrThrow(Registries.ITEM);
+        return new RecipeFolds.Lookup() {
+            @Override
+            public String resultKey() {
+                return "id";
+            }
+
+            @Override
+            public String firstInTag(String tag) {
+                ResourceLocation id = ResourceLocation.tryParse(tag);
+                if (id == null) {
+                    return null;
+                }
+                return items.get(TagKey.create(Registries.ITEM, id))
+                        .flatMap(set -> set.stream().findFirst())
+                        .flatMap(h -> h.unwrapKey())
+                        .map(k -> k.location().toString())
+                        .orElse(null);
+            }
+
+            @Override
+            public boolean itemExists(String id) {
+                ResourceLocation rl = ResourceLocation.tryParse(id);
+                return rl != null && BuiltInRegistries.ITEM.containsKey(rl);
+            }
+
+            @Override
+            public boolean fluidExists(String id) {
+                ResourceLocation rl = ResourceLocation.tryParse(id);
+                return rl != null && BuiltInRegistries.FLUID.containsKey(rl);
+            }
+        };
+    }
+}

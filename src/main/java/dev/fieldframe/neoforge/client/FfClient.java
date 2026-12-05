@@ -47,6 +47,21 @@ public final class FfClient {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_EQUAL, "key.categories.fieldframe");
     public static final KeyMapping RADIUS_DOWN = new KeyMapping("key.fieldframe.exchanger_radius_down", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_MINUS, "key.categories.fieldframe");
+    public static final KeyMapping EXCHANGER_SCREEN = new KeyMapping("key.fieldframe.exchanger_screen", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_COMMA, "key.categories.fieldframe");
+    public static final KeyMapping EXCHANGER_RANGE = new KeyMapping("key.fieldframe.exchanger_range", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_PERIOD, "key.categories.fieldframe");
+    public static final KeyMapping EXCHANGER_MODE = new KeyMapping("key.fieldframe.exchanger_mode", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_SEMICOLON, "key.categories.fieldframe");
+    /** One unbound toggle key per option, in ExchangerSettings.OPTIONS order. */
+    public static final KeyMapping[] EXCHANGER_OPTIONS = new KeyMapping[dev.fieldframe.core.endertech.ExchangerSettings.OPTIONS.length];
+
+    static {
+        for (int i = 0; i < EXCHANGER_OPTIONS.length; i++) {
+            EXCHANGER_OPTIONS[i] = new KeyMapping("key.fieldframe.exchanger_" + dev.fieldframe.core.endertech.ExchangerSettings.OPTIONS[i],
+                    KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), "key.categories.fieldframe");
+        }
+    }
 
     public static void init(IEventBus modBus) {
         modBus.addListener(FfClient::fluidExtensions);
@@ -54,6 +69,9 @@ public final class FfClient {
         modBus.addListener(FfClient::reloadListeners);
         modBus.addListener(FfClient::modifyModels);
         modBus.addListener(FfClient::keys);
+        ExchangerHud.init(modBus);
+        ButtonHud.init(modBus);
+        FieldOutline.init(modBus);
         NeoForge.EVENT_BUS.addListener(FfClient::clientTick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn e) ->
                 dev.fieldframe.neoforge.adapter.RegistryHolder.set(e.getPlayer().registryAccess()));
@@ -65,7 +83,8 @@ public final class FfClient {
         ClientSmokeTest.init();
         // Test clients never grab the mouse; DevNoGrab is dev-only (not in the release jar).
         if ("client".equals(System.getProperty("fieldframe.mpSmoke")) || Boolean.getBoolean("fieldframe.clientSmoke")
-                || Boolean.getBoolean("fieldframe.fluidSmoke") || Boolean.getBoolean("fieldframe.ponderSmoke")) {
+                || Boolean.getBoolean("fieldframe.fluidSmoke") || Boolean.getBoolean("fieldframe.ponderSmoke")
+                || Boolean.getBoolean("fieldframe.exchangerSmoke")) {
             try {
                 Class.forName("dev.fieldframe.neoforge.client.DevNoGrab").getMethod("init").invoke(null);
             } catch (ReflectiveOperationException ignored) {
@@ -74,6 +93,7 @@ public final class FfClient {
         MultiplayerSmokeClient.init();
         PonderSmokeClient.init();
         FluidSmokeClient.init();
+        ExchangerSmokeClient.init();
     }
 
     private static void menuScreens(RegisterMenuScreensEvent e) {
@@ -92,6 +112,12 @@ public final class FfClient {
         e.register(KIT_KEY);
         e.register(RADIUS_UP);
         e.register(RADIUS_DOWN);
+        e.register(EXCHANGER_SCREEN);
+        e.register(EXCHANGER_RANGE);
+        e.register(EXCHANGER_MODE);
+        for (KeyMapping k : EXCHANGER_OPTIONS) {
+            e.register(k);
+        }
     }
 
     private static void modifyModels(ModelEvent.ModifyBakingResult e) {
@@ -173,6 +199,20 @@ public final class FfClient {
         }
         while (RADIUS_DOWN.consumeClick()) {
             dev.fieldframe.neoforge.network.FfNetwork.FeatureKey.send(sneak ? 13 : 11);
+        }
+        while (EXCHANGER_SCREEN.consumeClick()) {
+            ExchangerScreen.open();
+        }
+        while (EXCHANGER_RANGE.consumeClick()) {
+            dev.fieldframe.neoforge.network.FfNetwork.FeatureKey.send(14);
+        }
+        while (EXCHANGER_MODE.consumeClick()) {
+            dev.fieldframe.neoforge.network.FfNetwork.FeatureKey.send(sneak ? 16 : 15);
+        }
+        for (int i = 0; i < EXCHANGER_OPTIONS.length; i++) {
+            while (EXCHANGER_OPTIONS[i].consumeClick()) {
+                dev.fieldframe.neoforge.network.FfNetwork.FeatureKey.send(21 + i);
+            }
         }
         while (MANUAL_KEY.consumeClick()) {
             Minecraft mc = Minecraft.getInstance();
