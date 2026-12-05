@@ -112,10 +112,12 @@ class ControlTest {
         FfData outCfg = FieldframeRegistry.module(BuiltinModules.SIGNAL_TERMINAL).defaultConfig().putString("mode", "output");
         c.install(LocalFace.RIGHT, FieldframeRegistry.module(BuiltinModules.SIGNAL_TERMINAL), outCfg);
         w.redstone.put(LocalFace.LEFT, 7);
+        c.wakeAll(); // the platform wakes modules on a neighbour update
         TestSupport.run(c, w, 3);
         assertEquals(15, c.redstoneOutput(WorldDir.EAST));
         assertEquals(0, c.redstoneOutput(WorldDir.WEST));
         w.redstone.put(LocalFace.LEFT, 0);
+        c.wakeAll(); // the platform wakes modules on a neighbour update
         TestSupport.run(c, w, 3);
         assertEquals(0, c.redstoneOutput(WorldDir.EAST));
     }
@@ -143,14 +145,17 @@ class ControlTest {
         c.install(LocalFace.LEFT, FieldframeRegistry.module(BuiltinModules.SIGNAL_TERMINAL), null); // world -> ch1
         for (int pulse = 0; pulse < 2; pulse++) {
             w.redstone.put(LocalFace.LEFT, 15);
+            c.wakeAll(); // the platform wakes modules on a neighbour update
             TestSupport.run(c, w, 3);
             w.redstone.put(LocalFace.LEFT, 0);
+            c.wakeAll(); // the platform wakes modules on a neighbour update
             TestSupport.run(c, w, 3);
         }
         ChassisCore again = TestSupport.chassis(w);
         assertTrue(again.load(c.save()).isEmpty());
         assertEquals(2, ((LogicBehaviors.TimerCounter) again.module(LocalFace.FRONT).behavior()).count());
         w.redstone.put(LocalFace.LEFT, 15);
+        again.wakeAll(); // the platform wakes modules on a neighbour update
         TestSupport.run(again, w, 4);
         assertEquals(15, again.control().read(3));
     }

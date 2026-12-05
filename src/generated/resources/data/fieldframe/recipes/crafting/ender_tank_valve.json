@@ -8,7 +8,7 @@
   ],
   "key": {
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "forge:ingots/eximite"
     },
     "B": {
       "item": "minecraft:bucket"

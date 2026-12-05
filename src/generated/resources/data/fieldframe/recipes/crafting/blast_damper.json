@@ -11,7 +11,7 @@
       "item": "minecraft:obsidian"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "forge:ingots/bronze"
     },
     "B": {
       "item": "fieldframe:blank_module"

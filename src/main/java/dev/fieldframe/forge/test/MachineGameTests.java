@@ -106,6 +106,71 @@ public final class MachineGameTests {
         });
     }
 
+    /** Sawmill with a full Green lane: the log waits, nothing is lost, and the work resumes once there is room. */
+    @GameTest(template = T, timeoutTicks = 400)
+    public static void sawmillWaitsForRoom(GameTestHelper h) {
+        ChassisBlockEntity be = chassis(h);
+        install(be, LocalFace.TOP, BuiltinModules.SAWMILL);
+        var green = be.core().lane(1);
+        McItemVariant stone = McItemVariant.of(new ItemStack(Items.COBBLESTONE));
+        while (green.insert(stone, 64, false) > 0) {
+        }
+        long full = count(be, 1, Items.COBBLESTONE);
+        put(be, 0, new ItemStack(Items.OAK_LOG));
+        h.runAtTickTime(120, () -> {
+            h.assertTrue(count(be, 0, Items.OAK_LOG) == 1, "log used with no room in Green; " + be.core().statuses());
+            h.assertTrue(count(be, 1, Items.COBBLESTONE) == full, "Green contents changed while full");
+            h.assertTrue(count(be, 1, Items.OAK_PLANKS) == 0, "planks appeared in a full lane");
+            for (int s = 0; s < green.slots(); s++) {
+                green.extractSlot(s, green.count(s), false);
+            }
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(count(be, 1, Items.OAK_PLANKS) >= 4, "planks in Green after room was made; " + be.core().statuses());
+            h.assertTrue(count(be, 0, Items.OAK_LOG) == 0, "log still waiting");
+        });
+    }
+
+    /** Sawmill on an empty chassis battery: nothing happens until power arrives, then the log is cut. */
+    @GameTest(template = T, timeoutTicks = 400)
+    public static void sawmillWaitsForPower(GameTestHelper h) {
+        ChassisBlockEntity be = chassisAt(h, C, 0);
+        install(be, LocalFace.TOP, BuiltinModules.SAWMILL);
+        put(be, 0, new ItemStack(Items.OAK_LOG));
+        h.runAtTickTime(120, () -> {
+            h.assertTrue(count(be, 1, Items.OAK_PLANKS) == 0, "planks made with no power; " + be.core().statuses());
+            be.core().energy().receive(16_000, false);
+        });
+        h.succeedWhen(() -> h.assertTrue(count(be, 1, Items.OAK_PLANKS) >= 4, "planks in Green after power arrived; " + be.core().statuses()));
+    }
+
+    /** A chassis broken while a job waits for power drops the log the job was holding, once, plus the module. */
+    @GameTest(template = T, timeoutTicks = 200)
+    public static void brokenMidJobDropsHeldInput(GameTestHelper h) {
+        ChassisBlockEntity be = chassisAt(h, C, 0);
+        install(be, LocalFace.TOP, BuiltinModules.SAWMILL);
+        put(be, 0, new ItemStack(Items.OAK_LOG));
+        h.runAtTickTime(40, () -> {
+            h.assertTrue(count(be, 0, Items.OAK_LOG) == 0, "the job never took the log; " + be.core().statuses());
+            h.getLevel().destroyBlock(h.absolutePos(C), true);
+        });
+        h.runAtTickTime(50, () -> {
+            int logs = 0;
+            int saws = 0;
+            for (net.minecraft.world.entity.item.ItemEntity e : h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(C)).inflate(3))) {
+                if (e.getItem().is(Items.OAK_LOG)) {
+                    logs += e.getItem().getCount();
+                }
+                if (e.getItem().getItem() == FfContent.moduleItem(BuiltinModules.SAWMILL)) {
+                    saws += e.getItem().getCount();
+                }
+            }
+            h.assertTrue(logs == 1, "held log dropped once, got " + logs);
+            h.assertTrue(saws == 1, "sawmill dropped once, got " + saws);
+            h.succeed();
+        });
+    }
+
     /** Insolator: a carrot (kept as the seed) and water from the Orange tank grow more carrots. */
     @GameTest(template = T, timeoutTicks = 700)
     public static void insolatorGrowsCrops(GameTestHelper h) {
@@ -587,6 +652,23 @@ public final class MachineGameTests {
 
     // ------------------------------------------------------------------ burst and chemistry generators
 
+    /** Field Coil: a receiver 4 blocks away (inside the 9-wide field) is powered, one 6 blocks away is not. */
+    @GameTest(template = T, timeoutTicks = 100)
+    public static void fieldCoilPowersReceiverInRange(GameTestHelper h) {
+        dev.fieldframe.core.modules.power.FieldCoil.clear();
+        ChassisBlockEntity coil = chassisAt(h, new BlockPos(0, 2, 3), 16_000);
+        ChassisBlockEntity near = chassisAt(h, new BlockPos(4, 2, 3), 0);
+        ChassisBlockEntity far = chassisAt(h, new BlockPos(6, 2, 3), 0);
+        install(coil, LocalFace.TOP, dev.fieldframe.core.modules.power.FieldCoil.FIELD_COIL);
+        install(near, LocalFace.TOP, dev.fieldframe.core.modules.power.FieldCoil.FIELD_RECEIVER);
+        install(far, LocalFace.TOP, dev.fieldframe.core.modules.power.FieldCoil.FIELD_RECEIVER);
+        h.succeedWhen(() -> {
+            h.assertTrue(near.core().energy().stored() > 0, "near receiver powered: " + near.core().statuses() + "; coil " + coil.core().statuses());
+            h.assertTrue(far.core().energy().stored() == 0, "far receiver unpowered: " + far.core().energy().stored());
+            h.assertTrue("NO_FIELD".equals(status(far, LocalFace.TOP)), "far status: " + status(far, LocalFace.TOP));
+        });
+    }
+
     /** Storm Coil: lightning on the vanilla rod on top fills the capacitor, which feeds the chassis. */
     @GameTest(template = T, timeoutTicks = 200)
     public static void stormCoilCatchesLightning(GameTestHelper h) {
@@ -829,6 +911,52 @@ public final class MachineGameTests {
             h.assertTrue(a.core().boltInfo().isEmpty(), "the lead forgot the part");
             h.assertTrue(count(a, 1, Items.IRON_INGOT) == 2, "the ingots stayed in the machine that is left");
         });
+    }
+
+    /**
+     * A face pressed against another chassis can't be clicked. A click near the edge of a visible face beside it reaches
+     * the covered face: modules go on there, and a Frame Bolt joins the two chassis across that seam.
+     */
+    @GameTest(template = T, timeoutTicks = 100)
+    public static void coveredFaceReachedFromTheEdge(GameTestHelper h) {
+        ChassisBlockEntity a = chassisAt(h, C, 0);
+        ChassisBlockEntity b = chassisAt(h, C.east(), 0);
+        net.minecraft.world.entity.player.Player p = h.makeMockPlayer();
+        LocalFace top = ChassisBlock.localFace(a, Direction.UP);
+        LocalFace aEast = ChassisBlock.localFace(a, Direction.EAST);
+        LocalFace bWest = ChassisBlock.localFace(b, Direction.WEST);
+        useAt(h, p, C, Direction.UP, 0.5, 0.5, terminal());
+        h.assertTrue(a.core().module(top) != null, "a click in the middle of the top fits the top");
+        h.assertTrue(a.core().module(aEast) == null, "and leaves the covered side alone");
+        useAt(h, p, C, Direction.UP, 0.93, 0.5, terminal());
+        h.assertTrue(a.core().module(aEast) != null, "a click near the covered east edge fits the east face");
+        useAt(h, p, C.east(), Direction.NORTH, 0.05, 0.5, terminal());
+        h.assertTrue(b.core().module(bWest) != null, "the neighbour's covered west face is reached from its north face");
+        useAt(h, p, C, Direction.UP, 0.05, 0.5, terminal());
+        h.assertTrue(a.core().module(ChassisBlock.localFace(a, Direction.WEST)) == null, "an edge toward an open side keeps the clicked face");
+
+        BlockPos d = C.north(2);
+        ChassisBlockEntity c = chassisAt(h, d, 0);
+        ChassisBlockEntity e = chassisAt(h, d.east(), 0);
+        useAt(h, p, d, Direction.UP, 0.95, 0.5, new ItemStack(FfContent.FRAME_BOLT.get(), 4));
+        h.assertTrue(c.core().group() != null && c.core().group() == e.core().group(), "the Frame Bolt joins the pair across the seam");
+        h.succeed();
+    }
+
+    private static ItemStack terminal() {
+        return new ItemStack(FfContent.moduleItem(BuiltinModules.POWER_TERMINAL));
+    }
+
+    /** Uses {@code stack} on {@code side} of the block at {@code rel}, at (u, v) across that face, as a right-click does. */
+    private static void useAt(GameTestHelper h, net.minecraft.world.entity.player.Player p, BlockPos rel, Direction side, double u, double v, ItemStack stack) {
+        BlockPos abs = h.absolutePos(rel);
+        double x = side.getAxis() == Direction.Axis.X ? (side == Direction.EAST ? 1 : 0) : u;
+        double y = side.getAxis() == Direction.Axis.Y ? (side == Direction.UP ? 1 : 0) : v;
+        double z = side.getAxis() == Direction.Axis.Z ? (side == Direction.SOUTH ? 1 : 0) : side.getAxis() == Direction.Axis.X ? u : v;
+        net.minecraft.world.phys.Vec3 hit = new net.minecraft.world.phys.Vec3(abs.getX() + x, abs.getY() + y, abs.getZ() + z);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        h.getLevel().getBlockState(abs).use(h.getLevel(), p, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(hit, side, abs, false));
     }
 
     /** A chassis saved as part of a machine whose lead is gone goes back to being a normal chassis. */

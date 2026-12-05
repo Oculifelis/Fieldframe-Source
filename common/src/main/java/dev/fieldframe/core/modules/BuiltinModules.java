@@ -328,6 +328,7 @@ public final class BuiltinModules {
                 .tunable(TunableSpec.of("coast_ticks", 1, 12_000, 600, "ticks"))
                 .tunable(TunableSpec.of("cold_return", 0, 1, 0.9, "x"))
                 .tunable(TunableSpec.of("air_return", 0, 1, 0.5, "x"))
+                .tunable(TunableSpec.of("cold_kelvin", 1, 10_000, 300, "K"))
                 .behavior(d -> new dev.fieldframe.core.modules.power.HeatPower.Turbine())
                 .build(), src);
         FieldframeRegistry.registerModule(ModuleDefinition.builder(dev.fieldframe.core.modules.power.HeatPower.CONDENSER)
@@ -396,7 +397,7 @@ public final class BuiltinModules {
                 .build(), src);
     }
 
-    /** Burst and chemistry generators: Storm Coil, Blast Damper, Galvanic Cell. */
+    /** Burst and chemistry generators: Storm Coil, Blast Damper, Galvanic Cell; wireless Field Coil and Receiver. */
     private static void registerBurstModules(String src) {
         FieldframeRegistry.registerModule(ModuleDefinition.builder(dev.fieldframe.core.modules.power.BurstPower.STORM_COIL)
                 .category(ModuleCategory.GENERATION).phase(TickPhase.GENERATE).stage(Stage.FIELD)
@@ -429,6 +430,18 @@ public final class BuiltinModules {
                 .tunable(TunableSpec.of("electrolyte_per_tick", 1, 1_000, 1, "mB/t"))
                 .behavior(d -> new dev.fieldframe.core.modules.power.GalvanicCell())
                 .presentation(viewerPages("fieldframe:galvanic_electrodes"))
+                .build(), src);
+        FieldframeRegistry.registerModule(ModuleDefinition.builder(dev.fieldframe.core.modules.power.FieldCoil.FIELD_COIL)
+                .category(ModuleCategory.HANDLING).phase(TickPhase.EXPORT).stage(Stage.FIELD)
+                .binding(BindingSpec.signalIn("enable"))
+                .tunable(TunableSpec.of("rf_per_tick", 0, 1_000_000, 4_096, "RF/t"))
+                .tunable(TunableSpec.of("radius_per_coil", 1, 16, 4, "blocks"))
+                .behavior(d -> new dev.fieldframe.core.modules.power.FieldCoil.Coil())
+                .build(), src);
+        FieldframeRegistry.registerModule(ModuleDefinition.builder(dev.fieldframe.core.modules.power.FieldCoil.FIELD_RECEIVER)
+                .category(ModuleCategory.GENERATION).phase(TickPhase.GENERATE).stage(Stage.FIELD)
+                .tunable(TunableSpec.of("rf_per_tick", 0, 1_000_000, 1_024, "RF/t"))
+                .behavior(d -> new dev.fieldframe.core.modules.power.FieldCoil.Receiver())
                 .build(), src);
     }
 

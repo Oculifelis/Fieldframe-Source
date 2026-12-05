@@ -95,6 +95,47 @@ public final class ChassisBakedModel implements IDynamicBakedModel {
                 }
             }
         }
+        // Buttons: a coloured button's cap is tinted its colour; each lit button shows its lamp (green, amber, red,
+        // or the button's own colour).
+        int[] bl = fr.lamps() == null ? null : fr.lamps()[local.ordinal()];
+        var bdef = bl == null ? null : dev.fieldframe.api.FieldframeRegistry.module(module);
+        if (bdef != null && bdef.buttons() != null) {
+            dev.fieldframe.api.module.ButtonGrid grid = bdef.buttons();
+            String tint = bdef.presentation().getString("button_tint_texture", "");
+            ResourceLocation tintId = tint.isEmpty() ? null : ResourceLocation.tryParse(tint);
+            TextureAtlasSprite ts = tintId == null ? null : atlas.getSprite(tintId);
+            if (ts != null && ts.contents().name().getPath().equals("missingno")) {
+                ts = null;
+            }
+            for (int i = 0; i < bl.length && i < grid.count(); i++) {
+                boolean colored = dev.fieldframe.api.module.ButtonGrid.isColored(bl[i]);
+                int argb = 0xFF000000 | dev.fieldframe.api.module.ButtonGrid.color(bl[i]);
+                if (colored && ts != null) {
+                    float[] cap = grid.cap(i);
+                    float[] src = {cap[0] / 16f, cap[1] / 16f, cap[2] / 16f, cap[3] / 16f};
+                    for (BakedQuad q : quads) {
+                        BakedQuad tq = markQuad(q, ts, cap, false, src, argb);
+                        if (tq != null) {
+                            out.add(tq);
+                        }
+                    }
+                }
+                int lampSt = dev.fieldframe.api.module.ButtonGrid.lampState(bl[i]);
+                if (lampSt == 0) {
+                    continue;
+                }
+                TextureAtlasSprite ls = atlas.getSprite(new ResourceLocation("fieldframe", dev.fieldframe.core.chassis.FaceGauge.TEXTURES.get(colored ? dev.fieldframe.core.chassis.FaceGauge.WHITE_LAMP : lampSt - 1)));
+                if (ls == null) {
+                    continue;
+                }
+                for (BakedQuad q : quads) {
+                    BakedQuad lq = markQuad(q, ls, grid.lamp(i), true, null, colored ? argb : 0);
+                    if (lq != null) {
+                        out.add(lq);
+                    }
+                }
+            }
+        }
         // Coloured ring (second pixel ring from the edge): which storage and tanks this module uses, one section each.
         byte[] marks = fr.marks() == null ? null : fr.marks()[local.ordinal()];
         if (marks != null) {
@@ -161,6 +202,14 @@ public final class ChassisBakedModel implements IDynamicBakedModel {
      * {@code lit} draws it full-bright and unshaded (gauge lamps).
      */
     static BakedQuad markQuad(BakedQuad q, TextureAtlasSprite to, float[] rect, boolean lit) {
+        return markQuad(q, to, rect, lit, null, 0);
+    }
+
+    /**
+     * As above, showing only the part {u0,v0,u1,v1} (fractions) of {@code to} when {@code src} is not null, and tinted
+     * {@code argb} when it is not 0 (vertex colour, BLOCK format: ABGR at int 3).
+     */
+    static BakedQuad markQuad(BakedQuad q, TextureAtlasSprite to, float[] rect, boolean lit, float[] src, int argb) {
         int[] v = q.getVertices().clone();
         TextureAtlasSprite from = q.getSprite();
         int stride = v.length / 4;
@@ -175,10 +224,12 @@ public final class ChassisBakedModel implements IDynamicBakedModel {
             uv[i][1] = (Float.intBitsToFloat(v[o + 5]) - from.getV0()) / Math.max(1e-6f, from.getV1() - from.getV0());
         }
         Direction d = q.getDirection();
-        float[][] np = dev.fieldframe.core.chassis.FaceMarks.place(pos, uv, rect, d.getStepX(), d.getStepY(), d.getStepZ());
+        float[][] np = dev.fieldframe.core.chassis.FaceMarks.place(pos, uv, rect, d.getStepX(), d.getStepY(), d.getStepZ(),
+                src == null ? dev.fieldframe.core.chassis.FaceMarks.LIFT : dev.fieldframe.core.chassis.FaceMarks.TINT_LIFT);
         if (np == null) {
             return null;
         }
+        int abgr = (argb & 0xFF000000) | (argb & 0xFF) << 16 | (argb & 0xFF00) | (argb >> 16 & 0xFF);
         for (int i = 0; i < 4; i++) {
             int o = i * stride;
             for (int k = 0; k < 3; k++) {
@@ -186,8 +237,13 @@ public final class ChassisBakedModel implements IDynamicBakedModel {
             }
             boolean lowU = dev.fieldframe.core.chassis.FaceMarks.lowU(uv, i);
             boolean lowV = dev.fieldframe.core.chassis.FaceMarks.lowV(uv, i);
-            v[o + 4] = Float.floatToRawIntBits(lowU ? to.getU0() : to.getU1());
-            v[o + 5] = Float.floatToRawIntBits(lowV ? to.getV0() : to.getV1());
+            float fu = src == null ? (lowU ? 0 : 1) : (lowU ? src[0] : src[2]);
+            float fv = src == null ? (lowV ? 0 : 1) : (lowV ? src[1] : src[3]);
+            v[o + 4] = Float.floatToRawIntBits(to.getU0() + fu * (to.getU1() - to.getU0()));
+            v[o + 5] = Float.floatToRawIntBits(to.getV0() + fv * (to.getV1() - to.getV0()));
+            if (argb != 0) {
+                v[o + 3] = abgr;
+            }
         }
         if (lit) {
             return net.minecraftforge.client.model.QuadTransformers.settingMaxEmissivity().process(new BakedQuad(v, -1, d, to, false, false));

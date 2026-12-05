@@ -9,7 +9,7 @@
       "item": "minecraft:iron_bars"
     },
     {
-      "item": "minecraft:copper_ingot"
+      "tag": "forge:ingots/zinc"
     },
     {
       "item": "minecraft:snowball"

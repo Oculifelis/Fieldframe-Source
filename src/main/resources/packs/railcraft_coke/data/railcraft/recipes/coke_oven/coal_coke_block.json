@@ -1,0 +1,19 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "railcraft"
+    }
+  ],
+  "type": "railcraft:coking",
+  "cookingTime": 3600,
+  "creosoteOutput": 2000,
+  "experience": 0.0,
+  "ingredient": {
+    "item": "minecraft:coal_block"
+  },
+  "result": {
+    "item": "fieldframe:coal_coke",
+    "count": 9
+  }
+}

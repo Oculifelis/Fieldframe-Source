@@ -34,6 +34,8 @@ public final class FieldframeJeiPlugin implements IModPlugin {
     public static volatile mezz.jei.api.runtime.IJeiRuntime runtime;
 
     static final Map<FfId, RecipeType<FfProcessRecipe>> TYPES = new LinkedHashMap<>();
+    /** Process families whose page has at least one recipe (an empty JEI page is hidden). */
+    static final java.util.Set<FfId> FILLED = new java.util.HashSet<>();
     static final RecipeType<FuelView> FUELS = RecipeType.create(Fieldframe.MOD_ID, "engine_fuels", FuelView.class);
     static final RecipeType<AuraView> AURAS = RecipeType.create(Fieldframe.MOD_ID, "aura_chamber", AuraView.class);
     static final RecipeType<TableView> TREADMILL = RecipeType.create(Fieldframe.MOD_ID, "treadmill_animals", TableView.class);
@@ -117,9 +119,17 @@ public final class FieldframeJeiPlugin implements IModPlugin {
                     byFamily.computeIfAbsent(recipe.familyId(), k -> new ArrayList<>()).add(recipe);
                 }
             }
+            for (FfProcessRecipe recipe : dev.fieldframe.forge.recipe.RecipeBridge.forLevel(level).folded()) {
+                byFamily.computeIfAbsent(recipe.familyId(), k -> new ArrayList<>()).add(recipe);
+            }
         }
+        FILLED.clear();
         for (FfId family : families().keySet()) {
-            r.addRecipes(type(family), byFamily.getOrDefault(family, List.of()));
+            List<FfProcessRecipe> list = byFamily.getOrDefault(family, List.of());
+            r.addRecipes(type(family), list);
+            if (!list.isEmpty()) {
+                FILLED.add(family);
+            }
         }
         List<FuelView> fuels = FuelView.all();
         r.addRecipes(FUELS, fuels);
@@ -291,8 +301,12 @@ public final class FieldframeJeiPlugin implements IModPlugin {
     public static boolean showFamily(FfId family) {
         var rt = runtime;
         if (rt != null && dev.fieldframe.api.process.ProcessFamilies.HEATING.equals(family)) {
-            // The Heater smelts with the furnace's own recipes.
-            rt.getRecipesGui().showTypes(List.of(RecipeTypes.SMELTING));
+            // The Heater smelts with the furnace's own recipes, plus any other mod's recipes folded into heating.
+            if (FILLED.contains(family)) {
+                rt.getRecipesGui().showTypes(List.of(RecipeTypes.SMELTING, type(family)));
+            } else {
+                rt.getRecipesGui().showTypes(List.of(RecipeTypes.SMELTING));
+            }
             return true;
         }
         if (rt == null || !TYPES.containsKey(family)) {

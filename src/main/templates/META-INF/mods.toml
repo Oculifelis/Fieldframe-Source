@@ -1,7 +1,7 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
-issueTrackerURL=""
+issueTrackerURL="https://github.com/Oculifelis/Fieldframe-Source/issues"
 
 [[mods]]
 modId="${mod_id}"
@@ -59,10 +59,18 @@ Build machines from components: mount functional modules on the six faces of a c
     ordering="AFTER"
     side="BOTH"
 
+# Optional: loads after Railcraft when present so its Coke Oven takes Fieldframe's coal coke recipes.
+[[dependencies.${mod_id}]]
+    modId="railcraft"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"
+
 # Required: Arc Whip, Tesla Whip and Graviton Hook use Fundamentum.
 [[dependencies.${mod_id}]]
     modId="fundamentum"
     mandatory=true
-    versionRange="[1.30.0,)"
+    versionRange="[2.3.0,)"
     ordering="AFTER"
     side="BOTH"

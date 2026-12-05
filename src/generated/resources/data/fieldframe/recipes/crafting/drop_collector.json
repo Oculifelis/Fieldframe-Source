@@ -9,7 +9,7 @@
       "item": "minecraft:hopper"
     },
     {
-      "item": "minecraft:copper_ingot"
+      "tag": "forge:ingots/tin"
     }
   ],
   "result": {
