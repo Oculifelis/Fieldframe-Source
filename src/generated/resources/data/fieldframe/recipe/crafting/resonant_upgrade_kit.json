@@ -8,8 +8,8 @@
   ],
   "key": {
     "E": "minecraft:ender_eye",
-    "P": "#c:plates/ender_alloy",
-    "G": "#c:gears/signal_alloy"
+    "P": "#c:plates/desichalkos",
+    "G": "#c:gears/eximite"
   },
   "result": {
     "id": "fieldframe:resonant_upgrade_kit"

@@ -7,7 +7,7 @@
     "CRC"
   ],
   "key": {
-    "C": "minecraft:copper_ingot",
+    "C": "#c:ingots/electrum",
     "R": "minecraft:redstone",
     "I": "minecraft:iron_ingot"
   },

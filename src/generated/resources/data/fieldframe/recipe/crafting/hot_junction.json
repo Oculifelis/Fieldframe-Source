@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "fieldframe:blank_module",
-    "minecraft:copper_ingot",
+    "#c:ingots/bronze",
     "minecraft:iron_ingot",
     "minecraft:redstone"
   ],

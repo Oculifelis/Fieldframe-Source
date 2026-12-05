@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "category": "fieldframe:power",
+  "title": "Field Coils",
+  "icon": "fieldframe:field_coil",
+  "sort": 35,
+  "pages": [
+    {
+      "type": "fieldframe:text",
+      "text": "**Field Coil.** Sends power without cables. A coil on any side of a machine opens a cube-shaped **field** around that machine and moves up to **4,096 RF/t** from the machine's buffer into it. One coil makes a field **9 blocks** wide. Each more coil on the same machine makes it 8 blocks wider: two coils 17, six coils 49. An optional on/off signal switches a coil off."
+    },
+    {
+      "type": "fieldframe:text",
+      "text": "**Field Receiver.** Put it on any other machine inside the field. It pulls up to **1,024 RF/t** into that machine's buffer. Where fields overlap, the receiver draws from the fullest one first. A coil never powers its own machine.\n\nHold a **Configurator** to see the edges of nearby fields."
+    },
+    {
+      "type": "fieldframe:table",
+      "headers": ["Coils", "Field width"],
+      "rows": [
+        ["1", "9"],
+        ["2", "17"],
+        ["3", "25"],
+        ["4", "33"],
+        ["5", "41"],
+        ["6", "49"]
+      ]
+    },
+    {
+      "type": "fieldframe:text",
+      "text": "**For pack makers.** The coil's `rf_per_tick` and `radius_per_coil` and the receiver's `rf_per_tick` are tunables in `data/<ns>/fieldframe/tuning/*.json`, for example `{\"module\": \"fieldframe:field_coil\", \"tunables\": {\"radius_per_coil\": 6}}`."
+    }
+  ],
+  "related": [
+    "fieldframe:modules/field_coil",
+    "fieldframe:modules/field_receiver",
+    "fieldframe:power/rf",
+    "fieldframe:power/bursts_and_cells"
+  ]
+}

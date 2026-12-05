@@ -1,0 +1,10 @@
+{
+  "ticks_per_ring": 10,
+  "fuzzy_default": 50,
+  "fuzzy_step": 10,
+  "tiers": {
+    "redstone": { "max_radius": 8, "default_radius": 3, "modes": ["plane", "linked", "row", "column"] },
+    "resonant": { "max_radius": 8, "default_radius": 3, "modes": ["plane", "linked", "row", "column"] },
+    "creative": { "max_radius": 8, "default_radius": 3, "modes": ["plane", "linked", "row", "column"] }
+  }
+}

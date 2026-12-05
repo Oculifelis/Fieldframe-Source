@@ -45,7 +45,7 @@ class HandyModulesTest {
     @AfterEach
     void tearDown() {
         MachineData.resetContributorsForTests();
-        Unification.invalidate();
+        Unification.resetData();
     }
 
     private void install(LocalFace f, FfId id, FfData config) {
@@ -90,6 +90,23 @@ class HandyModulesTest {
         assertEquals(6, c.lane(1).countOf(COPPER), "unified to vanilla copper");
         assertEquals(2, c.lane(1).countOf(STONE), "others pass through");
         assertEquals(10_000 - 6 * 20, c.energy().stored(), "20 RF per unified item, nothing for passing through");
+    }
+
+    @Test
+    void datapackSetsUnifierOrderAndScriptsGoOnTop() {
+        String shipped = "{\"replace\": true, \"prefer\": [\"metallurgy\", \"minecraft\", \"fieldframe\"]}";
+        assertTrue(Unification.load(Map.of("fieldframe:default", shipped)).isEmpty());
+        assertEquals(Unification.DEFAULT, Unification.preferred(), "the shipped file matches the built-in order");
+        assertTrue(Unification.load(Map.of("fieldframe:default", shipped,
+                "pack:order", "{\"prefer\": [\"create\", \"thermal\"], \"avoid\": [\"minecraft\"]}")).isEmpty());
+        assertEquals(List.of("create", "thermal", "metallurgy", "fieldframe"), Unification.preferred());
+        assertEquals(1, Unification.load(Map.of("fieldframe:default", shipped, "pack:bad", "{\"prefer\": [\"Bad Name!\"]}")).size(),
+                "a bad file is reported and skipped");
+        assertEquals(Unification.DEFAULT, Unification.preferred());
+        Unification.load(Map.of("pack:order", "{\"replace\": true, \"prefer\": [\"othermod\"]}"));
+        MachineData.addUnificationContributor(s -> s.prefer("scripted"));
+        Unification.invalidate();
+        assertEquals(List.of("scripted", "othermod"), Unification.preferred(), "scripts run after datapacks");
     }
 
     @Test

@@ -64,11 +64,17 @@ public final class MultiplayerSmokeClient {
         }
     }
 
+    private static int ticksIdle;
+
     private static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
+        if (!done && !connecting && mc.player == null && mc.gui.overlay() == null && ++ticksIdle % 200 == 0) {
+            Fieldframe.LOG.info("FIELDFRAME_MP client waiting on screen {}", mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getName());
+        }
         if (!done && !connecting && mc.player == null && mc.gui.overlay() == null
                 && (mc.gui.screen() instanceof net.minecraft.client.gui.screens.TitleScreen
-                    || mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen)) {
+                    || mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen
+                    || ticksIdle > 600)) {
             // 26.1 does not honour --quickPlayMultiplayer from the dev launch here, so the smoke client connects itself.
             connecting = true;
             String address = "localhost:" + System.getProperty("fieldframe.mpSmokePort", "25572");
@@ -300,7 +306,25 @@ public final class MultiplayerSmokeClient {
                 mc.gui.setScreen(null);
                 WorkshopScreen.testClock = -1;
             }
-            case 1510 -> finish(mc);
+            case 1510 -> {
+                mc.gui.setScreen(null);
+                var bucket = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("fieldframe", "steam_bucket"));
+                check(bucket.isPresent() && ViewerShots.showInfo(bucket.get()), "JEI opens the steam_bucket information page (where its fluid is made)");
+            }
+            case 1550 -> ViewerShots.shot(mc, "fieldframe-jei-info-steam_bucket.png");
+            case 1560 -> {
+                mc.gui.setScreen(null);
+                var bucket = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("fieldframe", "tree_sap_bucket"));
+                check(bucket.isPresent() && ViewerShots.showInfo(bucket.get()), "JEI opens the tree_sap_bucket information page (where its fluid is made)");
+            }
+            case 1600 -> ViewerShots.shot(mc, "fieldframe-jei-info-tree_sap_bucket.png");
+            case 1610 -> {
+                mc.gui.setScreen(null);
+                var bucket = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("fieldframe", "molten_lumen_alloy_bucket"));
+                check(bucket.isPresent() && ViewerShots.showInfo(bucket.get()), "JEI opens the molten_lumen_alloy_bucket information page (where its fluid is made)");
+            }
+            case 1650 -> ViewerShots.shot(mc, "fieldframe-jei-info-molten_lumen_alloy_bucket.png");
+            case 1660 -> finish(mc);
             default -> {
             }
         }

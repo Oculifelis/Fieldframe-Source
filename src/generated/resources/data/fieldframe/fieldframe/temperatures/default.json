@@ -71,6 +71,26 @@
     {
       "fluid": "fieldframe:steam",
       "kelvin": 400
+    },
+    {
+      "module": "fieldframe:heater",
+      "kelvin": 700
+    },
+    {
+      "module": "fieldframe:magma_crucible",
+      "kelvin": 700
+    },
+    {
+      "module": "fieldframe:pyrolyzer",
+      "kelvin": 700
+    },
+    {
+      "module": "fieldframe:alloy_smelter",
+      "kelvin": 700
+    },
+    {
+      "module": "fieldframe:boiler",
+      "kelvin": 700
     }
   ]
 }

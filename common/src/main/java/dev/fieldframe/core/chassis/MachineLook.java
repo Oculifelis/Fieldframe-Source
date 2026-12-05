@@ -88,6 +88,7 @@ public final class MachineLook {
         BUILTIN.put("galvanic_cell", CELL);
         BUILTIN.put("geothermal_probe", HEAT);
         BUILTIN.put("bio_digester", FLUID);
+        BUILTIN.put("field_coil", SPARK);
     }
 
     private static Kind kind(ModuleDefinition def) {

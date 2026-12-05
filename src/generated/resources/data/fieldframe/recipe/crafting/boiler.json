@@ -5,7 +5,7 @@
     "fieldframe:blank_module",
     "minecraft:furnace",
     "minecraft:cauldron",
-    "minecraft:copper_ingot"
+    "#c:ingots/bronze"
   ],
   "result": {
     "id": "fieldframe:boiler"

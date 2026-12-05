@@ -44,6 +44,7 @@ public final class GameTestRegistration {
         TESTS.add(new Entry("adjacent_chest_automation", 600, FieldframeGameTests::adjacentChestAutomation, false));
         TESTS.add(new Entry("hopper_feeds_passive_port_only", 200, FieldframeGameTests::hopperFeedsPassivePortOnly, false));
         TESTS.add(new Entry("energy_between_chassis_via_capability", 100, FieldframeGameTests::energyBetweenChassisViaCapability, false));
+        TESTS.add(new Entry("recipes_resolve", 100, FieldframeGameTests::recipesResolve, false));
         TESTS.add(new Entry("redstone_round_trip", 100, FieldframeGameTests::redstoneRoundTrip, false));
         TESTS.add(new Entry("persistence_round_trip", 400, FieldframeGameTests::persistenceRoundTrip, false));
         TESTS.add(new Entry("breaking_drops_contents_once", 60, FieldframeGameTests::breakingDropsContentsOnce, false));
@@ -61,6 +62,9 @@ public final class GameTestRegistration {
         TESTS.add(new Entry("tank_panel_bucket", 40, WorldModuleGameTests::tankPanelBucket, false));
         TESTS.add(new Entry("empty_hand_click_on_chassis", 40, WorldModuleGameTests::emptyHandClickOnChassis, false));
         TESTS.add(new Entry("owner_gates_editing", 40, WorldModuleGameTests::ownerGatesEditing, false));
+        TESTS.add(new Entry("shift_click_fuel_into_engine", 200, ShiftClickGameTests::shiftClickFuelIntoEngine, false));
+        TESTS.add(new Entry("shift_click_mixed_into_machine", 100, ShiftClickGameTests::shiftClickMixedIntoMachine, false));
+        TESTS.add(new Entry("panel_refuses_items_that_fit_nowhere", 200, ShiftClickGameTests::panelRefusesItemsThatFitNowhere, false));
         TESTS.add(new Entry("ender_tank_forms_and_charges_rf_per_mb", 100, FeatureGameTests::enderTankFormsAndChargesRfPerMb, false));
         TESTS.add(new Entry("charge_pad_charges_item_on_ground", 100, FeatureGameTests::chargePadChargesItemOnGround, false));
         TESTS.add(new Entry("health_pad_heals_and_pays", 400, FeatureGameTests::healthPadHealsAndPays, false));
@@ -69,6 +73,7 @@ public final class GameTestRegistration {
                 dev.fieldframe.neoforge.compat.fundamentum.WhipGameTests::whipsPayPerSwingAndCharge, false));
         TESTS.add(new Entry("graviton_hook_is_a_fundamentum_hook", 20,
                 dev.fieldframe.neoforge.compat.fundamentum.WhipGameTests::gravitonHookIsAFundamentumHook, false));
+        TESTS.add(new Entry("gear_recipes_keep_upgrade_state", 20, dev.fieldframe.neoforge.compat.fundamentum.WhipGameTests::gearRecipesKeepUpgradeState, false));
 
         if (net.neoforged.fml.ModList.get().isLoaded("ftbchunks")) {
             // Run with -PwithClaims: a real claim mod refuses a stranger's machine.
@@ -83,6 +88,12 @@ public final class GameTestRegistration {
         TESTS.add(new Entry("fluid_armor_infuser_takes_table_fluids", 200, FluidArmorGameTests::infuserTakesTableFluids, false));
         TESTS.add(new Entry("fluid_buckets_place_and_pick_up", 40, PlaceableFluidGameTests::bucketsPlaceAndPickUp, false));
         TESTS.add(new Entry("fluid_hot_flows_slow_cold_flows_fast", 120, PlaceableFluidGameTests::hotFlowsSlowColdFlowsFast, false));
+        TESTS.add(new Entry("recipe_folds_load_and_idle_without_railcraft", 20, RecipeFoldGameTests::foldTableLoadsAndIdlesWithoutRailcraft, false));
+        if (net.neoforged.fml.ModList.get().isLoaded("railcraft")) {
+            // Run with -PwithRailcraft: Railcraft's machine recipes run in Fieldframe modules.
+            TESTS.add(new Entry("railcraft_recipes_run_in_modules", 800, RecipeFoldGameTests::railcraftRecipesRunInModules, false));
+            TESTS.add(new Entry("railcraft_coke_oven_matches_pyrolyzer", 20, RecipeFoldGameTests::railcraftCokeOvenMatchesPyrolyzer, false));
+        }
         TESTS.add(new Entry("flora_potion_effects", 20, VerificationGameTests::floraPotionEffects, false, false));
         TESTS.add(new Entry("flora_air_antidote_and_food", 20, VerificationGameTests::floraAirAntidoteAndFood, false, false));
         TESTS.add(new Entry("flora_max_health_flux_is_removable", 20, VerificationGameTests::floraMaxHealthFluxIsRemovable, false, false));
@@ -116,7 +127,11 @@ public final class GameTestRegistration {
         TESTS.add(new Entry("thermal_casting_nuggets_blocks_and_alloys", 600, ThermalGameTests::castingNuggetsBlocksAndAlloys, false));
         TESTS.add(new Entry("thermal_tier_kit_upgrades_chassis_and_is_returned", 100, ThermalGameTests::tierKitUpgradesChassisAndIsReturned, false));
         TESTS.add(new Entry("thermal_recipe_filter_removes_metallurgy_recipe", 400, ThermalGameTests::recipeFilterRemovesMetallurgyRecipe, false, true));
+        TESTS.add(new Entry("thermal_shipped_waste_heat_and_unification_load", 100, ThermalGameTests::shippedWasteHeatAndUnificationLoad, false));
         TESTS.add(new Entry("machine_sawmill_cuts_logs", 300, MachineGameTests::sawmillCutsLogs, false));
+        TESTS.add(new Entry("machine_sawmill_waits_for_room", 400, MachineGameTests::sawmillWaitsForRoom, false));
+        TESTS.add(new Entry("machine_sawmill_waits_for_power", 400, MachineGameTests::sawmillWaitsForPower, false));
+        TESTS.add(new Entry("machine_broken_mid_job_drops_held_input", 200, MachineGameTests::brokenMidJobDropsHeldInput, false));
         TESTS.add(new Entry("machine_insolator_grows_crops", 700, MachineGameTests::insolatorGrowsCrops, false));
         TESTS.add(new Entry("machine_centrifuge_separates_gravel", 300, MachineGameTests::centrifugeSeparatesGravel, false));
         TESTS.add(new Entry("machine_heater_ore_smelting_gives_slag", 100, MachineGameTests::heaterOreSmeltingGivesSlag, false));
@@ -146,6 +161,7 @@ public final class GameTestRegistration {
         TESTS.add(new Entry("power_thermocouple_magma_against_blue_ice", 200, MachineGameTests::thermocoupleMagmaAgainstBlueIce, false));
         TESTS.add(new Entry("power_wind_rotor_needs_height", 200, MachineGameTests::windRotorNeedsHeight, false));
         TESTS.add(new Entry("power_storm_coil_catches_lightning", 200, MachineGameTests::stormCoilCatchesLightning, false));
+        TESTS.add(new Entry("power_field_coil_powers_receiver_in_range", 100, MachineGameTests::fieldCoilPowersReceiverInRange, false));
         TESTS.add(new Entry("power_blast_damper_catches_tnt", 200, MachineGameTests::blastDamperCatchesTnt, false));
         TESTS.add(new Entry("power_galvanic_cell_runs_on_iron_and_copper", 200, MachineGameTests::galvanicCellRunsOnIronAndCopper, false));
         TESTS.add(new Entry("power_lunar_prism_follows_the_night", 200, MachineGameTests::lunarPrismFollowsTheNight, false));
@@ -159,9 +175,11 @@ public final class GameTestRegistration {
         TESTS.add(new Entry("machine_mob_grinder_kills_and_collects", 400, MachineGameTests::mobGrinderKillsAndCollects, false, true));
         TESTS.add(new Entry("bolt_chassis_share_storage", 400, MachineGameTests::boltedChassisShareStorage, false));
         TESTS.add(new Entry("bolt_orphaned_part_recovers", 100, MachineGameTests::orphanedBoltPartRecovers, false));
+        TESTS.add(new Entry("bolt_covered_face_reached_from_edge", 100, MachineGameTests::coveredFaceReachedFromTheEdge, false));
         TESTS.add(new Entry("perf_baseline", 320, PerfGameTests::perfBaseline, false, true, "perf24"));
         TESTS.add(new Entry("perf_100", 320, PerfGameTests::perf100, false, true, "perf24"));
         TESTS.add(new Entry("perf_500", 320, PerfGameTests::perf500, false, true, "perf24"));
+        TESTS.add(new Entry("perf_busy_factory", 320, PerfGameTests::busyFactory, false, true, "perf24"));
         for (KubeJSExampleGameTests.Named n : KubeJSExampleGameTests.generate()) {
             TESTS.add(new Entry(n.name(), n.timeout(), n.body(), true));
         }

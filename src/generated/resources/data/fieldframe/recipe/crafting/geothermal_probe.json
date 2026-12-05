@@ -7,7 +7,7 @@
     "CMC"
   ],
   "key": {
-    "C": "minecraft:copper_ingot",
+    "C": "#c:ingots/bronze",
     "I": "minecraft:iron_ingot",
     "M": "minecraft:magma_block",
     "B": "fieldframe:blank_module"

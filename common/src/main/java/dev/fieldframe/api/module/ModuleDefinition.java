@@ -38,6 +38,7 @@ public final class ModuleDefinition {
     private final FfId manualEntry;
     private final boolean needsSky;
     private final FfData presentation;
+    private final ButtonGrid buttons;
 
     private ModuleDefinition(Builder b) {
         this.id = Objects.requireNonNull(b.id, "id");
@@ -54,6 +55,7 @@ public final class ModuleDefinition {
         this.manualEntry = b.manualEntry != null ? b.manualEntry : FfId.of(b.id.namespace(), "modules/" + b.id.path());
         this.needsSky = b.needsSky;
         this.presentation = b.presentation.copy();
+        this.buttons = b.buttons;
         validate();
     }
 
@@ -75,6 +77,15 @@ public final class ModuleDefinition {
         if (allowedFaces.isEmpty()) {
             throw new IllegalArgumentException(id + ": no allowed faces");
         }
+        if (buttons != null && (allowedFaces.contains(dev.fieldframe.api.face.LocalFace.TOP)
+                || allowedFaces.contains(dev.fieldframe.api.face.LocalFace.BOTTOM))) {
+            throw new IllegalArgumentException(id + ": a button grid needs side faces only");
+        }
+    }
+
+    /** The button grid on this module's face, or null when it has none. */
+    public ButtonGrid buttons() {
+        return buttons;
     }
 
     public static Builder builder(FfId id) {
@@ -200,6 +211,7 @@ public final class ModuleDefinition {
         b.manualEntry = manualEntry;
         b.needsSky = needsSky;
         b.presentation = presentation.copy();
+        b.buttons = buttons;
         return b;
     }
 
@@ -223,6 +235,7 @@ public final class ModuleDefinition {
         private FfId manualEntry;
         private boolean needsSky;
         private FfData presentation = new FfData();
+        private ButtonGrid buttons;
 
         private Builder(FfId id) {
             this.id = id;
@@ -290,6 +303,12 @@ public final class ModuleDefinition {
 
         public Builder presentation(FfData d) {
             this.presentation = d == null ? new FfData() : d.copy();
+            return this;
+        }
+
+        /** Gives the module a grid of pressable buttons (side faces only; see {@link ButtonGrid}). */
+        public Builder buttons(ButtonGrid g) {
+            this.buttons = g;
             return this;
         }
 
