@@ -4,7 +4,7 @@
   "ingredients": [
     "fieldframe:blank_module",
     "minecraft:glass_bottle",
-    "minecraft:copper_ingot",
+    "#c:ingots/electrum",
     "minecraft:iron_ingot"
   ],
   "result": {

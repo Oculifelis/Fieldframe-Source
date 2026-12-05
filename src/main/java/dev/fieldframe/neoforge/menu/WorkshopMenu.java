@@ -6,6 +6,7 @@ import dev.fieldframe.api.module.BindingSpec;
 import dev.fieldframe.core.chassis.InstalledModule;
 import dev.fieldframe.core.gui.WorkshopLayout;
 import dev.fieldframe.core.storage.ItemLane;
+import dev.fieldframe.neoforge.adapter.McItemVariant;
 import dev.fieldframe.neoforge.chassis.ChassisBlockEntity;
 import dev.fieldframe.neoforge.registry.FfContent;
 import net.minecraft.core.BlockPos;
@@ -209,7 +210,7 @@ public final class WorkshopMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            int lane = inputLane();
+            int lane = shiftLane(stack);
             if (lane < 0 || !laneOpen(lane) || stack.getItem() instanceof dev.fieldframe.neoforge.item.FieldKitItem) {
                 return ItemStack.EMPTY;
             }
@@ -232,22 +233,20 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         return copy;
     }
 
-    /** Server: the item lane bound to the current side's input, or -1. */
-    private int inputLane() {
+    /** Server: the lane a shift-clicked stack goes to on the current side (fuel to the fuel lane, the rest to input), or -1. */
+    private int shiftLane(ItemStack stack) {
         if (be == null) {
             return -1;
         }
-        InstalledModule m = be.core().module(LocalFace.ALL[face]);
-        if (m == null || m.isMissing()) {
+        McItemVariant v = McItemVariant.of(stack);
+        if (v == null) {
             return -1;
         }
-        for (BindingSpec b : m.definition().bindings()) {
-            if (b.kind() == BindingSpec.Kind.ITEM_LANE && WorkshopLayout.role(b.key(), b.defaultIndex()) == WorkshopLayout.Role.INPUT) {
-                int lane = m.binding(b.key());
-                return lane >= 0 && lane < ChassisSpec.ITEM_LANES ? lane : -1;
-            }
+        boolean[] open = new boolean[ChassisSpec.ITEM_LANES];
+        for (int l = 0; l < open.length; l++) {
+            open[l] = laneOpen(l);
         }
-        return -1;
+        return be.core().laneForPlayerItem(v, LocalFace.ALL[face], open);
     }
 
     private final class LaneSlot extends net.neoforged.neoforge.transfer.item.ResourceHandlerSlot {

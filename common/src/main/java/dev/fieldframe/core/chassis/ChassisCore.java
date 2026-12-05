@@ -507,6 +507,55 @@ public final class ChassisCore {
         return true;
     }
 
+    /** A player pressed button {@code button} on {@code f} with an empty hand; true when the module took the press. */
+    public boolean playerButton(LocalFace f, int button, boolean sneaking) {
+        InstalledModule m = faces[f.ordinal()];
+        if (m == null || m.isMissing() || FieldframeRegistry.isDisabled(m.moduleId) || m.definition.buttons() == null
+                || !m.behavior().onButton(button, sneaking)) {
+            return false;
+        }
+        m.wake = true;
+        return true;
+    }
+
+    /** The button grid of the module on {@code f}, or null. */
+    public dev.fieldframe.api.module.ButtonGrid buttonGrid(LocalFace f) {
+        InstalledModule m = faces[f.ordinal()];
+        return m == null || m.isMissing() ? null : m.definition.buttons();
+    }
+
+    /** Lamps (0 dark, 1 green, 2 amber, 3 red) of the button grid on {@code f}, or null. */
+    public int[] buttonLamps(LocalFace f) {
+        InstalledModule m = faces[f.ordinal()];
+        return m == null || m.isMissing() || m.definition.buttons() == null ? null : m.behavior().buttonLamps();
+    }
+
+    /** Packed labels of the button grid on {@code f} (see ButtonLabel#pack), or an empty list. */
+    public java.util.List<String> buttonLabels(LocalFace f) {
+        InstalledModule m = faces[f.ordinal()];
+        if (m == null || m.isMissing() || m.definition.buttons() == null) {
+            return java.util.List.of();
+        }
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (dev.fieldframe.api.module.ButtonLabel l : m.behavior().buttonLabels()) {
+            out.add(l == null ? "" : l.pack());
+        }
+        return out;
+    }
+
+    /** A fingerprint of every face's button lamps and labels; clients get a resend when it changes. */
+    public int buttonKey() {
+        int h = 1;
+        for (LocalFace f : LocalFace.ALL) {
+            int[] lamps = buttonLamps(f);
+            if (lamps != null) {
+                h = h * 31 + java.util.Arrays.hashCode(lamps);
+                h = h * 31 + buttonLabels(f).hashCode();
+            }
+        }
+        return h;
+    }
+
     public FfId upgrade(int bay) {
         return upgrades[bay];
     }
@@ -969,6 +1018,10 @@ public final class ChassisCore {
                     setStatus(m, Status.of("MODULE_DISABLED", Status.Severity.DISABLED, m.moduleId.toString()));
                     continue;
                 }
+                long[] probe = dev.fieldframe.core.util.PerfProbe.inTimed ? dev.fieldframe.core.util.PerfProbe.module(m.moduleId) : null;
+                if (probe != null) {
+                    probe[0]++;
+                }
                 if (!m.wake && now < m.sleepUntil) {
                     // A sleeping module keeps its signal outputs: re-drive what it emitted last time it ran.
                     for (int ch = 0; ch < m.heldOutputs.length; ch++) {
@@ -978,11 +1031,21 @@ public final class ChassisCore {
                     }
                     continue;
                 }
+                if (probe != null && m.wake && now < m.sleepUntil) {
+                    probe[3]++; // woken early by an event
+                }
                 m.wake = false;
                 m.sleepUntil = 0;
                 java.util.Arrays.fill(m.heldOutputs, 0);
                 Ctx ctx = new Ctx(face, m, world);
-                safeCall(m, () -> m.behavior.tick(ctx));
+                if (probe != null) {
+                    long t0 = System.nanoTime();
+                    safeCall(m, () -> m.behavior.tick(ctx));
+                    probe[1]++;
+                    probe[2] += System.nanoTime() - t0;
+                } else {
+                    safeCall(m, () -> m.behavior.tick(ctx));
+                }
                 int out = m.behavior.redstoneOutput();
                 if (out != m.lastRedstone) {
                     m.lastRedstone = out;
@@ -1455,6 +1518,124 @@ public final class ChassisCore {
             }
         }
         return target;
+    }
+
+    /** True when {@code m} burns {@code v} as fuel (false when the world is not known yet). */
+    private boolean burnsItem(InstalledModule m, dev.fieldframe.api.resource.ItemVariant v) {
+        ChassisWorld w = currentWorld;
+        if (w == null) {
+            return false;
+        }
+        try {
+            return m.behavior.burns(v, w);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static boolean laneOpen(boolean[] open, int lane) {
+        return lane >= 0 && lane < ChassisSpec.ITEM_LANES && open != null && lane < open.length && open[lane];
+    }
+
+    private static int boundLane(InstalledModule m, dev.fieldframe.core.gui.WorkshopLayout.Role role) {
+        for (BindingSpec b : m.definition.bindings()) {
+            if (b.kind() == BindingSpec.Kind.ITEM_LANE && dev.fieldframe.core.gui.WorkshopLayout.role(b.key(), b.defaultIndex()) == role) {
+                return m.binding(b.key());
+            }
+        }
+        return -1;
+    }
+
+    private boolean takesRecipeInput(InstalledModule m, dev.fieldframe.api.resource.ItemVariant v) {
+        ChassisWorld w = currentWorld;
+        if (w == null || m.definition.processFamily() == null) {
+            return false;
+        }
+        for (dev.fieldframe.api.process.ProcessRecipe r : w.recipes().recipes(m.definition.processFamily())) {
+            for (dev.fieldframe.api.process.ProcessRecipe.ItemInput in : r.itemInputs()) {
+                if (in.matcher().test(v, w.tags())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The item lane a player-placed stack belongs to, or -1 when it fits nowhere. {@code open} are the lanes the player
+     * can reach. With a {@code face} (the Workshop screen) only that face's module counts: fuel it burns goes to its fuel
+     * lane, anything else to its input lane. With {@code face == null} (the access panel) every module counts: a burner's
+     * fuel lane first, then the input lane of a machine with a recipe for the item, then a lane no module uses, then a
+     * machine's input lane. A chassis with no modules takes the first open lane.
+     */
+    public int laneForPlayerItem(dev.fieldframe.api.resource.ItemVariant v, LocalFace face, boolean[] open) {
+        if (v == null) {
+            return -1;
+        }
+        if (face != null) {
+            InstalledModule m = faces[face.ordinal()];
+            if (m == null || m.isMissing()) {
+                return -1;
+            }
+            int fuel = boundLane(m, dev.fieldframe.core.gui.WorkshopLayout.Role.SUPPLY);
+            if (laneOpen(open, fuel) && burnsItem(m, v)) {
+                return fuel;
+            }
+            int in = boundLane(m, dev.fieldframe.core.gui.WorkshopLayout.Role.INPUT);
+            return laneOpen(open, in) ? in : -1;
+        }
+        boolean any = false;
+        boolean[] claimed = new boolean[ChassisSpec.ITEM_LANES];
+        for (InstalledModule m : faces) {
+            if (m == null || m.isMissing()) {
+                continue;
+            }
+            any = true;
+            for (BindingSpec b : m.definition.bindings()) {
+                int l = b.kind() == BindingSpec.Kind.ITEM_LANE ? m.binding(b.key()) : -1;
+                if (l >= 0 && l < claimed.length) {
+                    claimed[l] = true;
+                }
+            }
+        }
+        if (!any) {
+            for (int l = 0; l < ChassisSpec.ITEM_LANES; l++) {
+                if (laneOpen(open, l)) {
+                    return l;
+                }
+            }
+            return -1;
+        }
+        for (InstalledModule m : faces) {
+            if (m != null && !m.isMissing()) {
+                int fuel = boundLane(m, dev.fieldframe.core.gui.WorkshopLayout.Role.SUPPLY);
+                if (laneOpen(open, fuel) && burnsItem(m, v)) {
+                    return fuel;
+                }
+            }
+        }
+        for (InstalledModule m : faces) {
+            if (m != null && !m.isMissing() && takesRecipeInput(m, v)) {
+                int in = boundLane(m, dev.fieldframe.core.gui.WorkshopLayout.Role.INPUT);
+                if (laneOpen(open, in)) {
+                    return in;
+                }
+            }
+        }
+        for (int l = 0; l < ChassisSpec.ITEM_LANES; l++) {
+            if (!claimed[l] && laneOpen(open, l)) {
+                return l;
+            }
+        }
+        for (InstalledModule m : faces) {
+            if (m != null && !m.isMissing() && m.definition.processFamily() != null) {
+                int in = boundLane(m, dev.fieldframe.core.gui.WorkshopLayout.Role.INPUT);
+                if (laneOpen(open, in)) {
+                    return in;
+                }
+            }
+        }
+        return -1;
     }
 
     /** A storage seen from a port: inserts are routed with {@link #routeIncoming}; everything else is the storage itself. */

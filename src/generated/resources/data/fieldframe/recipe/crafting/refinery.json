@@ -7,7 +7,7 @@
     "CFC"
   ],
   "key": {
-    "C": "minecraft:copper_ingot",
+    "C": "#c:ingots/bronze",
     "G": "minecraft:glass",
     "B": "fieldframe:blank_module",
     "F": "minecraft:blast_furnace"

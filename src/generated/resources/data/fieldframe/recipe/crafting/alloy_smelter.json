@@ -7,7 +7,7 @@
     "CBC"
   ],
   "key": {
-    "C": "minecraft:copper_ingot",
+    "C": "#c:ingots/bronze",
     "B": "minecraft:blast_furnace",
     "S": "minecraft:smooth_stone",
     "M": "fieldframe:blank_module"

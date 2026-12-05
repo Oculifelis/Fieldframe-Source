@@ -7,7 +7,7 @@
     "I "
   ],
   "key": {
-    "C": "minecraft:copper_ingot",
+    "C": "#c:ingots/tin",
     "I": "minecraft:iron_ingot"
   },
   "result": {

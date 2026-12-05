@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "fieldframe:text",
-      "text": "A port only talks to the single block it touches. Two chassis side by side exchange items when one face has an **active** port and the touching face has a **passive** port: each chassis stays an independent machine with its own lanes.\n\nIf a neighbour's chunk is not loaded, the port reports **NEIGHBOR_UNLOADED** and waits. Fieldframe never loads chunks to keep a machine running."
+      "text": "A port only talks to the single block it touches. Two chassis side by side exchange items when one face has an **active** port and the touching face has a **passive** port: each chassis stays an independent machine with its own lanes.\n\nA face pressed against another block can't be clicked. A click near the edge of a visible face next to it reaches the covered face instead, for modules, the Configurator and Frame Bolts.\n\nIf a neighbour's chunk is not loaded, the port reports **NEIGHBOR_UNLOADED** and waits. Fieldframe never loads chunks to keep a machine running."
     },
     {
       "type": "fieldframe:warning",
