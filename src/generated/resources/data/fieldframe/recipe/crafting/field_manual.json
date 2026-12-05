@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:book",
-    "minecraft:copper_ingot"
+    "#c:ingots/tin"
   ],
   "result": {
     "id": "fieldframe:field_manual"

@@ -8,7 +8,7 @@
   ],
   "key": {
     "P": "minecraft:packed_ice",
-    "I": "minecraft:iron_ingot",
+    "I": "#c:ingots/zinc",
     "B": "fieldframe:blank_module"
   },
   "result": {

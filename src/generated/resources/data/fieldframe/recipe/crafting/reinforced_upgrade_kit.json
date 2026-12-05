@@ -8,8 +8,8 @@
   ],
   "key": {
     "Q": "minecraft:quartz",
-    "P": "#c:plates/electrum",
-    "G": "#c:gears/steel"
+    "P": "#c:plates/platinum",
+    "G": "#c:gears/electrum"
   },
   "result": {
     "id": "fieldframe:reinforced_upgrade_kit"

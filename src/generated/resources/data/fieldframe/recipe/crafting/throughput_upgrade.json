@@ -7,7 +7,7 @@
     "CGC"
   ],
   "key": {
-    "C": "minecraft:copper_ingot",
+    "C": "#c:ingots/tin",
     "G": "minecraft:gold_ingot",
     "R": "minecraft:redstone",
     "H": "minecraft:hopper"

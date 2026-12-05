@@ -7,7 +7,7 @@
     "CBC"
   ],
   "key": {
-    "C": "minecraft:copper_ingot",
+    "C": "#c:ingots/deep_iron",
     "B": "minecraft:bucket",
     "P": "minecraft:piston",
     "M": "fieldframe:blank_module"

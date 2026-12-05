@@ -106,7 +106,10 @@ public final class FaceGauge {
 
     /** Sprite paths (block atlas, {@code fieldframe} namespace), by sprite index of {@link #lit}. */
     public static final List<String> TEXTURES = List.of("block/mark/lamp_green", "block/mark/lamp_amber",
-            "block/mark/lamp_red", "block/mark/gauge_bar");
+            "block/mark/lamp_red", "block/mark/gauge_bar", "block/mark/lamp_white");
+
+    /** Index of the white lamp in TEXTURES, tinted with a coloured button's colour. */
+    public static final int WHITE_LAMP = 4;
 
     /** All six faces' levels packed 5 bits each (0 = none, else level + 1), to see when the client copy is stale. */
     public static int key(int[] levels) {

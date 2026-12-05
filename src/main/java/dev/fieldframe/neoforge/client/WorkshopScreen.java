@@ -85,6 +85,8 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
     private Dropdown dropdown;
     private boolean handingOff;
     private long removeArmedAt = -1;
+    /** Set while drawing: a shown lane is locked (no Inventory Access Panel opens it). */
+    private boolean lockedShown;
     /** Energy samples (wall-clock ms, RF) for the 30 s graph. */
     private final ArrayDeque<long[]> energyLog = new ArrayDeque<>();
 
@@ -268,6 +270,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         FfData fd = faceData();
         energyGauge(g, x + WorkshopLayout.ENERGY_X, y + WorkshopLayout.ENERGY_Y);
         boolean[] shown = new boolean[3];
+        boolean locked = false;
         for (int i = 0; i < WorkshopMenu.LANE_SLOTS; i++) {
             Slot s = menu.slots.get(i);
             if (!s.isActive()) {
@@ -278,6 +281,22 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             shown[block] = true;
             int c = block == 0 ? WorkshopArt.INPUT : block == 1 ? WorkshopArt.RESULT : WorkshopArt.SUPPLY;
             rim(g, x + s.x, y + s.y, 16, 16, c);
+            int lane = i / WorkshopMenu.PER_LANE;
+            boolean open = menu.laneOpen(lane);
+            if (!open) {
+                locked = true;
+            }
+            List<Component> tip = new ArrayList<>();
+            tip.add(Component.translatable(block == 0 ? "fieldframe.ws.slot.input" : block == 1 ? "fieldframe.ws.slot.output" : "fieldframe.ws.slot.fuel"));
+            tip.add(Component.literal(ConfiguratorScreen.laneName(lane)).withColor(ConfiguratorScreen.LANE_COLOURS[lane]));
+            if (!open) {
+                tip.add(Component.translatable("fieldframe.ws.slot.locked").withStyle(ChatFormatting.RED));
+            }
+            hits.add(new Hit(x + s.x - 1, y + s.y - 1, 18, 18, null, tip));
+        }
+        lockedShown = locked;
+        if (shown[2] && !shown[0] && !shown[1]) {
+            burnBar(g, fd, x + WorkshopLayout.FUEL_X + 22, y + WorkshopLayout.FUEL_Y);
         }
         if (shown[0] || shown[1]) {
             double p = fd == null ? -1 : fd.getDouble("progress", -1);
@@ -318,6 +337,21 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         GuiTex.blit(g, tex, x, y, 0, frameNow() * h, w, h, w, h * WorkshopArt.FRAMES);
         hits.add(new Hit(x - 1, y - 1, w + 2, h + 2, null, List.of(Component.translatable("fieldframe.ws.energy"),
                 Component.literal(data.getLong("energy", 0) + " / " + cap + " RF").withStyle(ChatFormatting.GRAY))));
+    }
+
+    /** Generators: how much of the current fuel is left, draining as it burns. */
+    private void burnBar(GuiGraphicsExtractor g, FfData fd, int x, int y) {
+        double p = fd == null ? -1 : fd.getDouble("progress", -1);
+        boolean burning = p > 0 && p <= 1;
+        int h = 16, fill = burning ? Math.max(1, (int) Math.round(h * Math.min(1, p))) : 0;
+        inset(g, x, y, 4, h, 0xFF1E1410);
+        if (fill > 0) {
+            g.fill(x, y + h - fill, x + 4, y + h, 0xFFE8741E);
+            g.fill(x, y + h - fill, x + 4, y + h - fill + 1, 0xFFFFC060);
+        }
+        hits.add(new Hit(x - 1, y - 1, 6, h + 2, null, List.of(Component.translatable("fieldframe.ws.burn"),
+                (burning ? Component.translatable("fieldframe.ws.burn_left", Math.round(p * 100)) : Component.translatable("fieldframe.ws.burn_idle"))
+                        .withStyle(ChatFormatting.GRAY))));
     }
 
     private void tank(GuiGraphicsExtractor g, FfData fd, int mx, int my) {
@@ -508,7 +542,8 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             int ix = t.right ? x + 4 : x + w - 20;
             tabIcon(g, t, ix, y + 3);
             // the closed tab (or the header row when open) toggles it
-            hits.add(new Hit(x, y, w, Math.min(h, 20), () -> toggle(t), m.isOpen() ? List.of() : List.of(Component.literal(t.title()))));
+            hits.add(new Hit(x, y, w, Math.min(h, 20), () -> toggle(t), m.isOpen() ? List.of() : List.of(Component.literal(t.title()),
+                    Component.translatable("fieldframe.ws.tab.tip." + t.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY))));
             double a = m.contentAlpha(now);
             if (a <= 0.02) {
                 continue;
@@ -604,6 +639,16 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             g.text(font, made > 0 ? I18n.get("fieldframe.gui.rf_make", made) : I18n.get("fieldframe.gui.rf_use", used), tx, ty, a(WorkshopArt.DIM, al), false);
             ty += 10;
         }
+        String fuels = acceptedFuels(fd, id);
+        if (fuels != null) {
+            String line = I18n.get("fieldframe.ws.fuels", fuels);
+            String cut = font.width(line) <= tw ? line : font.plainSubstrByWidth(line, tw - font.width("...")).stripTrailing() + "...";
+            g.text(font, cut, tx, ty, a(0xFFD8B070, al), false);
+            if (!cut.equals(line)) {
+                hits.add(new Hit(tx, ty - 1, tw, 10, null, List.of(Component.literal(line))));
+            }
+            ty += 10;
+        }
         ty += 3;
         g.text(font, I18n.get("fieldframe.ws.recent"), tx, ty, a(WorkshopArt.HEAD, al), false);
         ty += 10;
@@ -615,6 +660,37 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         }
         button(g, tx, y + h - 36, tw, I18n.get("fieldframe.ws.how"), 0xFF2E5878, al, this::openManual);
         button(g, tx, y + h - 19, tw, I18n.get("fieldframe.ws.full_editor"), 0xFF2E5878, al, this::openFullEditor);
+    }
+
+    /** What this module burns, read from the same tables the engines use; null when it takes no fuel items. */
+    private static String acceptedFuels(FfData fd, FfId id) {
+        if (id == null) {
+            return null;
+        }
+        boolean fuelLane = false;
+        for (Object o : fd.getList("bindings")) {
+            if (o instanceof FfData b && "ITEM_LANE".equals(b.getString("kind", ""))
+                    && WorkshopLayout.role(b.getString("key", ""), b.getInt("default", 0)) == WorkshopLayout.Role.SUPPLY
+                    && b.getString("key", "").toLowerCase(Locale.ROOT).contains("fuel")) {
+                fuelLane = true;
+            }
+        }
+        if (!fuelLane) {
+            return null;
+        }
+        List<String> names = new ArrayList<>();
+        for (var e : dev.fieldframe.core.material.Fuels.all()) {
+            if (!e.fluid() && e.engine().equals(id)) {
+                String k = e.key().startsWith("#") ? e.key().substring(1) : e.key();
+                k = k.substring(k.indexOf(':') + 1).replace('/', ' ').replace('_', ' ');
+                names.add(k);
+            }
+        }
+        if (!names.isEmpty()) {
+            return String.join(", ", names);
+        }
+        String k = "fieldframe.ws.fuels." + id.path();
+        return I18n.exists(k) ? I18n.get(k) : I18n.get("fieldframe.ws.fuels.furnace");
     }
 
     private void energy(GuiGraphicsExtractor g, int x, int y, int w, int al) {
@@ -856,7 +932,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
                 } else {
                     removeArmedAt = now();
                 }
-            });
+            }, List.of(Component.translatable("fieldframe.ws.remove"), Component.translatable("fieldframe.ws.remove_tip").withStyle(ChatFormatting.GRAY)));
         }
     }
 
@@ -890,6 +966,10 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
     // ------------------------------------------------------------------ widgets (drawn, not Minecraft widgets)
 
     private void button(GuiGraphicsExtractor g, int x, int y, int w, String text, int col, int al, Runnable click) {
+        button(g, x, y, w, text, col, al, click, List.of());
+    }
+
+    private void button(GuiGraphicsExtractor g, int x, int y, int w, String text, int col, int al, Runnable click, List<Component> tip) {
         int h = 14;
         g.fill(x, y, x + w, y + h, a(WorkshopArt.EDGE, al));
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, a(col, al));
@@ -899,7 +979,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         g.fill(x + w - 2, y + 2, x + w - 1, y + h - 1, a(WorkshopArt.shade(col, 0.6), al));
         String s = font.plainSubstrByWidth(text, w - 4);
         g.text(font, s, x + (w - font.width(s)) / 2, y + 3, a(WorkshopArt.WHITE, al), true);
-        hits.add(new Hit(x, y, w, h, click, List.of()));
+        hits.add(new Hit(x, y, w, h, click, tip));
     }
 
     private void picker(GuiGraphicsExtractor g, int x, int y, int w, int chip, String text, int al, List<Option> options, IntConsumer pick) {
@@ -926,7 +1006,31 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         int sideW = font.width(side);
         g.text(font, font.plainSubstrByWidth(ConfiguratorScreen.moduleName(fd), W - 22 - sideW), 8, 6, WorkshopArt.TITLE, false);
         g.text(font, side, W - 8 - sideW, 6, WorkshopArt.SUB, false);
-        g.text(font, playerInventoryTitle, 8, inventoryLabelY, WorkshopArt.INV_LABEL, false);
+        String[] words = {I18n.get("fieldframe.ws.key.in"), I18n.get("fieldframe.ws.key.out"), I18n.get("fieldframe.ws.key.fuel")};
+        int[] cols = {WorkshopArt.INPUT, WorkshopArt.RESULT, WorkshopArt.SUPPLY};
+        int keyW = 0;
+        for (String w : words) {
+            keyW += font.width(w) + 6;
+        }
+        keyW -= 6;
+        int kx = W - 8 - keyW;
+        for (int i = 0; i < 3; i++) {
+            g.text(font, words[i], kx, inventoryLabelY, cols[i], false);
+            kx += font.width(words[i]) + 6;
+        }
+        hits.add(new Hit(leftPos + W - 8 - keyW, topPos + inventoryLabelY - 1, keyW, 10, null, List.of(
+                Component.translatable("fieldframe.ws.key.tip.in").withColor(cols[0]),
+                Component.translatable("fieldframe.ws.key.tip.out").withColor(cols[1]),
+                Component.translatable("fieldframe.ws.key.tip.fuel").withColor(cols[2]))));
+        if (lockedShown) {
+            String hint = I18n.get("fieldframe.ws.locked_line");
+            int room = W - 8 - keyW - 6 - 8;
+            String cut = font.width(hint) <= room ? hint : font.plainSubstrByWidth(hint, room - font.width("...")).stripTrailing() + "...";
+            g.text(font, cut, 8, inventoryLabelY, WorkshopArt.WARN, false);
+            hits.add(new Hit(leftPos + 8, topPos + inventoryLabelY - 1, room, 10, null, List.of(Component.translatable("fieldframe.ws.locked_tip"))));
+        } else {
+            g.text(font, playerInventoryTitle, 8, inventoryLabelY, WorkshopArt.INV_LABEL, false);
+        }
     }
 
     @Override
