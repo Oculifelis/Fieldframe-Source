@@ -36,13 +36,21 @@ public final class HeatPower {
     public static final FfId STEAM = FfId.ff("steam");
     public static final FfId WATER = FfId.of("minecraft", "water");
 
-    /** Working modules on the same chassis whose waste heat a Hot Junction can use. */
-    public static final Set<FfId> WASTE_HEAT = Set.of(FfId.ff("heater"), FfId.ff("magma_crucible"), FfId.ff("pyrolyzer"),
-            FfId.ff("alloy_smelter"), BOILER);
-    /** Temperature a Hot Junction sees from a working Heater (or similar) on the same chassis. */
-    public static final int WASTE_HEAT_K = 700;
-    /** A condenser whose face touches something at or below this returns most of the water. */
-    public static final int CONDENSER_COLD_K = 300;
+    /** Highest waste heat (core/material/Temperatures {@code module} entries) of a working peer, or -1. */
+    static int peerWasteHeat(ModuleContext ctx) {
+        int best = -1;
+        for (ModuleContext.Peer p : ctx.chassis().peers()) {
+            if (p.working() && p.face() != ctx.face()) {
+                best = Math.max(best, dev.fieldframe.core.material.Temperatures.wasteHeat(p.definition().id()));
+            }
+        }
+        return best;
+    }
+
+    /** A condenser whose face touches something at or below the turbine's {@code cold_kelvin} returns most of the water. */
+    static double condenserColdK() {
+        return dev.fieldframe.api.FieldframeRegistry.tunable(dev.fieldframe.api.FieldframeRegistry.module(STEAM_TURBINE), "cold_kelvin");
+    }
 
     /** Temperature of the block in front of {@code face}, or -1 when the world cannot be read there. */
     public static int kelvinAt(ModuleContext ctx, LocalFace face) {
@@ -74,8 +82,9 @@ public final class HeatPower {
     /**
      * Hot Junction: power from the temperature difference between the block in front of it and the block in front of
      * a Cold Junction on the same chassis. Junctions pair in side order (the first Hot Junction with the first Cold
-     * Junction). When nothing hotter than {@value #WASTE_HEAT_K} K is in front, a working Heater (or Magma Crucible,
-     * Pyrolyzer, Alloy Smelter, Boiler) on the chassis counts as that much, capped at {@code waste_max} RF/t.
+     * Junction). When the block in front is cooler than the waste heat of a working module on the chassis (temperatures
+     * data, {@code module} entries: Heater, Magma Crucible, Pyrolyzer, Alloy Smelter, Boiler at 700 K by default), that
+     * waste heat counts instead, capped at {@code waste_max} RF/t.
      */
     /**
      * Junction grade from the thermoelement metals in the Hot Junction's {@code thermoelements} storage: the two most
@@ -139,8 +148,9 @@ public final class HeatPower {
                 return;
             }
             boolean waste = false;
-            if (hot < WASTE_HEAT_K && peerWorking(ctx, WASTE_HEAT)) {
-                hot = WASTE_HEAT_K;
+            int wasteK = peerWasteHeat(ctx);
+            if (hot < wasteK) {
+                hot = wasteK;
                 waste = true;
             }
             int diff = hot - cold;
@@ -321,7 +331,7 @@ public final class HeatPower {
                 returnRate = 0;
                 for (LocalFace f : peerFaces(ctx, CONDENSER)) {
                     int k = kelvinAt(ctx, f);
-                    returnRate = Math.max(returnRate, k >= 0 && k <= CONDENSER_COLD_K ? ctx.tunable("cold_return") : ctx.tunable("air_return"));
+                    returnRate = Math.max(returnRate, k >= 0 && k <= ctx.tunable("cold_kelvin") ? ctx.tunable("cold_return") : ctx.tunable("air_return"));
                 }
             }
             FluidVariant s = ctx.world().fluidVariant(STEAM);
@@ -387,7 +397,7 @@ public final class HeatPower {
         @Override
         public void tick(ModuleContext ctx) {
             int k = kelvinAt(ctx, ctx.face());
-            boolean cold = k >= 0 && k <= CONDENSER_COLD_K;
+            boolean cold = k >= 0 && k <= condenserColdK();
             boolean running = peerWorking(ctx, Set.of(STEAM_TURBINE));
             ctx.setStatus(Status.of(cold ? "CONDENSING_COLD" : "CONDENSING_AIR", running ? Status.Severity.WORKING : Status.Severity.IDLE));
             ctx.sleep(40);

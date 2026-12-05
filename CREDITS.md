@@ -40,8 +40,9 @@ covered by the LGPL.
 - **Metallurgy 4: Reforged** (required dependency; the owner's fork): all common metals, ores, dusts and alloys.
   Fieldframe mirrors its alloyer and crusher recipes as data.
 
-- Ingot, nugget, dust, plate and gear item art is recoloured from the **Painterly Pack** templates by **Rhodox &
+- Ingot, nugget, dust and gear item art is recoloured from the **Painterly Pack** templates by **Rhodox &
   friends** (Painterly Continuation Project), from the owner's Painterly Lapana and Gau-Ha editions.
+- Plate item art is drawn on the steel sheet from the **Alloyed** addon for Create (MIT licence, `tools/templates/alloyed/`), recoloured per metal.
 
 ## Third-party textures used as bases
 These shipped textures start from another mod's texture: its light and dark are mapped onto Fieldframe's own colours

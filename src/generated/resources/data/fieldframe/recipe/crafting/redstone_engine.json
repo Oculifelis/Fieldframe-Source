@@ -9,7 +9,7 @@
   "key": {
     "R": "minecraft:redstone",
     "Q": "minecraft:comparator",
-    "I": "minecraft:iron_ingot",
+    "I": "#c:ingots/electrum",
     "B": "fieldframe:blank_module",
     "F": "fieldframe:fuel_engine"
   },

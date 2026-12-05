@@ -7,7 +7,7 @@
     "ITI"
   ],
   "key": {
-    "I": "minecraft:iron_ingot",
+    "I": "#c:ingots/deep_iron",
     "T": "fieldframe:tank_upgrade",
     "P": "fieldframe:fluid_port",
     "B": "fieldframe:blank_module"

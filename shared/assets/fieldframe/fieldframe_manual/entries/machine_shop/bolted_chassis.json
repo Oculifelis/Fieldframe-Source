@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "fieldframe:text",
-      "text": "**More sides for one machine.** Use a **Frame Bolt** on the side of a chassis that touches another chassis: the two become one machine. Keep bolting to add more, up to **8 chassis**.\n\nThe whole machine has **one** Orange, Green and Purple storage, one set of tanks, one RF buffer and one set of signals. Their sizes add up: two Basic chassis give 8 slots per storage, 8,000 mB tanks and 32,000 RF. Every side that does not touch another part keeps working, so a 2 by 2 by 2 cube has 24 sides for modules."
+      "text": "**More sides for one machine.** Use a **Frame Bolt** near the edge where two touching chassis meet, and the two join into one machine. Keep bolting to add more, up to **8 chassis**.\n\nThe whole machine has **one** Orange, Green and Purple storage, one set of tanks, one RF buffer and one set of signals. Their sizes add up: two Basic chassis give 8 slots per storage, 8,000 mB tanks and 32,000 RF. Every side that does not touch another part keeps working, so a 2 by 2 by 2 cube has 24 sides for modules."
     },
     {
       "type": "fieldframe:text",

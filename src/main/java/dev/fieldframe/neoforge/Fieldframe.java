@@ -126,10 +126,13 @@ public final class Fieldframe {
         e.addListener(Identifier.fromNamespaceAndPath(MOD_ID, "fuels"), new dev.fieldframe.neoforge.data.FuelReloadListener());
         e.addListener(Identifier.fromNamespaceAndPath(MOD_ID, "aura"), new dev.fieldframe.neoforge.data.AuraReloadListener());
         e.addListener(Identifier.fromNamespaceAndPath(MOD_ID, "temperatures"), new dev.fieldframe.neoforge.data.TemperatureReloadListener());
+        e.addListener(Identifier.fromNamespaceAndPath(MOD_ID, "unification"), new dev.fieldframe.neoforge.data.UnificationReloadListener());
         e.addListener(Identifier.fromNamespaceAndPath(MOD_ID, "electrodes"), new dev.fieldframe.neoforge.data.ElectrodeReloadListener());
         e.addListener(Identifier.fromNamespaceAndPath(MOD_ID, "treadmill"), new dev.fieldframe.neoforge.data.TreadmillReloadListener());
+        e.addListener(Identifier.fromNamespaceAndPath(MOD_ID, "exchanger"), new dev.fieldframe.neoforge.data.ExchangerReloadListener());
         e.addListener(Identifier.fromNamespaceAndPath(MOD_ID, "frame_components"), new dev.fieldframe.neoforge.data.FrameComponentReloadListener());
         e.addListener(Identifier.fromNamespaceAndPath(MOD_ID, "recipe_filters"), new dev.fieldframe.neoforge.data.RecipeFilterReloadListener());
+        e.addListener(Identifier.fromNamespaceAndPath(MOD_ID, "recipe_folds"), new dev.fieldframe.neoforge.data.RecipeFoldReloadListener());
         e.addListener(Identifier.fromNamespaceAndPath(MOD_ID, "fluid_armor_effects"), new dev.fieldframe.neoforge.data.FluidArmorReloadListener());
         e.addListener(Identifier.fromNamespaceAndPath(MOD_ID, "fluid_armor_pairs"), new dev.fieldframe.neoforge.data.FluidArmorPairsReloadListener());
         RecipeBridge.invalidate();
@@ -145,6 +148,8 @@ public final class Fieldframe {
         if (metallurgy != null) {
             types.add(metallurgy);
         }
+        // Other mods' recipes named in the fold table (Railcraft): Fieldframe folds them in, and JEI shows the result.
+        types.addAll(dev.fieldframe.neoforge.recipe.RecipeFoldMirror.types());
         e.sendRecipes(types.toArray(new RecipeType<?>[0]));
         // Build the bridge now so the Aura Chamber's mirrored recipes are in the table synced below.
         dev.fieldframe.neoforge.recipe.RecipeBridge.forLevel(e.getPlayerList().getServer().overworld());

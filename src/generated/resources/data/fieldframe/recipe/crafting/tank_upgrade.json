@@ -7,7 +7,7 @@
     "CGC"
   ],
   "key": {
-    "C": "minecraft:copper_ingot",
+    "C": "#c:ingots/deep_iron",
     "G": "minecraft:glass",
     "B": "minecraft:bucket"
   },

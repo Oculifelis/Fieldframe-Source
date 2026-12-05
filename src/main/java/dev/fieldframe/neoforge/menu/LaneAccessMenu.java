@@ -215,8 +215,18 @@ public final class LaneAccessMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, laneSlotCount, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (!moveItemStackTo(stack, 0, laneSlotCount, false)) {
-            return ItemStack.EMPTY;
+        } else {
+            int lane = laneFor(stack);
+            if (lane < 0) {
+                return ItemStack.EMPTY;
+            }
+            int from = 0;
+            for (int l = 0; l < lane; l++) {
+                from += laneSlots[l];
+            }
+            if (!moveItemStackTo(stack, from, from + laneSlots[lane], false)) {
+                return ItemStack.EMPTY;
+            }
         }
         if (stack.isEmpty()) {
             slot.set(ItemStack.EMPTY);
@@ -224,6 +234,28 @@ public final class LaneAccessMenu extends AbstractContainerMenu {
             slot.setChanged();
         }
         return copy;
+    }
+
+    /** Server and client: the open lane this stack belongs to (see ChassisCore#laneForPlayerItem), or -1 when it fits nowhere. */
+    private int laneFor(ItemStack stack) {
+        if (stack.getItem() instanceof dev.fieldframe.neoforge.item.FieldKitItem) {
+            return -1;
+        }
+        dev.fieldframe.core.chassis.ChassisCore core = be != null ? be.core() : kit != null ? kit.core : null;
+        boolean[] open = new boolean[ChassisSpec.ITEM_LANES];
+        for (int l = 0; l < open.length; l++) {
+            open[l] = laneSlots[l] > 0;
+        }
+        if (core == null) {
+            for (int l = 0; l < open.length; l++) {
+                if (open[l]) {
+                    return l;
+                }
+            }
+            return -1;
+        }
+        McItemVariant v = McItemVariant.of(stack);
+        return v == null ? -1 : core.laneForPlayerItem(v, null, open);
     }
 
     /** Native menu resource handler; direct writes preserve recoverable missing definitions. */

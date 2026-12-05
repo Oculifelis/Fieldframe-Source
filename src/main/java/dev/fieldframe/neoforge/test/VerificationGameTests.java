@@ -123,6 +123,40 @@ public final class VerificationGameTests {
         return fp;
     }
 
+    /** Mock player that remembers where its health last dropped (diagnoses the Coal-Ender flake). */
+    private static final java.util.concurrent.atomic.AtomicReference<String> HEALTH_DROP = new java.util.concurrent.atomic.AtomicReference<>("none");
+
+    private static Player tracingMock(GameTestHelper h, BlockPos rel) {
+        HEALTH_DROP.set("none");
+        Player p = new Player(h.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-mock-player")) {
+            @Override
+            public net.minecraft.world.level.GameType gameMode() {
+                return net.minecraft.world.level.GameType.SURVIVAL;
+            }
+
+            @Override
+            public boolean isClientAuthoritative() {
+                return false;
+            }
+
+            @Override
+            public void setHealth(float value) {
+                if (value < getHealth()) {
+                    StringBuilder b = new StringBuilder();
+                    StackTraceElement[] st = new Throwable().getStackTrace();
+                    for (int k = 1; k < Math.min(st.length, 14); k++) {
+                        b.append(st[k].getClassName()).append('.').append(st[k].getMethodName()).append(':').append(st[k].getLineNumber()).append(" < ");
+                    }
+                    HEALTH_DROP.set(b.toString());
+                }
+                super.setHealth(value);
+            }
+        };
+        BlockPos a = h.absolutePos(rel);
+        p.setPos(a.getX() + 0.5, a.getY(), a.getZ() + 0.5);
+        return p;
+    }
+
     private static Player mock(GameTestHelper h, BlockPos rel) {
         Player p = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         BlockPos a = h.absolutePos(rel);
@@ -232,15 +266,17 @@ public final class VerificationGameTests {
         p.setItemSlot(EquipmentSlot.CHEST, armor("ender_alloy_fluid_chestplate", Flora.Fluid.BLAZING, 1000, Flora.Fluid.GLOWSTONE, 1000));
         p.hurtServer(h.getLevel(), h.getLevel().damageSources().onFire(), 4f);
         h.assertTrue(p.getHealth() == p.getMaxHealth(), "Blazing-Glowstone fire protection, health " + p.getHealth());
-        Player q = mock(h, new BlockPos(3, 1, 3));
+        Player q = tracingMock(h, new BlockPos(3, 1, 3));
         q.setItemSlot(EquipmentSlot.CHEST, armor("ender_alloy_fluid_chestplate", Flora.Fluid.COAL, 1000, Flora.Fluid.ENDER, 1000));
         Zombie z = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(4, 1, 3));
         z.setNoAi(true);
         BlockPos zp = z.blockPosition();
         float before = q.getHealth();
+        float maxBefore = q.getMaxHealth();
         boolean hurt = q.hurtServer(h.getLevel(), h.getLevel().damageSources().mobAttack(z), 3f);
         h.assertTrue(!hurt && q.getHealth() == before, "Coal-Ender cancels mob damage (hurt=" + hurt + ", health " + before + " -> " + q.getHealth()
-                + ", last " + q.getLastDamageSource() + ")");
+                + ", max " + maxBefore + " -> " + q.getMaxHealth() + ", absorb " + q.getAbsorptionAmount()
+                + ", last " + q.getLastDamageSource() + ", drop at " + HEALTH_DROP.get() + ")");
         h.assertTrue(!z.blockPosition().equals(zp), "attacker teleported");
         h.succeed();
     }

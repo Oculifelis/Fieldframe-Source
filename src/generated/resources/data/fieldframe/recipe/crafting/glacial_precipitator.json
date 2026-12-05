@@ -8,7 +8,7 @@
   ],
   "key": {
     "S": "minecraft:snow_block",
-    "I": "minecraft:iron_ingot",
+    "I": "#c:ingots/zinc",
     "B": "fieldframe:blank_module"
   },
   "result": {

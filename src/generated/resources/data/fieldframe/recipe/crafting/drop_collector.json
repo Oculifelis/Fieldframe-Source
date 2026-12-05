@@ -4,7 +4,7 @@
   "ingredients": [
     "fieldframe:blank_module",
     "minecraft:hopper",
-    "minecraft:copper_ingot"
+    "#c:ingots/tin"
   ],
   "result": {
     "id": "fieldframe:drop_collector"

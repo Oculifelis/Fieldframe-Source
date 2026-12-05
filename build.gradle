@@ -8,6 +8,9 @@ version = "${mod_version}+${minecraft_version}-neoforge"
 group = mod_group_id
 base { archivesName = mod_id }
 
+// Jar name: <modid>-<mc>-<version>.jar
+tasks.named('jar') { archiveFileName = "${mod_id}-${minecraft_version}-${mod_version}.jar" }
+
 // Minecraft 26.1 ships Java 25.
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
@@ -91,7 +94,7 @@ repositories {
     maven { url = 'https://maven.createmod.net'; content { includeGroup 'net.createmod.ponder'; includeGroup 'net.createmod.catnip'; includeGroup 'dev.engine-room.flywheel' } }
     maven { url = 'https://maven.theillusivec4.top/'; content { includeGroup 'top.theillusivec4.curios' } }
     // Fundamentum is required for the electric whips and hook.
-    maven { url = 'file:///H:/AI_MC_Modding/Fundamentum/repo'; content { includeGroup 'com.fundamentum' } }
+    maven { url = uri(providers.gradleProperty('fundamentum_repo').getOrElse('repo')); content { includeGroup 'com.fundamentum' } }
 }
 
 configurations {
