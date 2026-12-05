@@ -240,8 +240,11 @@ public final class VerificationGameTests {
         z.setNoAi(true);
         BlockPos zp = z.blockPosition();
         float before = q.getHealth();
+        float maxBefore = q.getMaxHealth();
+        int invulBefore = q.invulnerableTime;
         boolean hurt = q.hurt(h.getLevel().damageSources().mobAttack(z), 3f);
         h.assertTrue(!hurt && q.getHealth() == before, "Coal-Ender cancels mob damage (hurt=" + hurt + ", health " + before + " -> " + q.getHealth()
+                + ", max " + maxBefore + " -> " + q.getMaxHealth() + ", absorb " + q.getAbsorptionAmount() + ", invul " + invulBefore + " -> " + q.invulnerableTime
                 + ", last " + q.getLastDamageSource() + ")");
         h.assertTrue(!z.blockPosition().equals(zp), "attacker teleported");
         h.succeed();

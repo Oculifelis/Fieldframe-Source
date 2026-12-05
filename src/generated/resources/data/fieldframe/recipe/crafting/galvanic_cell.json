@@ -9,7 +9,7 @@
       "item": "minecraft:glass_bottle"
     },
     {
-      "item": "minecraft:copper_ingot"
+      "tag": "c:ingots/electrum"
     },
     {
       "item": "minecraft:iron_ingot"

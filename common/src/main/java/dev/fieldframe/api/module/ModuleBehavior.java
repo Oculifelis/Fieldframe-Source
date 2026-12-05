@@ -56,6 +56,25 @@ public interface ModuleBehavior {
         return false;
     }
 
+    /**
+     * A player pressed button {@code button} of this module's grid with an empty hand (server side). Return true to take
+     * the press (the arm swings, a click plays, the machine screen stays shut); a press that does nothing should still
+     * return true so a stray click does not open the screen. Only called for modules built with a button grid.
+     */
+    default boolean onButton(int button, boolean sneaking) {
+        return false;
+    }
+
+    /** What each button says when looked at, by button number (null entries for none), or an empty list. */
+    default java.util.List<ButtonLabel> buttonLabels() {
+        return java.util.List.of();
+    }
+
+    /** Each button's lamp by button number: 0 dark, 1 green, 2 amber, 3 red, or a ButtonGrid#colored value; null for no lamps. */
+    default int[] buttonLamps() {
+        return null;
+    }
+
     /** Store reachable by an adjacent block through this face, or null for no passive item access. */
     /**
      * Whether this module burns {@code item} as fuel from its {@code fuel} storage. Ports use it to send fuel that

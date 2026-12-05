@@ -11,10 +11,10 @@
       "item": "minecraft:redstone_block"
     },
     "P": {
-      "tag": "c:plates/signal_alloy"
+      "tag": "c:plates/carmot"
     },
     "G": {
-      "tag": "c:gears/electrum"
+      "tag": "c:gears/orichalcum"
     }
   },
   "result": {

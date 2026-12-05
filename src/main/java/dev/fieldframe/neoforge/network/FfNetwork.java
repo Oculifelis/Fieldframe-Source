@@ -394,8 +394,9 @@ public final class FfNetwork {
     }
 
     /**
-     * Key press for EnderTech/FLORA tools. Actions: 0 armor blink/sink, 1 armor fireball, 10/11 exchanger radius +1/-1,
-     * 12/13 exchanger radius max/min. The server re-checks everything (worn armor, held tool, cooldowns, rate).
+     * Key press for EnderTech/FLORA tools. Actions: 0 armor blink/sink, 1 armor fireball, 20 Field Kit screen, and the
+     * Exchanger settings actions in {@link dev.fieldframe.core.endertech.ExchangerSettings} (10-16 range and mode, 21-24
+     * options, 1000+pct fuzzy chance). The server re-checks everything (worn armor, held tool, cooldowns, rate).
      */
     public record FeatureKey(int action) implements CustomPacketPayload {
         public static final Type<FeatureKey> TYPE = new Type<>(id("feature_key"));
@@ -425,12 +426,11 @@ public final class FfNetwork {
                 }
             } else if (k.action == 0 || k.action == 1) {
                 dev.fieldframe.neoforge.feature.flora.FloraEvents.keyAction(p, k.action);
-            } else if (k.action >= 10 && k.action <= 13
+            } else if (dev.fieldframe.core.endertech.ExchangerSettings.isAction(k.action)
                     && p.getMainHandItem().getItem() instanceof dev.fieldframe.neoforge.feature.endertech.ExchangerItem) {
                 var stack = p.getMainHandItem();
                 dev.fieldframe.neoforge.feature.endertech.ExchangerItem.adjustRadius(stack, k.action);
-                p.displayClientMessage(Component.translatable("fieldframe.exchanger.radius",
-                        dev.fieldframe.neoforge.feature.endertech.ExchangerItem.radius(stack)), true);
+                p.displayClientMessage(dev.fieldframe.neoforge.feature.endertech.ExchangerItem.feedback(stack, k.action), true);
             }
         }
     }

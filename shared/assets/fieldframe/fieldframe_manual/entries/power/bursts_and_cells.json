@@ -42,6 +42,7 @@
     "fieldframe:modules/storm_coil",
     "fieldframe:modules/blast_damper",
     "fieldframe:modules/galvanic_cell",
+    "fieldframe:power/field_coils",
     "fieldframe:power/heat_and_wind",
     "fieldframe:power/rf"
   ]

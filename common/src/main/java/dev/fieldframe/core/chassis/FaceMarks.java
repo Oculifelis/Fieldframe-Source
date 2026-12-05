@@ -74,6 +74,8 @@ public final class FaceMarks {
 
     /** How far a mark sits in front of the face (block units), so it never flickers with it. */
     public static final float LIFT = 0.002f;
+    /** Lift of a tinted button cap: above a lit overlay (0.001), below the lamp drawn on it (LIFT). */
+    public static final float TINT_LIFT = 0.0015f;
 
     /**
      * Places a mark quad on a face quad. {@code pos} are the face quad's four vertices (block units) and {@code uv} their
@@ -82,6 +84,11 @@ public final class FaceMarks {
      * {@code (nx, ny, nz)}. Returns null for a degenerate quad.
      */
     public static float[][] place(float[][] pos, float[][] uv, float[] rect, float nx, float ny, float nz) {
+        return place(pos, uv, rect, nx, ny, nz, LIFT);
+    }
+
+    /** As above, pushed {@code lift} along the normal. */
+    public static float[][] place(float[][] pos, float[][] uv, float[] rect, float nx, float ny, float nz, float lift) {
         float umin = Float.MAX_VALUE;
         float umax = -Float.MAX_VALUE;
         float vmin = Float.MAX_VALUE;
@@ -112,7 +119,7 @@ public final class FaceMarks {
         if (a < 0 || b < 0 || c < 0) {
             return null;
         }
-        float[] n = {nx * LIFT, ny * LIFT, nz * LIFT};
+        float[] n = {nx * lift, ny * lift, nz * lift};
         float[][] out = new float[4][3];
         for (int i = 0; i < 4; i++) {
             float su = (lowU(uv, i) ? rect[0] : rect[2]) / 16f;

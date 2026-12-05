@@ -74,6 +74,16 @@ public final class Fieldframe {
         // These gear checks run with every GameTest run.
         bus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent e) ->
                 e.register(dev.fieldframe.neoforge.compat.fundamentum.WhipGameTests.class));
+        // Run with -PwithRailcraft: Railcraft's machine recipes run in Fieldframe modules.
+        if (ModList.get().isLoaded("railcraft")) {
+            bus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent e) ->
+                    e.register(dev.fieldframe.neoforge.test.RailcraftFoldGameTests.class));
+        }
+        // Run with -PwithClaims: a real claim mod refuses a stranger's machine.
+        if (net.neoforged.fml.ModList.get().isLoaded("ftbchunks")) {
+            bus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent e) ->
+                    e.register(dev.fieldframe.neoforge.test.ClaimGameTests.class));
+        }
         if (FMLEnvironment.dist == Dist.CLIENT) {
             dev.fieldframe.neoforge.compat.fundamentum.GravitonHookClient.init();
             dev.fieldframe.neoforge.compat.fundamentum.WhipChargeClient.register();
@@ -129,10 +139,13 @@ public final class Fieldframe {
         e.addListener(new dev.fieldframe.neoforge.data.FuelReloadListener());
         e.addListener(new dev.fieldframe.neoforge.data.AuraReloadListener());
         e.addListener(new dev.fieldframe.neoforge.data.TemperatureReloadListener());
+        e.addListener(new dev.fieldframe.neoforge.data.UnificationReloadListener());
         e.addListener(new dev.fieldframe.neoforge.data.ElectrodeReloadListener());
         e.addListener(new dev.fieldframe.neoforge.data.TreadmillReloadListener());
+        e.addListener(new dev.fieldframe.neoforge.data.ExchangerReloadListener());
         e.addListener(new dev.fieldframe.neoforge.data.FrameComponentReloadListener());
         e.addListener(new dev.fieldframe.neoforge.data.RecipeFilterReloadListener());
+        e.addListener(new dev.fieldframe.neoforge.data.RecipeFoldReloadListener());
         e.addListener(new dev.fieldframe.neoforge.data.FluidArmorReloadListener());
         e.addListener(new dev.fieldframe.neoforge.data.FluidArmorPairsReloadListener());
         RecipeBridge.invalidate();

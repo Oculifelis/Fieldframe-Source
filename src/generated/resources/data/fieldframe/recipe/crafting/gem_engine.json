@@ -14,7 +14,7 @@
       "item": "minecraft:emerald"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/electrum"
     },
     "B": {
       "item": "fieldframe:blank_module"

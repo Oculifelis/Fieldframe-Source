@@ -13,6 +13,7 @@ import dev.fieldframe.neoforge.registry.FfContent;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
@@ -39,10 +40,12 @@ public final class RecipeBridge implements RecipeSource {
     private static long generation = 1;
 
     private final Map<FfId, List<ProcessRecipe>> byFamily;
+    private final List<RecipeHolder<FfProcessRecipe>> folded;
     private final long gen;
 
-    private RecipeBridge(Map<FfId, List<ProcessRecipe>> byFamily, long gen) {
+    private RecipeBridge(Map<FfId, List<ProcessRecipe>> byFamily, List<RecipeHolder<FfProcessRecipe>> folded, long gen) {
         this.byFamily = byFamily;
+        this.folded = folded;
         this.gen = gen;
     }
 
@@ -64,6 +67,11 @@ public final class RecipeBridge implements RecipeSource {
     @Override
     public List<ProcessRecipe> recipes(FfId family) {
         return byFamily.getOrDefault(family, List.of());
+    }
+
+    /** Other mods' recipes folded in through the fold table (see {@link RecipeFoldMirror}), for JEI and tests. */
+    public List<RecipeHolder<FfProcessRecipe>> folded() {
+        return folded;
     }
 
     @Override
@@ -117,6 +125,29 @@ public final class RecipeBridge implements RecipeSource {
                 skipped++;
             }
         }
+        // Other mods' machine recipes named in the fold table (Railcraft by default), read live (see RecipeFoldMirror).
+        List<RecipeHolder<FfProcessRecipe>> folded = new ArrayList<>();
+        Map<FfId, List<ProcessRecipe>> before = new HashMap<>();
+        map.forEach((k, v) -> before.put(k, List.copyOf(v)));
+        int conflicts = 0;
+        for (RecipeFoldMirror.Folded f : RecipeFoldMirror.read(rm, access)) {
+            try {
+                FfProcessRecipe r = f.holder().value();
+                ProcessRecipe pr = convert(Dirs.id(f.holder().id()), r.familyId(), r);
+                if (f.fold().conflict() == dev.fieldframe.core.material.RecipeFolds.Conflict.SKIP
+                        && dev.fieldframe.core.material.RecipeFolds.conflicts(pr, before.get(r.familyId()), dev.fieldframe.neoforge.adapter.McTagLookup.INSTANCE)) {
+                    conflicts++;
+                    continue;
+                }
+                map.computeIfAbsent(r.familyId(), k -> new ArrayList<>()).add(pr);
+                folded.add(f.holder());
+            } catch (RuntimeException e) {
+                skipped++;
+            }
+        }
+        if (server && (!folded.isEmpty() || conflicts > 0)) {
+            Fieldframe.LOG.info("Fieldframe folded {} recipes from other mods ({} skipped: Fieldframe already has a recipe for that input)", folded.size(), conflicts);
+        }
         if (server) {
             dev.fieldframe.core.material.Auras.setMirrored(mirror.auras());
         }
@@ -124,7 +155,7 @@ public final class RecipeBridge implements RecipeSource {
             Fieldframe.LOG.info("Fieldframe recipe bridge skipped {} recipes that could not be represented", skipped);
         }
         map.replaceAll((k, v) -> List.copyOf(v));
-        return new RecipeBridge(Map.copyOf(map), ++generation);
+        return new RecipeBridge(Map.copyOf(map), List.copyOf(folded), ++generation);
     }
 
     static ProcessRecipe.ItemInput input(Ingredient ing, int count, boolean consumed) {

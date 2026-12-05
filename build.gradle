@@ -8,6 +8,9 @@ version = "${mod_version}+${minecraft_version}-neoforge"
 group = mod_group_id
 base { archivesName = mod_id }
 
+// Jar name: <modid>-<mc>-<version>.jar
+tasks.named('jar') { archiveFileName = "${mod_id}-${minecraft_version}-${mod_version}.jar" }
+
 // Minecraft 1.21.1 ships Java 21.
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
@@ -50,6 +53,7 @@ neoForge {
             // ./gradlew runClient -PwithPonder -PponderSmoke : new flat single-player world, opens a Ponder scene, screenshots, quits.
             systemProperty 'fieldframe.ponderSmoke', project.hasProperty('ponderSmoke') ? 'true' : 'false'
             systemProperty 'fieldframe.fluidSmoke', project.hasProperty('fluidSmoke') ? 'true' : 'false'
+            systemProperty 'fieldframe.exchangerSmoke', project.hasProperty('exchangerSmoke') ? 'true' : 'false'
             // ./gradlew runClient -PmpSmoke : joins the local mpSmoke server, runs the client checks, quits.
             systemProperty 'fieldframe.mpSmoke', project.hasProperty('mpSmoke') ? 'client' : ''
             if (project.hasProperty('mpSmoke')) {
@@ -95,7 +99,7 @@ repositories {
     // Ponder (optional; compiled against, never bundled). On 1.21.1 catnip ships inside the Ponder jar; Flywheel comes with it.
     maven { url = 'https://maven.createmod.net'; content { includeGroup 'net.createmod.ponder'; includeGroup 'dev.engine-room.flywheel' } }
     // Fundamentum is required for the electric whips and hook.
-    maven { url = 'file:///H:/AI_MC_Modding/Fundamentum/repo'; content { includeGroup 'com.fundamentum' } }
+    maven { url = uri(providers.gradleProperty('fundamentum_repo').getOrElse('repo')); content { includeGroup 'com.fundamentum' } }
 }
 
 configurations {
@@ -104,6 +108,24 @@ configurations {
 }
 
 dependencies {
+    // -PwithRailcraft: dev runs also load Railcraft Reborn (its jar in ../libs/railcraft or -Prailcraft_dir=...) for the
+    // recipe-fold GameTests. Never shipped or compiled against: the folds read Railcraft's recipes through their codecs.
+    if (project.hasProperty('withRailcraft')) {
+        def rc = fileTree(project.findProperty('railcraft_dir') ?: '../libs/railcraft') { include "railcraft-reborn-${minecraft_version}-*.jar" }
+        if (rc.isEmpty()) {
+            throw new GradleException("-PwithRailcraft: no railcraft-reborn-${minecraft_version}-*.jar in ../libs/railcraft (or -Prailcraft_dir)")
+        }
+        localRuntime rc
+    }
+    // -PwithClaims: dev runs also load a real claim mod (FTB Chunks + FTB Teams + FTB Library + Architectury jars, put
+    // in run-claims/ or -Pclaims_dir=...) for the claim GameTest. Never shipped or compiled against.
+    if (project.hasProperty('withClaims')) {
+        def claims = fileTree(project.findProperty('claims_dir') ?: 'run-claims') { include '*.jar' }
+        if (claims.isEmpty()) {
+            throw new GradleException("-PwithClaims: no claim mod jars in run-claims/ (or -Pclaims_dir)")
+        }
+        localRuntime claims
+    }
     // JEI and Jade: optional, isolated in compat.jei / compat.jade. -PwithViewers loads both in dev runs.
     compileOnly "mezz.jei:jei-1.21.1-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${jei_version}"
