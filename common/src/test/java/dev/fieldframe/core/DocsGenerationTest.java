@@ -133,6 +133,10 @@ class DocsGenerationTest {
                 declare interface FieldframeRegisterModulesEvent {
                     create(id: string): FieldframeModuleBuilder;
                     processor(id: string, family: string): FieldframeModuleBuilder;
+                    /** Chassis tier above Resonant. */
+                    tier(id: string, level: number, speed: number, bays: number, slots: number, fluid: number, energy: number, rfPerTick: number): void;
+                    /** Service-bay upgrade, e.g. {extraSlotsPerLane: 2, extraItemsPerTick: 4}. */
+                    upgrade(id: string, effects: object): void;
                 }
 
                 declare interface FieldframeTuningEvent {
@@ -192,6 +196,59 @@ class DocsGenerationTest {
                     remove(id: string): void;
                 }
 
+                declare interface FieldframeFuelsEvent {
+                    fluid(engine: string, fluidOrTag: string, rfPerMb: number): void;
+                    item(engine: string, itemOrTag: string, rf: number): void;
+                    remove(engine: string, key: string): void;
+                    clear(engine: string): void;
+                }
+
+                declare interface FieldframeFluidArmorEvent {
+                    /** Short form: the effect at amplifier from 1000 mB worn. Full form: from minMb worn, +1 level per mbPerLevel (0 = fixed) up to maxAmplifier. */
+                    effect(fluidOrTag: string, effect: string, amplifier: number, minMb?: number, mbPerLevel?: number, maxAmplifier?: number): void;
+                    remove(fluidOrTag: string): void;
+                }
+
+                declare interface FieldframeAurasEvent {
+                    add(id: string, ingredient: string, count: number, effect: string, durationTicks: number, amplifier: number): void;
+                    remove(id: string): void;
+                }
+
+                declare interface FieldframeTemperaturesEvent {
+                    block(blockOrTag: string, kelvin: number): void;
+                    /** Only while the block is lit. */
+                    litBlock(blockOrTag: string, kelvin: number): void;
+                    fluid(fluidOrTag: string, kelvin: number): void;
+                    remove(key: string): void;
+                }
+
+                declare interface FieldframeElectrodesEvent {
+                    item(itemOrTag: string, volts: number): void;
+                    remove(key: string): void;
+                }
+
+                declare interface FieldframeTreadmillEvent {
+                    mob(entity: string, rfPerTick: number, food: string): void;
+                    fastMob(entity: string, rfPerSpeed: number, food: string): void;
+                    remove(entity: string): void;
+                }
+
+                declare interface FieldframeFrameComponentsEvent {
+                    component(block: string, slotsPerLane: number, mbPerTank: number, rf: number, speed: number, role: string): void;
+                    remove(block: string): void;
+                }
+
+                declare interface FieldframeUnificationEvent {
+                    prefer(namespace: string): void;
+                    avoid(namespace: string): void;
+                }
+
+                declare interface FieldframeRecipeFilterEvent {
+                    /** A recipe id, or a pattern ending in *. */
+                    remove(idOrPattern: string): void;
+                    removeFamily(family: string): void;
+                }
+
                 declare const FieldframeEvents: {
                     /** startup_scripts */
                     registerModules(handler: (event: FieldframeRegisterModulesEvent) => void): void;
@@ -202,6 +259,15 @@ class DocsGenerationTest {
                     moduleInstalled(handler: (event: FieldframeModuleEvent) => void): void;
                     moduleRemoved(handler: (event: FieldframeModuleEvent) => void): void;
                     worldAction(handler: (event: FieldframeWorldActionEvent) => void): void;
+                    fuels(handler: (event: FieldframeFuelsEvent) => void): void;
+                    fluidArmor(handler: (event: FieldframeFluidArmorEvent) => void): void;
+                    auras(handler: (event: FieldframeAurasEvent) => void): void;
+                    temperatures(handler: (event: FieldframeTemperaturesEvent) => void): void;
+                    electrodes(handler: (event: FieldframeElectrodesEvent) => void): void;
+                    treadmill(handler: (event: FieldframeTreadmillEvent) => void): void;
+                    frameComponents(handler: (event: FieldframeFrameComponentsEvent) => void): void;
+                    unification(handler: (event: FieldframeUnificationEvent) => void): void;
+                    recipeFilter(handler: (event: FieldframeRecipeFilterEvent) => void): void;
                     /** client_scripts; runs on every resource reload */
                     manual(handler: (event: FieldframeManualEvent) => void): void;
                 };
@@ -214,6 +280,11 @@ class DocsGenerationTest {
                     upgrades(): { id: string; extraSlotsPerLane: number; extraFluidCapacity: number; extraEnergyCapacity: number;
                         extraItemsPerTick: number; extraFluidPerTick: number; extraEnergyPerTick: number; extraControllerRules: number }[];
                     blueprint(json: string): FieldframeBlueprintSummary;
+                    tiers(): object[];
+                    fuels(): object[];
+                    auras(): object[];
+                    allowInFieldKit(module: string): void;
+                    fieldKitModules(): string[];
                 };
                 """);
         Files.createDirectories(DOCS.resolve("kubejs"));

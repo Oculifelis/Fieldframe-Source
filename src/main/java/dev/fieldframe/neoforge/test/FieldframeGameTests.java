@@ -110,6 +110,15 @@ public final class FieldframeGameTests {
         });
     }
 
+    /** Every Fieldframe recipe loads and every tag it names has something in it, so nothing is uncraftable. */
+    public static void recipesResolve(GameTestHelper h) {
+        java.util.List<String> bad = RecipeAudit.problems(h.getLevel().getServer(), "fieldframe");
+        dev.fieldframe.neoforge.Fieldframe.LOG.info("FIELDFRAME_RECIPES fieldframe checked={} problems={}{}",
+                RecipeAudit.count(h.getLevel().getServer(), "fieldframe"), bad.size(), bad.isEmpty() ? "" : "\n  " + String.join("\n  ", bad));
+        h.assertTrue(bad.isEmpty(), bad.size() + " recipe problems, first: " + (bad.isEmpty() ? "" : bad.get(0)));
+        h.succeed();
+    }
+
     /** Lever -> Signal Terminal (input) -> channel -> Signal Terminal (output) -> world redstone. */
     public static void redstoneRoundTrip(GameTestHelper h) {
         BlockPos c = new BlockPos(3, 1, 3);
