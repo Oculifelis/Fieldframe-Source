@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SMS",
+    " C "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stone_button"
+    },
+    "M": {
+      "item": "fieldframe:blank_module"
+    },
+    "C": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "item": "fieldframe_transit:stop_panel"
+  }
+}
