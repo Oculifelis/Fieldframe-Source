@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "category": "fieldframe_transit:transit",
+  "title": "Travel Tubes",
+  "icon": "fieldframe_transit:tube_mouth",
+  "sort": 10,
+  "pages": [
+    {
+      "type": "fieldframe:text",
+      "text": "**Lay a tube.** A **Transit Tube** placed on a block is a short straight node, lying along the face it is placed on. Right-click a free end of a node or of a **Tube Mouth**'s back with tubes in hand to start a curve: the tubes glow, and a trail of dust shows where the curve will run (green: it can be laid; red: the action bar says why not). Right-click another free end to join them, or any block to put a new node there with the curve running smoothly into it; laying carries on from the new node's far end. Sneak-right-click to stop.\n\nA curve costs a tube per block of its length (and one for a new node), up to 32 blocks, and can't bend tighter than a block of radius or pass through blocks."
+    },
+    {
+      "type": "fieldframe:text",
+      "text": "**Breaking and joining.** A curve is solid all along: stand on it, bump into it, or break any part of it to take the whole curve back (its tubes drop). Breaking a node or a mouth takes back its curves too. Nodes and mouths placed so their ends touch in line join with no curve; sneak while placing next to a tube end so the click places a node instead of starting a curve. A line goes up, down and round bends, but never splits."
+    },
+    {
+      "type": "fieldframe:text",
+      "text": "**Power the entrance.** Put a chassis next to the entrance mouth with a **Tube Drive** on the side that faces it, and give the chassis RF. The drive keeps its own charge (20,000 RF, filled at 200 RF a tick); a trip costs **200 RF plus 20 RF per block of tube**, paid at departure. There is no stress or rotation to manage.\n\nTo go, walk into the space in front of the entrance while looking at it, or right-click it. Sneak to stand there without going in. Mobs that step in go too, so a mouth makes a mob transport. Items, arrows and minecarts never go in."
+    },
+    {
+      "type": "fieldframe:text",
+      "text": "**Exits and control.** Every mouth is an exit; an exit needs no drive. For a two-way line, give both mouths a drive. A redstone signal on an entrance locks it, and the drive's **enable** signal (unbound: on) lets a Controller Plate decide who may travel. A broken tube ends the trip where it breaks.\n\n**Upgrades.** A tier kit on the chassis makes its drive stronger: each tier above Basic adds 20,000 RF of charge and 128 blocks of reach (a Resonant drive holds 100,000 RF and pushes 672 blocks), and the faster chassis charges the drive and moves riders faster (0.8 blocks a tick to start). Cell Bays give the chassis more RF to draw from. Upgrades sit in the chassis, never on a face.\n\nPack makers can change every number with Fieldframe's tuning data: `tube_drive` takes `charge_capacity`, `capacity_per_tier`, `charge_rf_per_tick`, `rf_per_trip`, `rf_per_block`, `speed`, `max_length` (160 blocks) and `length_per_tier`."
+    },
+    {
+      "type": "fieldframe:text",
+      "text": "**Junctions.** A node with tubes on its sides splits the line. With no choice made, riders keep straight on along the node at every junction. A line that splits with no straight way on refuses riders until a stop is picked.\n\n**Stop Panel.** Put a **Stop Panel** on the same chassis as the Tube Drive. Its buttons list every mouth the line reaches, nearest first, five to a page: press one to send riders there, or press **Straight on** to clear the pick. The arrows turn the page, and the lamp in the corner shows where riders go. The pick is saved by position, so a new stop never moves it. A redstone signal of N on the panel, or its **stop** signal, picks stop N of the whole list while it is on."
+    },
+    {
+      "type": "fieldframe:text",
+      "text": "**Naming stops.** A sign within a block of an exit mouth names that stop on the panel. A line of the form `#RRGGBB` on the same sign, such as `#FF8800`, colours that stop's button and lamp. Other stops stay cyan. Unnamed stops show how far away they are.\n\nOne panel serves every entrance on its chassis. A rider from an entrance whose line does not reach the picked stop goes straight on."
+    }
+  ],
+  "related": [
+    "fieldframe:basics/configurator"
+  ]
+}

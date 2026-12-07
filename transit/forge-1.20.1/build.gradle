@@ -1,0 +1,90 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
+}
+version = '0.3.1+1.20.1-forge'
+group = 'dev.fieldframe'
+base { archivesName = 'fieldframe-transit' }
+
+// Jar name: <modid>-<mc>-<version>.jar
+tasks.named('jar') { archiveFileName = 'fieldframe_transit-1.20.1-0.3.1.jar' }
+tasks.matching { it.name == 'reobfJar' }.configureEach { archiveFileName = 'fieldframe_transit-1.20.1-0.3.1.jar' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+sourceSets.main.resources {
+    srcDir '../shared'
+    srcDir 'src/generated/resources'
+}
+repositories {
+    maven { url = uri(fieldframe_repo) }
+    maven { url = uri(fundamentum_repo); content { includeGroup 'com.fundamentum' } }
+    maven { url = 'https://maven.theillusivec4.top/'; content { includeGroup 'top.theillusivec4.curios' } }
+    maven { url = 'https://maven.latvian.dev/releases'; content { includeGroup 'dev.latvian.mods'; includeGroup 'dev.latvian.apps' } }
+    maven { url = 'https://maven.architectury.dev/'; content { includeGroup 'dev.architectury' } }
+    flatDir { dirs metallurgy_dir }
+    mavenCentral()
+}
+legacyForge {
+    version = "1.20.1-${forge_version}"
+    parchment { minecraftVersion = '1.20.1'; mappingsVersion = '2023.09.03' }
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui'; gameDirectory = file('run-server') }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'forge.enabledGameTestNamespaces', 'fieldframe_transit'
+        }
+        configureEach { systemProperty 'mixin.env.remapRefMap', 'true'; systemProperty 'mixin.env.refMapRemappingFile', file('build/moddev/artifacts/intermediateToNamed.srg').absolutePath }
+    }
+    mods { fieldframe_transit { sourceSet sourceSets.main } }
+}
+configurations { localRuntime; runtimeClasspath.extendsFrom localRuntime }
+dependencies {
+    modImplementation "dev.fieldframe:fieldframe-forge-1.20.1:${fieldframe_version}"
+    modImplementation "com.fundamentum:fundamentum-forge:${fundamentum_version}"
+    modRuntimeOnly "top.theillusivec4.curios:curios-forge:${curios_version}"
+    modRuntimeOnly "local.metallurgy:metallurgy-recast-1.20.1-forge:${metallurgy_version}"
+    if (project.hasProperty('withKubeJS')) {
+        modRuntimeOnly "dev.latvian.mods:kubejs-forge:${kubejs_version}"
+        modRuntimeOnly "dev.latvian.mods:rhino-forge:2001.2.2-build.17"
+        modRuntimeOnly "dev.architectury:architectury-forge:9.1.12"
+    }
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test { useJUnitPlatform() }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+java { withSourcesJar() }
+tasks.named('jar') {
+    from([file('../../LICENSE'), file('../../COPYING'), file('../../CREDITS.md')]) { into 'META-INF' }
+}
+
+tasks.register('checkApiOnly') {
+    def src = fileTree('src/main/java')
+    inputs.files(src)
+    doLast {
+        def bad = []
+        src.each { f ->
+            f.eachLine { line ->
+                def m = line =~ /^import\s+(static\s+)?(dev\.fieldframe\.[\w.]+)/
+                if (m && !(m[0][2].startsWith('dev.fieldframe.api.') || m[0][2].startsWith('dev.fieldframe.forge.api.')
+                        || m[0][2].startsWith('dev.fieldframe.transit.'))) {
+                    bad << "${f.name}: ${m[0][2]}"
+                }
+            }
+            // Fully qualified uses count too.
+            f.eachLine { line ->
+                def q = line =~ /(dev\.fieldframe\.(core|forge\.(?!api)[a-z]+)\.[\w.]+)/
+                if (q && !line.trim().startsWith('//') && !line.trim().startsWith('*')) {
+                    bad << "${f.name}: ${q[0][1]}"
+                }
+            }
+        }
+        if (bad) {
+            throw new GradleException("Transit uses internal Fieldframe packages:\n" + bad.join('\n'))
+        }
+        println "checkApiOnly: only public Fieldframe API packages are used"
+    }
+}
+compileJava.dependsOn 'checkApiOnly'
+
