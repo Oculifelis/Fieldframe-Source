@@ -41,6 +41,7 @@ public final class SimulatedWorld implements ChassisWorld {
     public final Map<LocalFace, FluidStore> fluids = new EnumMap<>(LocalFace.class);
     public final Map<LocalFace, EnergyStore> energy = new EnumMap<>(LocalFace.class);
     public final Map<LocalFace, Integer> redstone = new EnumMap<>(LocalFace.class);
+    public final Map<LocalFace, int[]> bundled = new EnumMap<>(LocalFace.class);
     public final Set<LocalFace> unloaded = new HashSet<>();
     public final Set<LocalFace> sky = new HashSet<>();
     public final Map<FfId, Integer> fuels = new HashMap<>();
@@ -119,6 +120,12 @@ public final class SimulatedWorld implements ChassisWorld {
     @Override
     public EnergyStore neighborEnergy(LocalFace face) {
         return unloaded.contains(face) ? null : energy.get(face);
+    }
+
+    @Override
+    public int[] bundledInput(LocalFace face) {
+        int[] v = bundled.get(face);
+        return v == null ? null : v.clone();
     }
 
     @Override

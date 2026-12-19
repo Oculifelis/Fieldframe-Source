@@ -45,12 +45,22 @@ public final class Fieldframe {
         VariantCodecs.install(McVariantCodec.INSTANCE);
         FieldframeEvents.setErrorSink(LOG::warn);
         BuiltinModules.registerAll();
+        // No Bundled Port here: MoreRed on 26.x has a different signal API and Project Red has no 26.x release.
+        BuiltinModules.registerCompat(id -> !id.equals("morered") && !id.equals("projectred_transmission")
+                && net.neoforged.fml.ModList.get().isLoaded(id));
         BuiltinModules.registerSinceFreeze();
         FfContent.register(bus);
         dev.fieldframe.neoforge.test.MultiplayerSmokeServer.init();
         dev.fieldframe.neoforge.feature.FeatureContent.register(bus);
         dev.fieldframe.neoforge.feature.MaterialContent.register(bus);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, FfConfig.SPEC);
+        // Thaumaturge aspects for every item: a built-in data pack that exists only when Thaumaturge is installed.
+        if (ModList.get().isLoaded("thaumaturge")) {
+            bus.addListener((net.neoforged.neoforge.event.AddPackFindersEvent e) -> e.addPackFinders(
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD_ID, "packs/thaumaturge_aspects"),
+                    net.minecraft.server.packs.PackType.SERVER_DATA, net.minecraft.network.chat.Component.literal("Fieldframe: Thaumaturge aspects"),
+                    net.minecraft.server.packs.repository.PackSource.BUILT_IN, true, net.minecraft.server.packs.repository.Pack.Position.TOP));
+        }
         dev.fieldframe.neoforge.test.GameTestRegistration.register(bus);
         bus.addListener(this::registerCapabilities);
         bus.addListener(this::registerPayloads);

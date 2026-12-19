@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "category": "fieldframe_frameworks:frameworks",
+  "title": "Alveary",
+  "icon": "fieldframe_frameworks:alveary_core",
+  "sort": 60,
+  "requires_mod": "complicated_bees",
+  "pages": [
+    {
+      "type": "fieldframe:text",
+      "text": "**A big beehive for Complicated Bees.** Build a 3x3x3 cube of **Alveary Casing** with one **Alveary Core** in the middle of a wall, facing out. The inside block can be anything. The walls join up when the shape is right, and right-clicking the core opens its screen.\n\nThe screen holds the queen or princess, a drone, seven comb slots and four module slots. Every species Complicated Bees knows works in it, including Magic Bees and Career Bees species."
+    },
+    {
+      "type": "fieldframe:text",
+      "text": "**It beats a single hive.** The bees work twice as fast as in an apiary and make half as much again. Both numbers are tuning values (**alveary.speed** and **alveary.productivity**).\n\n**Modules go in the four slots, one each.**\n- **Heater** warms the hive one step.\n- **Cooler** cools it one step.\n- **Humidifier** makes it one step wetter.\n- **Light** lets the bees work at night and without open sky.\n- **Mutator** doubles the mutation chance.\n\nModules never wear out. Data packs can turn any item into a module with the **alveary_module** data map, and can change the shape and every recipe."
+    },
+    {
+      "type": "fieldframe:text",
+      "text": "If a casing is broken the alveary stops and the hive moves back into the core. Put the block back and it starts again. Right-click the core while it is not formed to see the missing blocks, and sneak-right-click to hide them."
+    }
+  ],
+  "related": [
+    "fieldframe_frameworks:grand_frame"
+  ]
+}

@@ -197,7 +197,7 @@ public final class FwGameTests {
             h.assertTrue(g.formed() && g.head() != null, "formed with a head: " + g.status());
             h.assertTrue(g.program() == GantryControllerEntity.Program.QUARRY, "quarry program, not " + g.program());
             ItemVariant dirt = FieldframeForgeApi.variantOf(new ItemStack(Items.DIRT));
-            h.assertTrue(g.hub().items(1).countOf(dirt) == 18, "18 dirt in Green storage, not " + g.hub().items(1).countOf(dirt) + " (" + g.status() + ")");
+            h.assertTrue(g.hub().items(1).countOf(dirt) == 18, "18 dirt in Green storage, not " + g.hub().items(1).countOf(dirt) + " (" + g.status() + ", head " + g.head() + " around " + around(h, g.head()) + ")");
             for (int x = 1; x <= 3; x++) {
                 for (int z = 1; z <= 3; z++) {
                     for (int y = 2; y <= 3; y++) {
@@ -205,6 +205,59 @@ public final class FwGameTests {
                     }
                 }
             }
+        });
+    }
+
+    private static String around(GameTestHelper h, net.minecraft.core.BlockPos head) {
+        if (head == null) {
+            return "-";
+        }
+        StringBuilder b = new StringBuilder();
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            b.append(d.getName().charAt(0)).append('=').append(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(h.getLevel().getBlockState(head.relative(d)).getBlock()).getPath()).append(' ');
+        }
+        return b.toString().trim();
+    }
+
+    /**
+     * The Jade overlay's lines survive the trip to the client: each report line is encoded, sent as a JSON string,
+     * parsed and rebuilt, and comes back with the same keys, arguments and text.
+     */
+    private static void roundTrip(GameTestHelper h, List<net.minecraft.network.chat.Component> lines, String what) {
+        h.assertTrue(!lines.isEmpty(), what + " has report lines");
+        com.google.gson.JsonArray sent = new com.google.gson.JsonArray();
+        lines.forEach(l -> sent.add(dev.fieldframe.frameworks.compat.jade.LineCodec.encode(l)));
+        com.google.gson.JsonArray got = com.google.gson.JsonParser.parseString(sent.toString()).getAsJsonArray();
+        h.assertTrue(got.size() == lines.size(), what + ": " + got.size() + " lines back, not " + lines.size());
+        boolean keyed = false;
+        for (int i = 0; i < lines.size(); i++) {
+            Object back = dev.fieldframe.frameworks.compat.jade.LineCodec.decode(got.get(i));
+            String text = back instanceof net.minecraft.network.chat.Component c ? c.getString() : back.toString();
+            h.assertTrue(text.equals(lines.get(i).getString()), what + " line " + i + ": '" + text + "' vs '" + lines.get(i).getString() + "'");
+            h.assertTrue(dev.fieldframe.frameworks.compat.jade.LineCodec.encode(back).equals(sent.get(i)), what + " line " + i + " re-encodes the same");
+            keyed |= sent.get(i).isJsonObject();
+        }
+        h.assertTrue(keyed, what + " sends translation keys, not fixed text");
+    }
+
+    @GameTest(template = "empty9", timeoutTicks = 100)
+    public static void jadeLinesFrame(GameTestHelper h) {
+        build(h, 5);
+        h.setBlock(O.offset(2, 2, 2), FwContent.VAULT.get());
+        h.succeedWhen(() -> {
+            FrameCoreEntity c = core(h);
+            h.assertTrue(c != null && c.formed(), "formed");
+            roundTrip(h, c.describeLines(), "frame");
+        });
+    }
+
+    @GameTest(template = "empty9", timeoutTicks = 100)
+    public static void jadeLinesGantry(GameTestHelper h) {
+        ring(h, true);
+        h.succeedWhen(() -> {
+            GantryControllerEntity g = gantry(h);
+            h.assertTrue(g != null && g.formed(), "formed");
+            roundTrip(h, g.describeLines(), "gantry");
         });
     }
 
@@ -272,6 +325,16 @@ public final class FwGameTests {
             ResourceLocation dust = new net.minecraft.resources.ResourceLocation("fieldframe", "ender_alloy_dust");
             c.hub().items(2).insert(FieldframeForgeApi.variantOf(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(dust))), 8, false);
         });
+    }
+
+    @GameTest(template = "empty9", timeoutTicks = 20)
+    /** The Starcore's fuel and dust come from the starcore_fuel and starcore_fuel_dust tags, whose defaults ship as data. */
+    public static void starcoreFuelFromTags(GameTestHelper h) {
+        h.assertTrue(FwTags.fuel(StarcoreModules.DEUTERIUM), "deuterium is in the starcore_fuel tag");
+        h.assertTrue(FwTags.fuelDust(StarcoreModules.ENDER_ALLOY_DUST), "ender alloy dust is in the starcore_fuel_dust tag");
+        h.assertFalse(FwTags.fuel(dev.fieldframe.api.id.FfId.of("minecraft", "water")), "water is not Starcore fuel");
+        h.assertFalse(FwTags.fuelDust(dev.fieldframe.api.id.FfId.of("minecraft", "redstone")), "redstone is not Starcore dust");
+        h.succeed();
     }
 
     /** A controller program that cuts the fuel when the pressure nears the field holds a Starcore lit for 1,000 ticks. */
@@ -471,5 +534,15 @@ public final class FwGameTests {
         }
         h.setBlock(new BlockPos(0, 2, z), Blocks.STONE);
         h.setBlock(new BlockPos(6, 2, z), Blocks.STONE);
+    }
+
+    /** Every recipe this addon ships loads and every tag it names has something in it, so nothing is uncraftable. */
+    @GameTest(template = "empty9", timeoutTicks = 100)
+    public static void recipesResolve(GameTestHelper h) {
+        java.util.List<String> bad = RecipeAudit.problems(h.getLevel().getServer(), Frameworks.MOD_ID);
+        com.mojang.logging.LogUtils.getLogger().info("FIELDFRAME_RECIPES {} checked={} problems={}{}", Frameworks.MOD_ID,
+                RecipeAudit.count(h.getLevel().getServer(), Frameworks.MOD_ID), bad.size(), bad.isEmpty() ? "" : "\n  " + String.join("\n  ", bad));
+        h.assertTrue(bad.isEmpty(), bad.size() + " recipe problems, first: " + (bad.isEmpty() ? "" : bad.get(0)));
+        h.succeed();
     }
 }

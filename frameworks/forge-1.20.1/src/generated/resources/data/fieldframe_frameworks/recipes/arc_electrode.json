@@ -14,7 +14,7 @@
       "item": "minecraft:lightning_rod"
     },
     "C": {
-      "item": "minecraft:copper_ingot"
+      "tag": "forge:ingots/black_steel"
     },
     "F": {
       "item": "fieldframe_frameworks:frame_casing"

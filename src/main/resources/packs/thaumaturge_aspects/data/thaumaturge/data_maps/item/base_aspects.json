@@ -1,0 +1,3476 @@
+{
+  "values": {
+    "fieldframe:adamantine_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:adamantine_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:alduorite_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:alduorite_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:alloy_smelter": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      }
+    ],
+    "fieldframe:amordrine_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:amordrine_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:angmallen_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:angmallen_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:arc_whip": [
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      }
+    ],
+    "fieldframe:arcane_engine": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      }
+    ],
+    "fieldframe:arcane_fluid_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:armor_infuser": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 3
+      }
+    ],
+    "fieldframe:astral_silver_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:astral_silver_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:atlarus_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:atlarus_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:aura_chamber": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:auram",
+        "amount": 3
+      }
+    ],
+    "fieldframe:bio_digester": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 2
+      }
+    ],
+    "fieldframe:biogas_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 2
+      }
+    ],
+    "fieldframe:black_steel_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:black_steel_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:blank_module": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      }
+    ],
+    "fieldframe:blast_chiller": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:gelum",
+        "amount": 3
+      }
+    ],
+    "fieldframe:blast_damper": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 2
+      }
+    ],
+    "fieldframe:blazing_fluid_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 5
+      }
+    ],
+    "fieldframe:block_breaker": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 3
+      }
+    ],
+    "fieldframe:block_cast": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 4
+      }
+    ],
+    "fieldframe:block_placer": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 1
+      }
+    ],
+    "fieldframe:blueprint_sheet": [
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 2
+      }
+    ],
+    "fieldframe:boiler": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:brass_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:brass_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:brewer": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:alkimia",
+        "amount": 3
+      }
+    ],
+    "fieldframe:bronze_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:bronze_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:carmot_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:carmot_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:celenegil_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:celenegil_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:cell_upgrade": [
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 1
+      }
+    ],
+    "fieldframe:centrifuge": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 3
+      }
+    ],
+    "fieldframe:ceruclase_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:ceruclase_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:charge_pad_creative": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 5
+      }
+    ],
+    "fieldframe:charge_pad_redstone": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      }
+    ],
+    "fieldframe:charge_pad_resonant": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 4
+      }
+    ],
+    "fieldframe:chassis": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      }
+    ],
+    "fieldframe:coal_coke": [
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 2
+      }
+    ],
+    "fieldframe:cold_junction": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:gelum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      }
+    ],
+    "fieldframe:combined_service_port": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 2
+      }
+    ],
+    "fieldframe:compost": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
+      }
+    ],
+    "fieldframe:condenser": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 3
+      }
+    ],
+    "fieldframe:configurator": [
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 1
+      }
+    ],
+    "fieldframe:controller_plate": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 2
+      }
+    ],
+    "fieldframe:copper_fluid_boots": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:copper_fluid_chestplate": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:copper_fluid_helmet": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:copper_fluid_leggings": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 7
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 7
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:copper_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:copper_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:creosote_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 2
+      }
+    ],
+    "fieldframe:crop_tender": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 3
+      }
+    ],
+    "fieldframe:crusher": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 3
+      }
+    ],
+    "fieldframe:damascus_steel_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:damascus_steel_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:deep_iron_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:deep_iron_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:desichalkos_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:desichalkos_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:drop_collector": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 2
+      }
+    ],
+    "fieldframe:electrum_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:electrum_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:enchanter": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 1
+      }
+    ],
+    "fieldframe:ender_alloy_block": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 9
+      }
+    ],
+    "fieldframe:ender_alloy_dust": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
+      }
+    ],
+    "fieldframe:ender_alloy_fluid_boots": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      }
+    ],
+    "fieldframe:ender_alloy_fluid_chestplate": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      }
+    ],
+    "fieldframe:ender_alloy_fluid_helmet": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      }
+    ],
+    "fieldframe:ender_alloy_fluid_leggings": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 7
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 7
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      }
+    ],
+    "fieldframe:ender_alloy_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 16
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:ender_alloy_ingot": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      }
+    ],
+    "fieldframe:ender_alloy_nugget": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 1
+      }
+    ],
+    "fieldframe:ender_alloy_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      }
+    ],
+    "fieldframe:ender_tank_controller": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:ender_tank_energy_input": [
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      }
+    ],
+    "fieldframe:ender_tank_frame": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 1
+      }
+    ],
+    "fieldframe:ender_tank_glass": [
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 1
+      }
+    ],
+    "fieldframe:ender_tank_valve": [
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      }
+    ],
+    "fieldframe:entity_mover": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 3
+      }
+    ],
+    "fieldframe:environment_sensor": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 3
+      }
+    ],
+    "fieldframe:etherium_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:etherium_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:exchanger_creative": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 4
+      }
+    ],
+    "fieldframe:exchanger_redstone": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 3
+      }
+    ],
+    "fieldframe:exchanger_resonant": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 4
+      }
+    ],
+    "fieldframe:eximite_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:eximite_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:field_coil": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 2
+      }
+    ],
+    "fieldframe:field_kit": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 3
+      }
+    ],
+    "fieldframe:field_manual": [
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 3
+      }
+    ],
+    "fieldframe:field_receiver": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      }
+    ],
+    "fieldframe:fisher": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 2
+      }
+    ],
+    "fieldframe:fluid_engine": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      }
+    ],
+    "fieldframe:fluid_port": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:fluid_transposer": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 2
+      }
+    ],
+    "fieldframe:food_engine": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 2
+      }
+    ],
+    "fieldframe:frame_bolt": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 2
+      }
+    ],
+    "fieldframe:fuel_engine": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 1
+      }
+    ],
+    "fieldframe:galvanic_cell": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 4
+      }
+    ],
+    "fieldframe:gear_die": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:gelid_fluid_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:gelum",
+        "amount": 5
+      }
+    ],
+    "fieldframe:gem_engine": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      }
+    ],
+    "fieldframe:geothermal_probe": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 2
+      }
+    ],
+    "fieldframe:glacial_precipitator": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:gelum",
+        "amount": 3
+      }
+    ],
+    "fieldframe:gold_fluid_boots": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:gold_fluid_chestplate": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:gold_fluid_helmet": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:gold_fluid_leggings": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 7
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 7
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:gold_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:gold_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:graviton_hook": [
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      }
+    ],
+    "fieldframe:haderoth_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:haderoth_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:hand_crank": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      }
+    ],
+    "fieldframe:hardened_upgrade_kit": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:health_pad_creative": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 5
+      }
+    ],
+    "fieldframe:health_pad_redstone": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 3
+      }
+    ],
+    "fieldframe:health_pad_resonant": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 4
+      }
+    ],
+    "fieldframe:heater": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 3
+      }
+    ],
+    "fieldframe:hepatizon_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:hepatizon_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:hot_junction": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      }
+    ],
+    "fieldframe:hydraulic_excavator": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 2
+      }
+    ],
+    "fieldframe:ignatius_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:ignatius_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:indicator_panel": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 2
+      }
+    ],
+    "fieldframe:infuscolium_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:infuscolium_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:ingot_cast": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 3
+      }
+    ],
+    "fieldframe:inolashite_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:inolashite_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:insolator": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 2
+      }
+    ],
+    "fieldframe:interaction_head": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:humanus",
+        "amount": 2
+      }
+    ],
+    "fieldframe:inventory_access_panel": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 2
+      }
+    ],
+    "fieldframe:iron_fluid_boots": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:iron_fluid_chestplate": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:iron_fluid_helmet": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:iron_fluid_leggings": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 7
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 7
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:iron_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:iron_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:item_charger": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      }
+    ],
+    "fieldframe:item_ejector": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      }
+    ],
+    "fieldframe:item_port": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 2
+      }
+    ],
+    "fieldframe:kalendrite_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:kalendrite_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:krik_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:krik_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:latex_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 2
+      }
+    ],
+    "fieldframe:lemurite_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:lemurite_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:liquid_coal_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 2
+      }
+    ],
+    "fieldframe:liquid_experience_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 5
+      }
+    ],
+    "fieldframe:liquid_glowstone_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 5
+      }
+    ],
+    "fieldframe:liquid_redstone_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 5
+      }
+    ],
+    "fieldframe:logic_plate": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      }
+    ],
+    "fieldframe:lumen_alloy_block": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 9
+      }
+    ],
+    "fieldframe:lumen_alloy_dust": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
+      }
+    ],
+    "fieldframe:lumen_alloy_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 16
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:lumen_alloy_ingot": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 2
+      }
+    ],
+    "fieldframe:lumen_alloy_nugget": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 1
+      }
+    ],
+    "fieldframe:lumen_alloy_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 2
+      }
+    ],
+    "fieldframe:lunar_prism": [
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      }
+    ],
+    "fieldframe:lutetium_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:lutetium_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:magma_crucible": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 1
+      }
+    ],
+    "fieldframe:manganese_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:manganese_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:memory_plate": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 2
+      }
+    ],
+    "fieldframe:meutoite_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:meutoite_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:midasium_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:midasium_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:mithril_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:mithril_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:mixer": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 2
+      }
+    ],
+    "fieldframe:mob_grinder": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:mortuus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 2
+      }
+    ],
+    "fieldframe:molten_ender_alloy_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 11
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      }
+    ],
+    "fieldframe:molten_lumen_alloy_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 11
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 2
+      }
+    ],
+    "fieldframe:molten_signal_alloy_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 11
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      }
+    ],
+    "fieldframe:motion_harvester": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      }
+    ],
+    "fieldframe:netherite_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:netherite_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:nugget_cast": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      }
+    ],
+    "fieldframe:nullifier": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 2
+      }
+    ],
+    "fieldframe:orichalcum_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:orichalcum_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:osmium_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:osmium_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:oureclase_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:oureclase_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:overclock_upgrade": [
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:plate_die": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:platinum_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:platinum_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:power_terminal": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 1
+      }
+    ],
+    "fieldframe:press": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      }
+    ],
+    "fieldframe:program_card": [
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:prometheum_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:prometheum_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:pyrolyzer": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
+      }
+    ],
+    "fieldframe:quicksilver_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:quicksilver_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:recipe_assembler": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 5
+      }
+    ],
+    "fieldframe:redstone_engine": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      }
+    ],
+    "fieldframe:refined_oil_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 1
+      }
+    ],
+    "fieldframe:refinery": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:alkimia",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 1
+      }
+    ],
+    "fieldframe:reinforced_upgrade_kit": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:resonant_ender_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 2
+      }
+    ],
+    "fieldframe:resonant_upgrade_kit": [
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 3
+      }
+    ],
+    "fieldframe:resource_sensor": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 3
+      }
+    ],
+    "fieldframe:rolling_machine": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "railcraft"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:fabrico",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 1
+        }
+      ]
+    },
+    "fieldframe:rosin": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 1
+      }
+    ],
+    "fieldframe:rubber": [
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 1
+      }
+    ],
+    "fieldframe:rubracium_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:rubracium_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:sanguinite_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:sanguinite_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:sawdust": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
+      }
+    ],
+    "fieldframe:sawmill": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
+      }
+    ],
+    "fieldframe:shadow_iron_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:shadow_iron_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:shadow_steel_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:shadow_steel_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:signal_alloy_block": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 30
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 9
+      }
+    ],
+    "fieldframe:signal_alloy_dust": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
+      }
+    ],
+    "fieldframe:signal_alloy_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 16
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:signal_alloy_ingot": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      }
+    ],
+    "fieldframe:signal_alloy_nugget": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 1
+      }
+    ],
+    "fieldframe:signal_alloy_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      }
+    ],
+    "fieldframe:signal_terminal": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 2
+      }
+    ],
+    "fieldframe:signalum_upgrade_kit": [
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 3
+      }
+    ],
+    "fieldframe:silver_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:silver_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:slag": [
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
+      }
+    ],
+    "fieldframe:solar_collector": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 1
+      }
+    ],
+    "fieldframe:steam_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 1
+      }
+    ],
+    "fieldframe:steam_turbine": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 1
+      }
+    ],
+    "fieldframe:steel_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:steel_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:stone_extruder": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 3
+      }
+    ],
+    "fieldframe:storage_sorter": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 3
+      }
+    ],
+    "fieldframe:storage_upgrade": [
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 3
+      }
+    ],
+    "fieldframe:storm_coil": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      }
+    ],
+    "fieldframe:tag_unifier": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 3
+      }
+    ],
+    "fieldframe:tank_access_panel": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:tank_upgrade": [
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 2
+      }
+    ],
+    "fieldframe:tartarite_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:tartarite_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:tesla_whip": [
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      }
+    ],
+    "fieldframe:throughput_upgrade": [
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 3
+      }
+    ],
+    "fieldframe:timer_counter_plate": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      }
+    ],
+    "fieldframe:tin_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:tin_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:tool_repairer": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 2
+      }
+    ],
+    "fieldframe:treadmill": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      }
+    ],
+    "fieldframe:tree_sap_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      }
+    ],
+    "fieldframe:tree_tapper": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 2
+      }
+    ],
+    "fieldframe:vulcanite_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:vulcanite_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:vyroxeres_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:vyroxeres_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe:washer": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 3
+      }
+    ],
+    "fieldframe:water_collector": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 3
+      }
+    ],
+    "fieldframe:waterwheel_interface": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      }
+    ],
+    "fieldframe:wind_rotor": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 1
+      }
+    ],
+    "fieldframe:world_fluid_pump": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 1
+      }
+    ],
+    "fieldframe:xp_collector": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 3
+      }
+    ],
+    "fieldframe:zinc_gear": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe:zinc_plate": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ]
+  }
+}

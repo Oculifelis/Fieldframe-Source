@@ -180,7 +180,7 @@ public class ChassisBlockEntity extends BlockEntity {
         }
         be.sentWorking = working;
         boolean anySignal = false;
-        for (int ch = 0; ch < 8 && !anySignal; ch++) {
+        for (int ch = 0; ch < dev.fieldframe.api.chassis.ChassisSpec.CHANNELS && !anySignal; ch++) {
             anySignal = be.core.control().read(ch) > 0;
         }
         if (anySignal && !be.lastAnySignal) {

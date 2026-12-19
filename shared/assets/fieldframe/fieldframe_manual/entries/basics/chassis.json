@@ -17,7 +17,7 @@
         ["Item lanes A, B, C", "4 slots each"],
         ["Fluid reservoirs a, b, c", "4,000 mB each"],
         ["RF buffer (one, shared)", "16,000 RF"],
-        ["Control channels 1-8", "values 0-15"],
+        ["Control channels 1-16", "values 0-15"],
         ["Service bays", "3"],
         ["Shared item budget", "16 items/tick"],
         ["Shared fluid budget", "1,000 mB/tick"],

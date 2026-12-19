@@ -69,6 +69,65 @@ public final class LogicBehaviors {
         }
     }
 
+    /**
+     * Bundled Port: a bundled cable's 16 colours (white first) to channels 0..15 ({@code input}), or channels 0..15 to
+     * those colours ({@code output}), with {@code colours = all}. Ports placed before the bus had 16 channels keep their
+     * eight-channel map: {@code first} = white..gray, {@code second} = light gray..black, each on channels 0..7. Two
+     * ports, one each way, carry signals both ways.
+     */
+    public static final class BundledPort implements ModuleBehavior {
+        private final int[] out = new int[16];
+
+        @Override
+        public void tick(ModuleContext ctx) {
+            String colours = ctx.config().choice("colours");
+            int base = colours.equals("second") ? 8 : 0;
+            int count = colours.equals("all") ? 16 : 8;
+            java.util.Arrays.fill(out, 0);
+            int high = 0;
+            if (ctx.config().choice("mode").equals("input")) {
+                int[] in = ctx.world().bundledInput(ctx.face());
+                for (int i = 0; i < count; i++) {
+                    int v = in == null || in.length != 16 ? 0 : Math.max(0, Math.min(15, in[base + i]));
+                    ctx.driveChannel(i, v);
+                    high += v > 0 ? 1 : 0;
+                }
+                // Bundled cables do not always send block updates, so the port looks again every other tick.
+                ctx.sleep(2);
+            } else {
+                for (int i = 0; i < count; i++) {
+                    int v = Math.max(0, Math.min(15, ctx.channel(i)));
+                    out[base + i] = v;
+                    high += v > 0 ? 1 : 0;
+                }
+            }
+            ctx.setStatus(high > 0 ? Status.of("SIGNAL_ON", Status.Severity.WORKING, String.valueOf(high)) : Status.of("SIGNAL_OFF", Status.Severity.IDLE));
+        }
+
+        @Override
+        public int[] bundledOutput() {
+            return out;
+        }
+
+        @Override
+        public FfData save() {
+            FfData d = new FfData();
+            for (int i = 0; i < 16; i++) {
+                if (out[i] > 0) {
+                    d.putInt("c" + i, out[i]);
+                }
+            }
+            return d;
+        }
+
+        @Override
+        public void load(FfData d) {
+            for (int i = 0; i < 16; i++) {
+                out[i] = d.getIntClamped("c" + i, 0, 0, 15);
+            }
+        }
+    }
+
     /** Logic Plate: Boolean gate over channels a/b (b ignored by NOT and BUFFER). */
     public static final class LogicPlate implements ModuleBehavior {
         public static boolean eval(String op, boolean a, boolean b) {

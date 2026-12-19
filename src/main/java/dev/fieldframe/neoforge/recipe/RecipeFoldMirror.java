@@ -25,7 +25,9 @@ import java.util.List;
  * Reads other mods' machine recipes named in the fold table ({@link RecipeFolds}, {@code fieldframe/recipe_folds}) from
  * the loaded recipes and turns them into Fieldframe recipes, so Railcraft's crusher, coke oven and blast furnace recipes
  * run in the Crusher, Pyrolyzer and Heater. Each recipe is encoded with its own codec, so its load conditions
- * and pack edits apply. A type whose mod is not installed is skipped, so nothing happens without that mod.
+ * and pack edits apply. A fold key may name a recipe type or, when no type has that id, a recipe serializer (Railcraft
+ * 26.1.2 writes its crusher recipes as {@code railcraft:crusher} under the {@code railcraft:crushing} type). A key whose
+ * mod is not installed is skipped, so nothing happens without that mod. A recipe reached by two keys folds once.
  */
 public final class RecipeFoldMirror {
     public record Folded(RecipeFolds.Fold fold, RecipeHolder<FfProcessRecipe> holder) {
@@ -54,22 +56,38 @@ public final class RecipeFoldMirror {
         }
         var ops = registries.createSerializationContext(JsonOps.INSTANCE);
         RecipeFolds.Lookup lookup = lookup(registries);
+        java.util.Set<Identifier> seen = new java.util.HashSet<>();
         for (RecipeFolds.Fold f : RecipeFolds.all()) {
             Identifier typeId = Identifier.tryParse(f.type());
-            RecipeType type = typeId == null ? null : BuiltInRegistries.RECIPE_TYPE.getOptional(typeId).orElse(null);
-            if (type == null) {
+            if (typeId == null) {
+                continue;
+            }
+            RecipeType type = BuiltInRegistries.RECIPE_TYPE.getOptional(typeId).orElse(null);
+            Iterable<?> source;
+            if (type != null) {
+                source = map.byType(type);
+            } else if (BuiltInRegistries.RECIPE_SERIALIZER.containsKey(typeId)) {
+                List<RecipeHolder<?>> bySerializer = new ArrayList<>();
+                for (Object raw : map.values()) {
+                    RecipeHolder<?> h = (RecipeHolder<?>) raw;
+                    if (typeId.equals(BuiltInRegistries.RECIPE_SERIALIZER.getKey(h.value().getSerializer()))) {
+                        bySerializer.add(h);
+                    }
+                }
+                source = bySerializer;
+            } else {
                 continue;
             }
             String serializer = FfContent.PROCESS_SERIALIZERS.containsKey(f.family().path()) && f.family().namespace().equals(Fieldframe.MOD_ID)
                     ? f.family().path() : "process";
             int skipped = 0;
-            for (Object raw : map.byType(type)) {
+            for (Object raw : source) {
                 RecipeHolder<?> holder = (RecipeHolder<?>) raw;
                 String srcId = holder.id().identifier().toString();
                 try {
                     FfId ffId = RecipeFolds.foldedId(f, srcId);
                     Identifier rl = Identifier.fromNamespaceAndPath(ffId.namespace(), ffId.path());
-                    if (overridden(map, rl) || RecipeFilters.removed(ffId, f.family())) {
+                    if (overridden(map, rl) || RecipeFilters.removed(ffId, f.family()) || !seen.add(rl)) {
                         continue;
                     }
                     JsonObject src = Recipe.CODEC.encodeStart(ops, holder.value()).getOrThrow().getAsJsonObject();
@@ -104,6 +122,11 @@ public final class RecipeFoldMirror {
     static RecipeFolds.Lookup lookup(HolderLookup.Provider registries) {
         var items = registries.lookupOrThrow(Registries.ITEM);
         return new RecipeFolds.Lookup() {
+            @Override
+            public RecipeFolds.IngredientStyle ingredientStyle() {
+                return RecipeFolds.IngredientStyle.STRING;
+            }
+
             @Override
             public String resultKey() {
                 return "id";

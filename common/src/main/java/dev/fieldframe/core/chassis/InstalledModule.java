@@ -30,8 +30,9 @@ public final class InstalledModule {
     /** Raw saved form, retained only for missing definitions. */
     final FfData rawForMissing;
     int lastRedstone;
+    int lastBundled;
     /** Channel values this module drove during its last real tick; re-driven while it sleeps. */
-    final int[] heldOutputs = new int[8];
+    final int[] heldOutputs = new int[dev.fieldframe.api.chassis.ChassisSpec.CHANNELS];
     /** Game time this module last reported WORKING (client looks; not saved). */
     long lastWorking = Long.MIN_VALUE / 2;
     long energyUsedLastTick;
