@@ -38,6 +38,7 @@ public final class Fieldframe {
         VariantCodecs.install(McVariantCodec.INSTANCE);
         FieldframeEvents.setErrorSink(LOG::warn);
         BuiltinModules.registerAll();
+        BuiltinModules.registerCompat(id -> net.minecraftforge.fml.ModList.get().isLoaded(id));
         BuiltinModules.registerSinceFreeze();
         FfContent.register(bus);
         dev.fieldframe.forge.feature.FeatureContent.register(bus);
@@ -99,6 +100,7 @@ public final class Fieldframe {
 
     private void commonSetup(FMLCommonSetupEvent e) {
         e.enqueueWork(FfNetwork::register);
+        e.enqueueWork(dev.fieldframe.forge.compat.bundled.BundledBridge::init);
     }
 
     private void addReloadListeners(AddReloadListenerEvent e) {

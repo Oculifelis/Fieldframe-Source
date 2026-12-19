@@ -1,0 +1,17 @@
+{
+  "folds": {
+    "evilcraft:blood_infuser": {
+      "family": "fieldframe:transposing",
+      "default_time": 200,
+      "energy": 20,
+      "inputs": [
+        "input_item|item"
+      ],
+      "fluid_input": "input_fluid|fluid",
+      "results": [
+        "output_item|result"
+      ],
+      "on_conflict": "skip"
+    }
+  }
+}

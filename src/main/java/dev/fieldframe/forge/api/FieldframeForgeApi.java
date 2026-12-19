@@ -44,7 +44,7 @@ public final class FieldframeForgeApi {
 
     /**
      * Server side: points one connection of the module on {@code face} at a storage or tank (0 Orange, 1 Green,
-     * 2 Purple) or a signal (0..7), or -1 for none where the connection allows it. Same validation as the machine
+     * 2 Purple) or a signal (0..15), or -1 for none where the connection allows it. Same validation as the machine
      * screen; returns false when refused (no module, unknown connection, wrong kind or out of range).
      */
     public static boolean setBinding(Level level, BlockPos pos, dev.fieldframe.api.face.LocalFace face, String binding, int index) {

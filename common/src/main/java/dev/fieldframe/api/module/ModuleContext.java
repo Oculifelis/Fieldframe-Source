@@ -67,7 +67,7 @@ public interface ModuleContext {
     /** Display label of a binding's current target, e.g. "Green storage" or "signal 2". */
     String bindingLabel(String bindingKey);
 
-    /** Raw bound index (lane 0..2 / channel 0..7) or -1. */
+    /** Raw bound index (lane 0..2 / channel 0..15) or -1. */
     int bindingIndex(String bindingKey);
 
     Energy energy();
@@ -84,11 +84,11 @@ public interface ModuleContext {
     /** Requests a value on a bound output channel; committed at the end of the tick. */
     void emit(String bindingKey, int value);
 
-    /** Reads any channel 0..7 from the snapshot. */
+    /** Reads any channel 0..15 from the snapshot. */
     int channel(int index);
 
     /**
-     * Drives any channel 0..7 (committed at the end of the tick, highest driver wins). Prefer signal-out bindings,
+     * Drives any channel 0..15 (committed at the end of the tick, highest driver wins). Prefer signal-out bindings,
      * which appear in the patch diagram; this is for programmable modules such as the Controller Plate.
      */
     void driveChannel(int index, int value);

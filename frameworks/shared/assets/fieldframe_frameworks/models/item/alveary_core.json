@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "fieldframe_frameworks:block/alveary/casing_00",
+    "down": "fieldframe_frameworks:block/alveary/casing_00",
+    "up": "fieldframe_frameworks:block/alveary/casing_00",
+    "north": "fieldframe_frameworks:block/alveary/core_front_00",
+    "south": "fieldframe_frameworks:block/alveary/casing_00",
+    "east": "fieldframe_frameworks:block/alveary/casing_00",
+    "west": "fieldframe_frameworks:block/alveary/casing_00"
+  }
+}

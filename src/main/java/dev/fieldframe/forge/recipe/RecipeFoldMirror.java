@@ -63,7 +63,18 @@ public final class RecipeFoldMirror {
                     if (rm.byKey(rl).isPresent() || RecipeFilters.removed(ffId, f.family())) {
                         continue;
                     }
-                    JsonObject ff = RecipeFolds.convert(f, describe(f, recipe, access), lookup);
+                    JsonObject ff = null;
+                    JsonObject src = rawJson(recipe.getId());
+                    if (src != null) {
+                        try {
+                            ff = RecipeFolds.convert(f, src, lookup);
+                        } catch (RuntimeException e) {
+                            ff = null;
+                        }
+                    }
+                    if (ff == null) {
+                        ff = RecipeFolds.convert(f, describe(f, recipe, access), lookup);
+                    }
                     out.add(new Folded(f, FfContent.PROCESS_SERIALIZERS.get(serializer).get().fromJson(rl, ff)));
                 } catch (RuntimeException e) {
                     skipped++;
@@ -75,6 +86,28 @@ public final class RecipeFoldMirror {
             }
         }
         return out;
+    }
+
+    private static volatile net.minecraft.server.packs.resources.ResourceManager resources;
+
+    /** Kept from the last data reload so folds can read a recipe's own file. */
+    public static void resources(net.minecraft.server.packs.resources.ResourceManager rm) {
+        resources = rm;
+    }
+
+    /** The recipe's own data file, or null when it came from code or cannot be read. */
+    static JsonObject rawJson(ResourceLocation id) {
+        var rm = resources;
+        if (rm == null) {
+            return null;
+        }
+        ResourceLocation file = new ResourceLocation(id.getNamespace(), "recipes/" + id.getPath() + ".json");
+        try (var reader = rm.getResource(file).orElseThrow().openAsReader()) {
+            var el = com.google.gson.JsonParser.parseReader(reader);
+            return el.isJsonObject() ? el.getAsJsonObject() : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /** Another mod's recipe described as JSON (tests), or null when it is not loaded. */
@@ -165,6 +198,11 @@ public final class RecipeFoldMirror {
 
     static RecipeFolds.Lookup lookup() {
         return new RecipeFolds.Lookup() {
+            @Override
+            public RecipeFolds.IngredientStyle ingredientStyle() {
+                return RecipeFolds.IngredientStyle.LEGACY;
+            }
+
             @Override
             public String resultKey() {
                 return "item";

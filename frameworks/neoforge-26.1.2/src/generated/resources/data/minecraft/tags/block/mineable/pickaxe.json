@@ -10,6 +10,7 @@
     "fieldframe_frameworks:arc_electrode",
     "fieldframe_frameworks:starcore_coil",
     "fieldframe_frameworks:gantry_controller",
-    "fieldframe_frameworks:gantry_rail"
+    "fieldframe_frameworks:gantry_rail",
+    "fieldframe_frameworks:pattern_controller"
   ]
 }

@@ -25,6 +25,7 @@ public final class Frameworks {
         FwContent.register(bus);
         FwFluids.register(bus);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, FwConfig.SPEC);
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.STARTUP, FwStartupConfig.SPEC);
         FieldframeForgeApi.onRegisterModules(StarcoreModules::register);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> Starcores.clear());
         GrandFrame.registerComponents();
@@ -40,7 +41,13 @@ public final class Frameworks {
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             FwClient.init(bus);
         }
+        dev.fieldframe.frameworks.compat.fundamentum.FundamentumMultiblocks.init();
         FwGameTests.register(bus);
+        dev.fieldframe.frameworks.compat.fundamentum.PatternGameTests.register(bus);
+        // The alveary is a Complicated Bees housing, so it exists only with that mod (and its startup switch on).
+        if (net.neoforged.fml.ModList.get().isLoaded("complicated_bees") && FwStartupConfig.ALVEARY.get()) {
+            dev.fieldframe.frameworks.compat.bees.Alveary.init(bus);
+        }
     }
 
     private static void capabilities(RegisterCapabilitiesEvent e) {

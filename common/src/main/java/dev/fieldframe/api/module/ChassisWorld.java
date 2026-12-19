@@ -31,6 +31,14 @@ public interface ChassisWorld {
     /** Redstone power 0..15 received on this face. */
     int redstoneInput(LocalFace face);
 
+    /**
+     * The 16 colours (0..15 each, white first) of a bundled cable on this face, or null when none is attached or no
+     * bundled cable mod is loaded.
+     */
+    default int[] bundledInput(LocalFace face) {
+        return null;
+    }
+
     TagLookup tags();
 
     RecipeSource recipes();

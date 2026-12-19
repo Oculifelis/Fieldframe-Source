@@ -9,7 +9,7 @@
   "key": {
     "I": "minecraft:iron_ingot",
     "L": "minecraft:lightning_rod",
-    "C": "minecraft:copper_ingot",
+    "C": "#c:ingots/black_steel",
     "F": "fieldframe_frameworks:frame_casing"
   },
   "result": {

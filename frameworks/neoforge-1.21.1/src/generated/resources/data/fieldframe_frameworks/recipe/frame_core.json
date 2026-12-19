@@ -8,7 +8,7 @@
   ],
   "key": {
     "G": {
-      "item": "minecraft:gold_ingot"
+      "tag": "c:ingots/osmium"
     },
     "C": {
       "item": "fieldframe_frameworks:frame_casing"

@@ -24,7 +24,7 @@ import java.util.Map;
  * action   := 'set' 'ch' N '=' NUMBER | 'pulse' 'ch' N
  *           | 'inc' NAME | 'dec' NAME | 'reset' NAME | NAME '=' NUMBER
  *           | 'goto' NAME
- * L        := 'a' | 'b' | 'c' ;  N := 1..8
+ * L        := 'a' | 'b' | 'c' ;  N := 1..16
  * </pre>
  * {@code power} compares RF, or percent of capacity with a trailing {@code %}. {@code item}/{@code fluid} compare item
  * count / mB in a lane, or percent of capacity with {@code %}.
@@ -306,8 +306,8 @@ public final class ControllerProgram {
 
         private int channel() throws ParseException {
             long n = number();
-            if (n < 1 || n > 8) {
-                throw err("channel must be 1..8");
+            if (n < 1 || n > dev.fieldframe.api.chassis.ChassisSpec.CHANNELS) {
+                throw err("channel must be 1.." + dev.fieldframe.api.chassis.ChassisSpec.CHANNELS);
             }
             return (int) n - 1;
         }

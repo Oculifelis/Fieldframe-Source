@@ -21,6 +21,7 @@ public final class RecipeFoldReloadListener extends SimpleJsonResourceReloadList
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager rm, ProfilerFiller profiler) {
+        dev.fieldframe.forge.recipe.RecipeFoldMirror.resources(rm);
         Map<String, String> raw = new TreeMap<>();
         files.forEach((id, json) -> raw.put(id.toString(), json.toString()));
         List<String> errors = RecipeFolds.load(raw);

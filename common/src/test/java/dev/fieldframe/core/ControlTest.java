@@ -107,6 +107,75 @@ class ControlTest {
     }
 
     @Test
+    void bundledPortKeepsItsOldEightColourMap() {
+        BuiltinModules.registerCompat(id -> true);
+        FfData in = FieldframeRegistry.module(BuiltinModules.BUNDLED_PORT).defaultConfig().putString("mode", "input").putString("colours", "second");
+        c.install(LocalFace.LEFT, FieldframeRegistry.module(BuiltinModules.BUNDLED_PORT), in);
+        FfData out = FieldframeRegistry.module(BuiltinModules.BUNDLED_PORT).defaultConfig().putString("mode", "output").putString("colours", "first");
+        c.install(LocalFace.RIGHT, FieldframeRegistry.module(BuiltinModules.BUNDLED_PORT), out);
+        int[] cable = new int[16];
+        cable[3] = 15; // first eight: ignored by a "second" port
+        cable[8] = 9;
+        cable[15] = 4;
+        w.bundled.put(LocalFace.LEFT, cable);
+        c.wakeAll();
+        TestSupport.run(c, w, 6);
+        int[] sent = c.bundledOutput(WorldDir.EAST);
+        assertTrue(sent != null, "output port sends on its side");
+        assertEquals(9, sent[0], "cable colour 9 -> channel 1 -> colour 1");
+        assertEquals(4, sent[7]);
+        assertEquals(0, sent[3], "colours outside the chosen half stay off");
+        assertEquals(null, c.bundledOutput(WorldDir.NORTH), "no port, no bundled signal");
+        assertTrue(c.hasBundledPort(WorldDir.WEST) && !c.hasBundledPort(WorldDir.SOUTH));
+        w.bundled.remove(LocalFace.LEFT);
+        TestSupport.run(c, w, 6);
+        assertEquals(0, c.bundledOutput(WorldDir.EAST)[0], "cable gone, channel drops");
+    }
+
+    @Test
+    void bundledPortMapsAllSixteenColoursBothWays() {
+        BuiltinModules.registerCompat(id -> true);
+        FfData def = FieldframeRegistry.module(BuiltinModules.BUNDLED_PORT).defaultConfig();
+        assertEquals("all", def.getString("colours", ""), "new ports carry all 16 colours");
+        c.install(LocalFace.LEFT, FieldframeRegistry.module(BuiltinModules.BUNDLED_PORT), def.copy().putString("mode", "input"));
+        c.install(LocalFace.RIGHT, FieldframeRegistry.module(BuiltinModules.BUNDLED_PORT), def.copy().putString("mode", "output"));
+        int[] cable = new int[16];
+        for (int i = 0; i < 16; i++) {
+            cable[i] = i % 15 + 1;
+        }
+        w.bundled.put(LocalFace.LEFT, cable);
+        c.wakeAll();
+        TestSupport.run(c, w, 6);
+        int[] ch = c.control().snapshotCopy();
+        assertEquals(16, ch.length);
+        int[] sent = c.bundledOutput(WorldDir.EAST);
+        for (int i = 0; i < 16; i++) {
+            assertEquals(cable[i], ch[i], "colour " + i + " -> channel " + (i + 1));
+            assertEquals(cable[i], sent[i], "channel " + (i + 1) + " -> colour " + i);
+        }
+    }
+
+    @Test
+    void sixteenChannelBusLoadsEightChannelSaves() {
+        ControlBus bus = new ControlBus();
+        java.util.List<Object> old = new java.util.ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            old.add((long) (i + 1));
+        }
+        bus.load(new FfData().putList("snapshot", old).putList("pending", old));
+        int[] snap = bus.snapshotCopy();
+        assertEquals(16, snap.length);
+        assertEquals(8, snap[7]);
+        assertEquals(0, snap[8], "channels 9..16 start at 0 in an old save");
+        bus.drive(15, 12);
+        bus.beginTick();
+        assertEquals(12, bus.read(15));
+        ControlBus back = new ControlBus();
+        back.load(bus.save());
+        assertEquals(12, back.read(15), "channel 16 saves and loads");
+    }
+
+    @Test
     void signalTerminalRoundTripsWorldRedstone() {
         c.install(LocalFace.LEFT, FieldframeRegistry.module(BuiltinModules.SIGNAL_TERMINAL), null);
         FfData outCfg = FieldframeRegistry.module(BuiltinModules.SIGNAL_TERMINAL).defaultConfig().putString("mode", "output");

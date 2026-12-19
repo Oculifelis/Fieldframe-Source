@@ -64,6 +64,7 @@ public final class MachineLook {
         BUILTIN.put("sawmill", SAW);
         BUILTIN.put("press", PRESS);
         BUILTIN.put("recipe_assembler", PRESS);
+        BUILTIN.put("rolling_machine", PRESS);
         for (String p : List.of("mixer", "washer", "centrifuge", "fluid_transposer")) {
             BUILTIN.put(p, FLUID);
         }

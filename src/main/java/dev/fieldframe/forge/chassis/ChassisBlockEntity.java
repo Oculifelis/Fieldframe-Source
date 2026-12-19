@@ -170,7 +170,7 @@ public class ChassisBlockEntity extends BlockEntity {
         }
         be.sentWorking = working;
         boolean anySignal = false;
-        for (int ch = 0; ch < 8 && !anySignal; ch++) {
+        for (int ch = 0; ch < dev.fieldframe.api.chassis.ChassisSpec.CHANNELS && !anySignal; ch++) {
             anySignal = be.core.control().read(ch) > 0;
         }
         if (anySignal && !be.lastAnySignal) {
@@ -228,6 +228,10 @@ public class ChassisBlockEntity extends BlockEntity {
     public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
         if (side == null || level == null || level.isClientSide) {
             return super.getCapability(cap, side);
+        }
+        LazyOptional<T> bundled = dev.fieldframe.forge.compat.bundled.BundledBridge.moreRedCapability(cap, this, side);
+        if (bundled != null) {
+            return bundled;
         }
         int kind = cap == ForgeCapabilities.ITEM_HANDLER ? 0 : cap == ForgeCapabilities.FLUID_HANDLER ? 1 : cap == ForgeCapabilities.ENERGY ? 2 : -1;
         if (kind < 0) {

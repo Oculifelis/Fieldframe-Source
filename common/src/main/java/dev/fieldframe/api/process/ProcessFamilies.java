@@ -26,4 +26,8 @@ public final class ProcessFamilies {
     public static final FfId PRECIPITATING = FfId.ff("precipitating");
     /** Bio-Digester: farm waste and water into biogas and compost. */
     public static final FfId DIGESTION = FfId.ff("digestion");
+    /** Rolling Machine (present with Railcraft): Railcraft rolling recipes. */
+    public static final FfId ROLLING = FfId.ff("rolling");
+    /** Brewer: recipes folded from other mods' brewing kettles. Potion brewing stays separate. */
+    public static final FfId BREWING = FfId.ff("brewing");
 }

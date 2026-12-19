@@ -1,0 +1,47 @@
+{
+  "folds": {
+    "growthcraft_cellar:fruit_press_recipe": {
+      "family": "fieldframe:pressing",
+      "default_time": 600,
+      "time_scale": 0.25,
+      "energy": 20,
+      "time_field": "processing_time",
+      "inputs": [
+        "input_item"
+      ],
+      "fluid_field": "output_fluid",
+      "byproduct_field": "by_product",
+      "byproduct_chance_field": "by_product_chance",
+      "on_conflict": "skip"
+    },
+    "growthcraft_milk:cheese_press_recipe": {
+      "family": "fieldframe:pressing",
+      "default_time": 6000,
+      "time_scale": 0.1,
+      "energy": 20,
+      "time_field": "processing_time",
+      "inputs": [
+        "ingredient"
+      ],
+      "results": [
+        "result_item"
+      ],
+      "on_conflict": "skip"
+    },
+    "growthcraft_cellar:brew_kettle_recipe": {
+      "family": "fieldframe:brewing",
+      "default_time": 600,
+      "time_scale": 0.5,
+      "energy": 20,
+      "time_field": "processing_time",
+      "inputs": [
+        "input_item"
+      ],
+      "fluid_input": "input_fluid",
+      "fluid_field": "output_fluid",
+      "byproduct_field": "by_product",
+      "byproduct_chance_field": "by_product_chance",
+      "on_conflict": "skip"
+    }
+  }
+}

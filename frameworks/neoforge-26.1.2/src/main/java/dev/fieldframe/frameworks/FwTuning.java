@@ -89,6 +89,8 @@ public final class FwTuning {
         d.put("starcore.field_per_coil", new Spec(60, 0, 1_000_000, "most field one coil holds"));
         d.put("starcore.escapes_per_coil", new Spec(3, 1, 1_000, "escapes before a coil breaks"));
         d.put("starcore.fuel_per_dust", new Spec(250, 1, 1_000_000, "fuel an Ender Alloy dust is good for, mB"));
+        d.put("alveary.speed", new Spec(2, 1, 16, "hive cycles a tick in a whole alveary (an apiary runs 1)"));
+        d.put("alveary.productivity", new Spec(1.5, 0.1, 16, "productivity multiplier of a whole alveary, before modules"));
         DEFAULTS = Collections.unmodifiableMap(d);
     }
 

@@ -42,13 +42,15 @@ public final class RecipeFoldGameTests {
                     RecipeFoldGameTests::railcraftRecipesRunInModules));
             out.add(new TestFunction("defaultBatch", "fieldframe.railcraft_coke_oven_matches_pyrolyzer", "fieldframe:empty7", 20, 0L, true,
                     RecipeFoldGameTests::railcraftCokeOvenMatchesPyrolyzer));
+            out.add(new TestFunction("defaultBatch", "fieldframe.railcraft_rolling_runs_in_rolling_machine", "fieldframe:empty7", 600, 0L, true,
+                    RecipeFoldGameTests::railcraftRollingRunsInRollingMachine));
         }
         return out;
     }
 
-    /** The shipped table loads its three Railcraft folds; without Railcraft nothing is folded. */
+    /** The shipped table loads all its folds; with none of their mods present nothing is folded. */
     public static void foldTableLoadsAndIdlesWithoutRailcraft(GameTestHelper h) {
-        h.assertTrue(RecipeFolds.all().size() == 3, "3 folds loaded, have " + RecipeFolds.all().size());
+        h.assertTrue(RecipeFolds.all().size() == RecipeFolds.DEFAULTS.size(), RecipeFolds.DEFAULTS.size() + " folds loaded, have " + RecipeFolds.all().size());
         RecipeBridge bridge = RecipeBridge.forLevel(h.getLevel());
         if (!ModList.get().isLoaded("railcraft")) {
             h.assertTrue(bridge.folded().isEmpty(), "nothing folded without Railcraft, have " + bridge.folded().size());
@@ -76,6 +78,24 @@ public final class RecipeFoldGameTests {
             check(h, crusher, crush);
             check(h, heater, blast);
         });
+    }
+
+    /** With Railcraft: a rolling recipe (shaped grid, counted per key) runs in the Rolling Machine module. */
+    public static void railcraftRollingRunsInRollingMachine(GameTestHelper h) {
+        RecipeBridge bridge = RecipeBridge.forLevel(h.getLevel());
+        ProcessRecipe roll = bridge.recipes(ProcessFamilies.ROLLING).stream()
+                .filter(x -> folded(x, "rolling"))
+                .filter(x -> !x.itemInputs().isEmpty() && x.itemInputs().stream().noneMatch(i -> i.examples().isEmpty()))
+                .filter(x -> !x.itemResults().isEmpty())
+                .min(Comparator.comparingInt(ProcessRecipe::durationTicks))
+                .orElse(null);
+        h.assertTrue(roll != null, "a folded Railcraft rolling recipe (" + bridge.recipes(ProcessFamilies.ROLLING).size() + " rolling recipes)");
+        ChassisBlockEntity be = chassisAt(h, new BlockPos(3, 2, 3));
+        install(be, BuiltinModules.ROLLING_MACHINE);
+        for (ProcessRecipe.ItemInput in : roll.itemInputs()) {
+            be.core().lane(0).insert(in.examples().get(0), in.count(), false);
+        }
+        h.succeedWhen(() -> check(h, be, roll));
     }
 
     /**
