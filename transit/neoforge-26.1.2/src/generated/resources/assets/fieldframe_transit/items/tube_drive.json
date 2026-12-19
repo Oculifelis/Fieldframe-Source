@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "fieldframe_transit:item/tube_drive"
+  }
+}

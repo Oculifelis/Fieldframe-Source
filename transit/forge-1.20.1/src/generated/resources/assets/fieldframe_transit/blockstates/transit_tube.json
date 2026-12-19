@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "fieldframe_transit:block/transit_tube"
+    },
+    "axis=z": {
+      "model": "fieldframe_transit:block/transit_tube",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "fieldframe_transit:block/transit_tube",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

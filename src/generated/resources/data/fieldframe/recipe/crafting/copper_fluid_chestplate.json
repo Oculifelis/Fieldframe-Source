@@ -7,7 +7,7 @@
     "III"
   ],
   "key": {
-    "I": "minecraft:copper_ingot",
+    "I": "#c:ingots/deep_iron",
     "C": "fieldframe:tank_upgrade"
   },
   "result": {

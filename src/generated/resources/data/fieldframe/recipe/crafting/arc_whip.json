@@ -7,7 +7,7 @@
     "C  "
   ],
   "key": {
-    "W": "minecraft:copper_ingot",
+    "W": "#c:ingots/electrum",
     "R": "minecraft:redstone",
     "C": "fieldframe:cell_upgrade"
   },

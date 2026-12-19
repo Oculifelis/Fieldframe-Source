@@ -47,7 +47,18 @@ class PowerGeneratorsTest {
     void tearDown() {
         MachineData.resetContributorsForTests();
         Temperatures.replace(List.of());
+        Temperatures.replaceModuleHeat(Map.of());
     }
+
+    /** The shipped waste-heat rows (generated temperatures default.json). */
+    static final String SHIPPED_WASTE_HEAT = """
+            {"temperatures": [
+              {"module": "fieldframe:heater", "kelvin": 700},
+              {"module": "fieldframe:magma_crucible", "kelvin": 700},
+              {"module": "fieldframe:pyrolyzer", "kelvin": 700},
+              {"module": "fieldframe:alloy_smelter", "kelvin": 700},
+              {"module": "fieldframe:boiler", "kelvin": 700}
+            ]}""";
 
     private void install(LocalFace f, FfId id) {
         assertTrue(c.install(f, FieldframeRegistry.module(id), null).ok(), id + " on " + f);
@@ -158,6 +169,7 @@ class PowerGeneratorsTest {
 
     @Test
     void workingHeaterGivesCappedWasteHeat() {
+        assertTrue(Temperatures.load(Map.of("fieldframe:default", SHIPPED_WASTE_HEAT)).isEmpty());
         install(LocalFace.LEFT, HeatPower.HOT_JUNCTION);
         install(LocalFace.RIGHT, HeatPower.COLD_JUNCTION);
         install(LocalFace.TOP, BuiltinModules.HEATER);
@@ -168,6 +180,35 @@ class PowerGeneratorsTest {
         assertEquals("THERMO_WASTE_HEAT", c.module(LocalFace.LEFT).status().code());
         assertEquals(5, c.module(LocalFace.LEFT).energyGeneratedLastTick(), "capped at a quarter of the Heater's 20 RF/t");
         assertEquals(20, c.module(LocalFace.TOP).energyUsedLastTick());
+    }
+
+    @Test
+    void datapackCanChangeOrRemoveModuleWasteHeat() {
+        assertTrue(Temperatures.load(Map.of("fieldframe:default", SHIPPED_WASTE_HEAT,
+                "pack:heat", """
+                        {"temperatures": [
+                          {"module": "fieldframe:heater", "remove": true},
+                          {"module": "fieldframe:alloy_smelter", "kelvin": 450},
+                          {"module": "minecraft:furnace", "kelvin": 900}
+                        ]}""")).isEmpty());
+        assertEquals(-1, Temperatures.wasteHeat(BuiltinModules.HEATER), "removed by the pack");
+        assertEquals(450, Temperatures.wasteHeat(FfId.ff("alloy_smelter")), "changed by the pack");
+        assertEquals(700, Temperatures.wasteHeat(FfId.ff("pyrolyzer")), "default kept");
+        assertEquals(900, Temperatures.wasteHeat(FfId.parse("minecraft:furnace")), "added by the pack");
+        assertEquals(1, Temperatures.load(Map.of("pack:bad", "{\"module\": \"fieldframe:heater\", \"kelvin\": 0}")).size());
+
+        // With the Heater's row removed, a working Heater no longer feeds the Hot Junction.
+        Temperatures.load(Map.of("fieldframe:default", SHIPPED_WASTE_HEAT,
+                "pack:heat", "{\"module\": \"fieldframe:heater\", \"remove\": true}"));
+        install(LocalFace.LEFT, HeatPower.HOT_JUNCTION);
+        install(LocalFace.RIGHT, HeatPower.COLD_JUNCTION);
+        install(LocalFace.TOP, BuiltinModules.HEATER);
+        w.actions.temperatures.put(LocalFace.RIGHT, 180);
+        c.energy().receive(16_000, false);
+        c.lane(0).insert(IRON_ORE, 64, false);
+        TestSupport.run(c, w, 60);
+        assertEquals(20, c.module(LocalFace.TOP).energyUsedLastTick(), "the Heater is working");
+        assertTrue(!"THERMO_WASTE_HEAT".equals(c.module(LocalFace.LEFT).status().code()));
     }
 
     // ------------------------------------------------------------------ steam loop
