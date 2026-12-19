@@ -1,0 +1,378 @@
+{
+  "values": {
+    "fieldframe_frameworks:frame_casing": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 1
+      }
+    ],
+    "fieldframe_frameworks:frame_core": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      }
+    ],
+    "fieldframe_frameworks:pattern_controller": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 1
+      }
+    ],
+    "fieldframe_frameworks:frame_cell": [
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      }
+    ],
+    "fieldframe_frameworks:frame_tank": [
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      }
+    ],
+    "fieldframe_frameworks:frame_vault": [
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      }
+    ],
+    "fieldframe_frameworks:frame_crucible": [
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 3
+      }
+    ],
+    "fieldframe_frameworks:cooling_fin": [
+      {
+        "aspect": "thaumaturge:gelum",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      }
+    ],
+    "fieldframe_frameworks:arc_electrode": [
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      }
+    ],
+    "fieldframe_frameworks:starcore_coil": [
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 3
+      }
+    ],
+    "fieldframe_frameworks:gantry_controller": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe_frameworks:gantry_rail": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "fieldframe_frameworks:deuterium_bucket": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      }
+    ],
+    "fieldframe_frameworks:field_magnet": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      }
+    ],
+    "fieldframe_frameworks:plasma_injector": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      }
+    ],
+    "fieldframe_frameworks:plasma_probe": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 3
+      }
+    ],
+    "fieldframe_frameworks:alveary_casing": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "complicated_bees"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:fabrico",
+          "amount": 1
+        }
+      ]
+    },
+    "fieldframe_frameworks:alveary_core": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "complicated_bees"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:herba",
+          "amount": 2
+        }
+      ]
+    },
+    "fieldframe_frameworks:alveary_heater": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "complicated_bees"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:ignis",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 1
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 2
+        }
+      ]
+    },
+    "fieldframe_frameworks:alveary_cooler": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "complicated_bees"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:gelum",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 1
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 2
+        }
+      ]
+    },
+    "fieldframe_frameworks:alveary_humidifier": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "complicated_bees"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:aqua",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 1
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 2
+        }
+      ]
+    },
+    "fieldframe_frameworks:alveary_light": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "complicated_bees"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:lux",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 1
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 2
+        }
+      ]
+    },
+    "fieldframe_frameworks:alveary_mutator": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "complicated_bees"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "aspect": "thaumaturge:permutatio",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 2
+        }
+      ]
+    }
+  }
+}

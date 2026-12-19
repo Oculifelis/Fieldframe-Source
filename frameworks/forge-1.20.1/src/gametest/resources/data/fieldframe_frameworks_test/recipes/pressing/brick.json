@@ -1,0 +1,20 @@
+{
+  "type": "fieldframe:process",
+  "family": "fieldframe_frameworks_test:pressing",
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "minecraft:clay_ball"
+      },
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "count": 1,
+      "item": "minecraft:brick"
+    }
+  ],
+  "duration": 20,
+  "energy": 5
+}

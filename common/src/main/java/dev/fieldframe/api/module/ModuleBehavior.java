@@ -106,6 +106,11 @@ public interface ModuleBehavior {
         return 0;
     }
 
+    /** The 16 bundled colours (0..15 each, white first) emitted on this face, or null for none. */
+    default int[] bundledOutput() {
+        return null;
+    }
+
     /** Item lanes (0..2) a player may access through this face's panel (Exposure.PLAYER_ACCESS). */
     default int[] playerAccessibleLanes(ModuleContext ctx) {
         return new int[0];

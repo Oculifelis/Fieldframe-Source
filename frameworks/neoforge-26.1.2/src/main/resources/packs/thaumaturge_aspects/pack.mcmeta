@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "Fieldframe Frameworks: Thaumaturge aspects",
+    "min_format": [
+      101,
+      1
+    ],
+    "max_format": [
+      101,
+      1
+    ]
+  }
+}

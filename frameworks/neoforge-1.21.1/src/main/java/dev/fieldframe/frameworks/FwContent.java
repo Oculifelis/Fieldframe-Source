@@ -31,6 +31,8 @@ public final class FwContent {
             net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops());
     public static final DeferredBlock<FrameCoreBlock> CORE = BLOCKS.registerBlock("frame_core", FrameCoreBlock::new,
             net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4f, 8f).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(s -> 7));
+    public static final DeferredBlock<PatternControllerBlock> PATTERN_CONTROLLER = BLOCKS.registerBlock("pattern_controller", PatternControllerBlock::new,
+            net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4f, 8f).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(s -> s.getValue(dev.fieldframe.frameworks.api.multiblock.MultiblockHost.FORMED) ? 7 : 0));
     public static final DeferredBlock<Block> CELL = component("frame_cell");
     public static final DeferredBlock<Block> TANK = component("frame_tank");
     public static final DeferredBlock<Block> VAULT = component("frame_vault");
@@ -53,6 +55,7 @@ public final class FwContent {
 
     public static final DeferredItem<BlockItem> CASING_ITEM = ITEMS.registerSimpleBlockItem("frame_casing", CASING);
     public static final DeferredItem<BlockItem> CORE_ITEM = ITEMS.registerSimpleBlockItem("frame_core", CORE);
+    public static final DeferredItem<BlockItem> PATTERN_CONTROLLER_ITEM = ITEMS.registerSimpleBlockItem("pattern_controller", PATTERN_CONTROLLER);
     public static final DeferredItem<BlockItem> CELL_ITEM = ITEMS.registerSimpleBlockItem("frame_cell", CELL);
     public static final DeferredItem<BlockItem> TANK_ITEM = ITEMS.registerSimpleBlockItem("frame_tank", TANK);
     public static final DeferredItem<BlockItem> VAULT_ITEM = ITEMS.registerSimpleBlockItem("frame_vault", VAULT);
@@ -69,12 +72,14 @@ public final class FwContent {
             () -> BlockEntityType.Builder.of(GantryControllerEntity::new, GANTRY_CONTROLLER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FrameCoreEntity>> CORE_BE = BLOCK_ENTITIES.register("frame_core",
             () -> BlockEntityType.Builder.of(FrameCoreEntity::new, CORE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PatternControllerEntity>> PATTERN_BE = BLOCK_ENTITIES.register("pattern_controller",
+            () -> BlockEntityType.Builder.of(PatternControllerEntity::new, PATTERN_CONTROLLER.get()).build(null));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.fieldframe_frameworks"))
             .icon(() -> new ItemStack(CORE_ITEM.get()))
             .displayItems((params, out) -> {
-                List.of(CASING_ITEM, CORE_ITEM, CELL_ITEM, TANK_ITEM, VAULT_ITEM, CRUCIBLE_ITEM, FIN_ITEM, ELECTRODE_ITEM, COIL_ITEM, GANTRY_CONTROLLER_ITEM, GANTRY_RAIL_ITEM).forEach(i -> out.accept(i.get()));
+                List.of(CASING_ITEM, CORE_ITEM, PATTERN_CONTROLLER_ITEM, CELL_ITEM, TANK_ITEM, VAULT_ITEM, CRUCIBLE_ITEM, FIN_ITEM, ELECTRODE_ITEM, COIL_ITEM, GANTRY_CONTROLLER_ITEM, GANTRY_RAIL_ITEM).forEach(i -> out.accept(i.get()));
                 out.accept(FwFluids.DEUTERIUM_BUCKET.get());
                 for (dev.fieldframe.api.id.FfId m : List.of(StarcoreModules.FIELD_MAGNET, StarcoreModules.PLASMA_INJECTOR, StarcoreModules.PLASMA_PROBE)) {
                     net.minecraft.world.item.Item item = dev.fieldframe.neoforge.api.FieldframeForgeApi.moduleItem(m);

@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Alveary shape, recipes and modules for Complicated Bees",
+    "min_format": 101,
+    "max_format": 999
+  }
+}

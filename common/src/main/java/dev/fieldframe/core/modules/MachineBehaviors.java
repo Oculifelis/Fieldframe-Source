@@ -253,9 +253,23 @@ public final class MachineBehaviors {
      */
     public static final class Brewer implements ModuleBehavior {
         private long brewed;
+        /** Runs recipes in the brewing family (folded from other mods' kettles) when no potion brew matches. */
+        private final ProcessorBehavior recipes;
+
+        public Brewer() {
+            this(null);
+        }
+
+        public Brewer(dev.fieldframe.api.module.ModuleDefinition def) {
+            this.recipes = def == null || def.processFamily() == null ? null : new ProcessorBehavior(def);
+        }
 
         @Override
         public void tick(ModuleContext ctx) {
+            if (recipes != null && recipes.busy()) {
+                recipes.tick(ctx);
+                return;
+            }
             ItemStore in = ctx.items("input");
             ItemStore out = ctx.items("output");
             if (in == null || out == null) {
@@ -304,23 +318,47 @@ public final class MachineBehaviors {
                     return;
                 }
             }
+            if (recipes != null && !in.isEmpty()) {
+                recipes.tick(ctx);
+                return;
+            }
             ctx.setStatus(in.isEmpty() ? Statuses.noInput(ctx.bindingLabel("input")) : Statuses.invalidRecipe(ctx.bindingLabel("input")));
             ctx.sleep(40);
         }
 
         @Override
+        public double progress() {
+            return recipes != null && recipes.busy() ? recipes.progress() : 0;
+        }
+
+        @Override
         public String detail() {
-            return brewed + " brewed";
+            return recipes != null && recipes.busy() ? recipes.detail() : brewed + " brewed";
+        }
+
+        @Override
+        public void onRemoved(ModuleContext ctx) {
+            if (recipes != null) {
+                recipes.onRemoved(ctx);
+            }
         }
 
         @Override
         public FfData save() {
-            return new FfData().putLong("brewed", brewed);
+            FfData d = new FfData().putLong("brewed", brewed);
+            if (recipes != null && recipes.busy()) {
+                d.put("recipe", recipes.save());
+            }
+            return d;
         }
 
         @Override
         public void load(FfData d) {
             brewed = Math.max(0, d.getLong("brewed", 0));
+            FfData r = d.getDataOrNull("recipe");
+            if (recipes != null && r != null) {
+                recipes.load(r);
+            }
         }
     }
 

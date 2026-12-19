@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IWI",
+    "WFW",
+    "IWI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "W": {
+      "item": "complicated_bees:beeswax"
+    },
+    "F": {
+      "item": "fieldframe_frameworks:frame_casing"
+    }
+  },
+  "result": {
+    "id": "fieldframe_frameworks:alveary_casing",
+    "count": 4
+  }
+}

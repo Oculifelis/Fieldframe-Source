@@ -8,6 +8,14 @@
       "chance_outputs": true,
       "on_conflict": "skip"
     },
+    "railcraft:crusher": {
+      "family": "fieldframe:crushing",
+      "default_time": 100,
+      "time_scale": 1.0,
+      "energy": 24,
+      "chance_outputs": true,
+      "on_conflict": "skip"
+    },
     "railcraft:coking": {
       "family": "fieldframe:pyrolysis",
       "default_time": 1800,
@@ -24,6 +32,15 @@
       "energy": 20,
       "byproduct_field": "slagOutput",
       "byproduct": "railcraft:slag",
+      "on_conflict": "skip"
+    },
+    "railcraft:rolling": {
+      "family": "fieldframe:rolling",
+      "default_time": 100,
+      "energy": 20,
+      "results": [
+        "result"
+      ],
       "on_conflict": "skip"
     }
   }

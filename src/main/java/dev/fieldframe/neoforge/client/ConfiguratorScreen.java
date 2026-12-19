@@ -517,7 +517,7 @@ public final class ConfiguratorScreen extends Screen {
         if (optional || kind.startsWith("SIGNAL")) {
             options.add(new Option(targetText(kind, -1, key), Schematic.STEEL, -1));
         }
-        int max = kind.endsWith("LANE") ? 2 : 7;
+        int max = kind.endsWith("LANE") ? 2 : dev.fieldframe.api.chassis.ChassisSpec.CHANNELS - 1;
         for (int i = 0; i <= max; i++) {
             options.add(new Option(targetText(kind, i), targetColour(kind, i), i));
         }
