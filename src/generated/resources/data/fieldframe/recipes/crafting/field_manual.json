@@ -6,7 +6,7 @@
       "item": "minecraft:book"
     },
     {
-      "tag": "forge:ingots/tin"
+      "item": "minecraft:copper_ingot"
     }
   ],
   "result": {

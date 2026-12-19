@@ -8,7 +8,7 @@
   ],
   "key": {
     "C": {
-      "tag": "forge:ingots/deep_iron"
+      "item": "minecraft:copper_ingot"
     },
     "B": {
       "item": "minecraft:bucket"

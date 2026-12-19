@@ -9,7 +9,7 @@
       "item": "minecraft:iron_ingot"
     },
     {
-      "tag": "forge:ingots/tin"
+      "item": "minecraft:copper_ingot"
     }
   ],
   "result": {

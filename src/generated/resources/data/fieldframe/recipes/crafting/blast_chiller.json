@@ -11,7 +11,7 @@
       "item": "minecraft:packed_ice"
     },
     "I": {
-      "tag": "forge:ingots/zinc"
+      "item": "minecraft:iron_ingot"
     },
     "B": {
       "item": "fieldframe:blank_module"

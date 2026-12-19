@@ -8,7 +8,7 @@
   ],
   "key": {
     "I": {
-      "tag": "forge:ingots/deep_iron"
+      "item": "minecraft:iron_ingot"
     },
     "T": {
       "item": "fieldframe:tank_upgrade"

@@ -62,11 +62,7 @@ public final class MachineData {
 
         void fluid(String fluidOrTag, int kelvin);
 
-        /** Waste heat a working module gives a Hot Junction on the same chassis (module id, kelvin). */
-        default void module(String moduleId, int kelvin) {
-        }
-
-        /** Removes the block, lit-block, fluid and module entries for this key. */
+        /** Removes the block, lit-block and fluid entries for this key. */
         void remove(String key);
     }
 

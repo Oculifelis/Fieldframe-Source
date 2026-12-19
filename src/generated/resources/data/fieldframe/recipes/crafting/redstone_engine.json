@@ -14,7 +14,7 @@
       "item": "minecraft:comparator"
     },
     "I": {
-      "tag": "forge:ingots/electrum"
+      "item": "minecraft:iron_ingot"
     },
     "B": {
       "item": "fieldframe:blank_module"
