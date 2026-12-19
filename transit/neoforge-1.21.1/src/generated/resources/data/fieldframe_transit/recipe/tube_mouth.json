@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "BHB",
+    "BBB"
+  ],
+  "key": {
+    "T": {
+      "item": "fieldframe_transit:transit_tube"
+    },
+    "B": {
+      "tag": "c:ingots/atlarus"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    }
+  },
+  "result": {
+    "id": "fieldframe_transit:tube_mouth"
+  }
+}

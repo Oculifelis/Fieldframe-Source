@@ -9,7 +9,7 @@
   "key": {
     "S": "minecraft:stick",
     "I": "minecraft:iron_ingot",
-    "C": "minecraft:copper_ingot",
+    "C": "#c:ingots/electrum",
     "B": "fieldframe:blank_module"
   },
   "result": {

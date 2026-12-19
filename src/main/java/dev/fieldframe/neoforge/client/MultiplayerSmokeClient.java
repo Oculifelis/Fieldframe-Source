@@ -300,7 +300,25 @@ public final class MultiplayerSmokeClient {
                 mc.setScreen(null);
                 WorkshopScreen.testClock = -1;
             }
-            case 1510 -> finish(mc);
+            case 1510 -> {
+                mc.setScreen(null);
+                var bucket = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("fieldframe", "steam_bucket"));
+                check(bucket.isPresent() && ViewerShots.showInfo(bucket.get()), "JEI opens the steam_bucket information page (where its fluid is made)");
+            }
+            case 1550 -> ViewerShots.shot(mc, "fieldframe-jei-info-steam_bucket.png");
+            case 1560 -> {
+                mc.setScreen(null);
+                var bucket = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("fieldframe", "tree_sap_bucket"));
+                check(bucket.isPresent() && ViewerShots.showInfo(bucket.get()), "JEI opens the tree_sap_bucket information page (where its fluid is made)");
+            }
+            case 1600 -> ViewerShots.shot(mc, "fieldframe-jei-info-tree_sap_bucket.png");
+            case 1610 -> {
+                mc.setScreen(null);
+                var bucket = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("fieldframe", "molten_lumen_alloy_bucket"));
+                check(bucket.isPresent() && ViewerShots.showInfo(bucket.get()), "JEI opens the molten_lumen_alloy_bucket information page (where its fluid is made)");
+            }
+            case 1650 -> ViewerShots.shot(mc, "fieldframe-jei-info-molten_lumen_alloy_bucket.png");
+            case 1660 -> finish(mc);
             default -> {
             }
         }

@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:iron_ingot",
-    "minecraft:copper_ingot"
+    "#c:ingots/tin"
   ],
   "result": {
     "id": "fieldframe:blank_module",

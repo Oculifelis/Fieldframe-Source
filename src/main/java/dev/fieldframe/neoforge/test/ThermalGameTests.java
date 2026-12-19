@@ -282,6 +282,18 @@ public final class ThermalGameTests {
         h.succeed();
     }
 
+    /** The shipped datapack tables reach the game: module waste heat (temperatures) and the unifier order (unification). */
+    public static void shippedWasteHeatAndUnificationLoad(GameTestHelper h) {
+        for (String m : new String[] {"heater", "magma_crucible", "pyrolyzer", "alloy_smelter", "boiler"}) {
+            int k = dev.fieldframe.core.material.Temperatures.wasteHeat(FfId.ff(m));
+            h.assertTrue(k == 700, m + " waste heat from data is 700 K, got " + k);
+        }
+        h.assertTrue(dev.fieldframe.core.material.Temperatures.wasteHeat(BuiltinModules.CRUSHER) == -1, "a crusher gives no waste heat");
+        var order = dev.fieldframe.core.material.Unification.fromData();
+        h.assertTrue(order.equals(dev.fieldframe.core.material.Unification.DEFAULT), "unifier order from data, got " + order);
+        h.succeed();
+    }
+
     /** A pack's recipe filter removes one Metallurgy crusher recipe from the Crusher; restoring the loaded filters brings it back. */
     public static void recipeFilterRemovesMetallurgyRecipe(GameTestHelper h) {
         var before = dev.fieldframe.core.material.RecipeFilters.state();

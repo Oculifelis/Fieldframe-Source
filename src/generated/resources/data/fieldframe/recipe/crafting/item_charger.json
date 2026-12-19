@@ -7,7 +7,7 @@
     "CAC"
   ],
   "key": {
-    "C": "minecraft:copper_ingot",
+    "C": "#c:ingots/electrum",
     "R": "minecraft:redstone",
     "B": "fieldframe:blank_module",
     "A": "fieldframe:cell_upgrade"

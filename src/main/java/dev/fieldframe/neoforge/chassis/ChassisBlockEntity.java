@@ -54,7 +54,7 @@ public class ChassisBlockEntity extends BlockEntity {
      * per local face, whether it is working (lit faceplate; ChassisCore#workingMask), and the level each face shows
      * in the world (FaceGauge; -1 for none).
      */
-    public record FaceRender(FfId[] modules, int[] severity, WorldDir front, byte[][] marks, int working, int[] gauges) {
+    public record FaceRender(FfId[] modules, int[] severity, WorldDir front, byte[][] marks, int working, int[] gauges, int[][] lamps) {
     }
 
     private final ChassisCore core;
@@ -65,6 +65,8 @@ public class ChassisBlockEntity extends BlockEntity {
     private byte[][] clientMarks = new byte[6][];
     private int clientWorking;
     private int[] clientGauges = {-1, -1, -1, -1, -1, -1};
+    private int[][] clientLamps = new int[6][];
+    private String[][] clientLabels = new String[6][];
     private boolean clientQuiet;
     /** Server: the working mask clients last got, and the comparator level neighbours last saw. */
     private int sentWorking = -1;
@@ -74,6 +76,7 @@ public class ChassisBlockEntity extends BlockEntity {
      */
     private long sentGauges;
     private long gaugeSentAt;
+    private int sentButtons;
     private int lastComparator = -1;
     private boolean lastAnySignal;
 
@@ -114,9 +117,14 @@ public class ChassisBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ChassisBlockEntity be) {
         if (dev.fieldframe.core.util.PerfProbe.timed(be)) {
+            dev.fieldframe.core.util.PerfProbe.inTimed = true;
             long t0 = System.nanoTime();
-            tickNow(level, pos, state, be);
-            dev.fieldframe.core.util.PerfProbe.record(System.nanoTime() - t0);
+            try {
+                tickNow(level, pos, state, be);
+            } finally {
+                dev.fieldframe.core.util.PerfProbe.record(System.nanoTime() - t0);
+                dev.fieldframe.core.util.PerfProbe.inTimed = false;
+            }
         } else {
             tickNow(level, pos, state, be);
         }
@@ -148,12 +156,14 @@ public class ChassisBlockEntity extends BlockEntity {
                 level.updateNeighborsAt(pos, state.getBlock());
             }
             long gauges = dev.fieldframe.core.chassis.FaceGauge.key(be.core.gaugeLevels()) | ((long) be.statusLamps() << 30);
-            boolean gaugesDue = gauges != be.sentGauges && level.getGameTime() - be.gaugeSentAt >= 4;
+            int buttons = be.core.buttonKey();
+            boolean gaugesDue = (gauges != be.sentGauges || buttons != be.sentButtons) && level.getGameTime() - be.gaugeSentAt >= 4;
             if (working != be.sentWorking || gaugesDue) {
                 // Lit faceplates and gauges: only the client copy changes, so no neighbour updates.
                 level.sendBlockUpdated(pos, state, state, 2);
                 dev.fieldframe.core.util.MpProbe.CHASSIS_UPDATES.incrementAndGet();
                 be.sentGauges = gauges;
+                be.sentButtons = buttons;
                 be.gaugeSentAt = level.getGameTime();
             }
         }
@@ -344,6 +354,17 @@ public class ChassisBlockEntity extends BlockEntity {
                 }
             }
         }
+        for (LocalFace f : LocalFace.ALL) {
+            int[] lamps = core.buttonLamps(f);
+            if (core.buttonGrid(f) != null) {
+                int[] b = new int[core.buttonGrid(f).count()];
+                for (int i = 0; i < b.length; i++) {
+                    b[i] = lamps != null && i < lamps.length ? lamps[i] : 0;
+                }
+                c.putIntArray(f.key() + "_b", b);
+                c.putString(f.key() + "_l", String.join("\u0002", core.buttonLabels(f)));
+            }
+        }
         c.putInt("work", core.workingMask());
         if (core.isQuiet()) {
             c.putBoolean("quiet", true);
@@ -357,6 +378,16 @@ public class ChassisBlockEntity extends BlockEntity {
             clientSeverity[f.ordinal()] = c.getByteOr(f.key() + "_s", (byte) 0);
             clientMarks[f.ordinal()] = c.getByteArray(f.key() + "_m").orElse(dev.fieldframe.core.chassis.FaceMarks.NONE);
             clientGauges[f.ordinal()] = c.getByte(f.key() + "_g").map(b -> (int) b).orElse(-1);
+        }
+        for (LocalFace f : LocalFace.ALL) {
+            int[] b = c.getIntArray(f.key() + "_b").orElse(null);
+            if (b == null) {
+                clientLamps[f.ordinal()] = null;
+                clientLabels[f.ordinal()] = null;
+            } else {
+                clientLamps[f.ordinal()] = b.clone();
+                clientLabels[f.ordinal()] = c.getStringOr(f.key() + "_l", "").split("\u0002", -1);
+            }
         }
         clientWorking = c.getIntOr("work", 0);
         clientQuiet = c.getBooleanOr("quiet", false);
@@ -381,7 +412,23 @@ public class ChassisBlockEntity extends BlockEntity {
     @Override
     public ModelData getModelData() {
         WorldDir front = getBlockState().hasProperty(ChassisBlock.FACING) ? Dirs.toWorld(getBlockState().getValue(ChassisBlock.FACING)) : WorldDir.NORTH;
-        return ModelData.builder().with(FACES, new FaceRender(clientModules.clone(), clientSeverity.clone(), front, clientMarks.clone(), clientWorking, clientGauges.clone())).build();
+        return ModelData.builder().with(FACES, new FaceRender(clientModules.clone(), clientSeverity.clone(), front, clientMarks.clone(), clientWorking, clientGauges.clone(), clientLamps.clone())).build();
+    }
+
+    /** The button grid on {@code f}: the live module's on the server, the synced module's definition on the client. */
+    public dev.fieldframe.api.module.ButtonGrid buttonGrid(LocalFace f) {
+        if (level != null && level.isClientSide()) {
+            FfId id = clientModules[f.ordinal()];
+            var def = id == null ? null : dev.fieldframe.api.FieldframeRegistry.module(id);
+            return def == null ? null : def.buttons();
+        }
+        return core.buttonGrid(f);
+    }
+
+    /** What button {@code b} of {@code f} says (client copy), or null for no label. */
+    public dev.fieldframe.api.module.ButtonLabel buttonLabel(LocalFace f, int b) {
+        String[] l = clientLabels[f.ordinal()];
+        return l == null || b < 0 || b >= l.length ? null : dev.fieldframe.api.module.ButtonLabel.unpack(l[b]);
     }
 
     /** Bolted Chassis: a part unloading pauses the machine until it is back. */

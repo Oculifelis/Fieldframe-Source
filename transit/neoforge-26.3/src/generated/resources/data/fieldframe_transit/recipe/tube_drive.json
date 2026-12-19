@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BRB",
+    "PMP",
+    "BRB"
+  ],
+  "key": {
+    "B": "#c:ingots/quicksilver",
+    "R": "minecraft:redstone",
+    "P": "minecraft:piston",
+    "M": "fieldframe:blank_module"
+  },
+  "result": {
+    "id": "fieldframe_transit:tube_drive"
+  }
+}
