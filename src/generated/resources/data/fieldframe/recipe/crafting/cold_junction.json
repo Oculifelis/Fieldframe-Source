@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "fieldframe:blank_module",
-    "#c:ingots/zinc",
+    "minecraft:copper_ingot",
     "minecraft:iron_ingot",
     "minecraft:snowball"
   ],

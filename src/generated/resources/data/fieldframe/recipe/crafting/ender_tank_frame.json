@@ -7,7 +7,7 @@
     "IEI"
   ],
   "key": {
-    "I": "#c:ingots/eximite",
+    "I": "minecraft:iron_ingot",
     "E": "minecraft:ender_pearl",
     "A": "fieldframe:ender_alloy_ingot"
   },

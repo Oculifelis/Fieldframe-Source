@@ -9,7 +9,7 @@
   "key": {
     "G": "minecraft:gold_ingot",
     "E": "minecraft:emerald",
-    "I": "#c:ingots/electrum",
+    "I": "minecraft:iron_ingot",
     "B": "fieldframe:blank_module",
     "F": "fieldframe:fuel_engine"
   },

@@ -8,8 +8,8 @@
   ],
   "key": {
     "R": "minecraft:redstone_block",
-    "P": "#c:plates/carmot",
-    "G": "#c:gears/orichalcum"
+    "P": "#c:plates/signal_alloy",
+    "G": "#c:gears/electrum"
   },
   "result": {
     "id": "fieldframe:signalum_upgrade_kit"

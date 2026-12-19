@@ -8,7 +8,7 @@
   ],
   "key": {
     "L": "minecraft:leather",
-    "I": "#c:ingots/tin",
+    "I": "minecraft:iron_ingot",
     "C": "fieldframe:chassis"
   },
   "result": {

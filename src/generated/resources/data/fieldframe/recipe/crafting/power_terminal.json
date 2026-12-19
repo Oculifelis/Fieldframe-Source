@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "fieldframe:blank_module",
-    "#c:ingots/electrum",
+    "minecraft:copper_ingot",
     "minecraft:redstone"
   ],
   "result": {

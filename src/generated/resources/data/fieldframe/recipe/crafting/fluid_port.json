@@ -4,7 +4,7 @@
   "ingredients": [
     "fieldframe:blank_module",
     "minecraft:bucket",
-    "#c:ingots/deep_iron"
+    "minecraft:copper_ingot"
   ],
   "result": {
     "id": "fieldframe:fluid_port"

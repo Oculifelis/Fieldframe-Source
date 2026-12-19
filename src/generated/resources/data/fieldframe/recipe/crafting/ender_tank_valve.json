@@ -7,7 +7,7 @@
     "IPI"
   ],
   "key": {
-    "I": "#c:ingots/eximite",
+    "I": "minecraft:iron_ingot",
     "B": "minecraft:bucket",
     "E": "minecraft:ender_pearl",
     "F": "fieldframe:ender_tank_frame",

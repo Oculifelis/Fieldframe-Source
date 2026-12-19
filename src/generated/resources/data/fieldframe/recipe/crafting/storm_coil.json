@@ -7,7 +7,7 @@
     "CLC"
   ],
   "key": {
-    "C": "#c:ingots/electrum",
+    "C": "minecraft:copper_ingot",
     "L": "minecraft:lightning_rod",
     "G": "minecraft:gold_ingot",
     "B": "fieldframe:blank_module"
