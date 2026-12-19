@@ -11,7 +11,7 @@
       "item": "minecraft:glass"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/eximite"
     },
     "F": {
       "item": "fieldframe:ender_tank_frame"

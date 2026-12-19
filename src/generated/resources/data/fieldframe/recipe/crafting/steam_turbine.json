@@ -11,7 +11,7 @@
       "item": "minecraft:iron_ingot"
     },
     "C": {
-      "item": "minecraft:copper_ingot"
+      "tag": "c:ingots/electrum"
     },
     "P": {
       "item": "minecraft:piston"

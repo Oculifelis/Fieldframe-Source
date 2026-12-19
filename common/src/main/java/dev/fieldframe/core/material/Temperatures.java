@@ -22,7 +22,10 @@ import java.util.function.Consumer;
  * { "block": "#minecraft:campfires", "lit": true, "kelvin": 600 }
  * { "fluid": "minecraft:water", "kelvin": 285 }
  * { "block": "minecraft:ice", "remove": true }
+ * { "module": "fieldframe:heater", "kelvin": 700 }
  * </pre>
+ * A {@code module} entry is the waste heat a working module of that id gives a Hot Junction on the same chassis
+ * (the shipped table lists the Heater, Magma Crucible, Pyrolyzer, Alloy Smelter and Boiler at 700 K).
  * {@code block}/{@code fluid} take an id or a {@code #tag}; {@code lit} entries apply only while the block is lit
  * (furnaces, campfires) and win over unlit ones. Later files override earlier ones for the same key; then Java and
  * KubeJS contributors ({@link MachineData#addTemperatureContributor}) run. A block or fluid not in the table uses the
@@ -46,12 +49,25 @@ public final class Temperatures {
     public static final int MAX_K = 10_000;
 
     private static volatile List<Entry> entries = List.of();
+    private static volatile Map<String, Integer> moduleHeat = Map.of();
 
     private Temperatures() {
     }
 
     static final class Table implements MachineData.TemperatureSink {
         final Map<String, Entry> byKey = new LinkedHashMap<>();
+        final Map<String, Integer> modules = new LinkedHashMap<>();
+
+        @Override
+        public void module(String moduleId, int kelvin) {
+            if (moduleId == null || FfId.tryParse(moduleId) == null) {
+                throw new IllegalArgumentException("bad module '" + moduleId + "'");
+            }
+            if (kelvin < MIN_K || kelvin > MAX_K) {
+                throw new IllegalArgumentException(moduleId + ": kelvin must be " + MIN_K + ".." + MAX_K);
+            }
+            modules.put(moduleId, kelvin);
+        }
 
         void put(Entry e) {
             byKey.remove(e.mapKey());
@@ -78,6 +94,7 @@ public final class Temperatures {
             byKey.remove("block|" + key);
             byKey.remove("lit|" + key);
             byKey.remove("fluid|" + key);
+            modules.remove(key);
         }
     }
 
@@ -103,6 +120,7 @@ public final class Temperatures {
             try {
                 Table staged = new Table();
                 staged.byKey.putAll(table.byKey);
+                staged.modules.putAll(table.modules);
                 FfData root = FfJson.parse(json);
                 if (root.has("temperatures")) {
                     for (Object o : root.getList("temperatures")) {
@@ -113,6 +131,8 @@ public final class Temperatures {
                 }
                 table.byKey.clear();
                 table.byKey.putAll(staged.byKey);
+                table.modules.clear();
+                table.modules.putAll(staged.modules);
             } catch (RuntimeException ex) {
                 errors.add(id + ": " + ex.getMessage());
             }
@@ -125,10 +145,20 @@ public final class Temperatures {
             }
         }
         entries = List.copyOf(table.byKey.values());
+        moduleHeat = Map.copyOf(table.modules);
         return errors;
     }
 
     private static void apply(Table t, FfData d) {
+        if (d.has("module")) {
+            String module = d.getString("module", "");
+            if (d.getBool("remove", false)) {
+                t.modules.remove(module);
+            } else {
+                t.module(module, d.getInt("kelvin", -1));
+            }
+            return;
+        }
         boolean fluid = d.has("fluid");
         String key = d.getString(fluid ? "fluid" : "block", "");
         if (d.getBool("remove", false)) {
@@ -142,6 +172,22 @@ public final class Temperatures {
     /** The effective table (read-only). */
     public static List<Entry> entries() {
         return entries;
+    }
+
+    /** Waste heat in kelvin a working module of this id gives a Hot Junction, or -1 if it gives none. */
+    public static int wasteHeat(FfId module) {
+        Integer k = moduleHeat.get(module.toString());
+        return k == null ? -1 : k;
+    }
+
+    /** The module waste-heat table (read-only, module id to kelvin). */
+    public static Map<String, Integer> moduleHeat() {
+        return moduleHeat;
+    }
+
+    /** Replaces the module waste-heat table (tests). */
+    public static void replaceModuleHeat(Map<String, Integer> table) {
+        moduleHeat = Map.copyOf(table);
     }
 
     /** Replaces the whole table (server sync on clients, and tests). */

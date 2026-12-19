@@ -78,4 +78,53 @@ public final class WhipGameTests {
         h.assertFalse(FieldHooks.floating(fp), "no field without a latched hook");
         h.succeed();
     }
+
+    /** The gear recipes always load, and the Tesla upgrade keeps the Arc Whip's charge, name and custom data. */
+    @GameTest(templateNamespace = dev.fieldframe.neoforge.Fieldframe.MOD_ID, template = T, timeoutTicks = 20)
+    public static void gearRecipesKeepUpgradeState(GameTestHelper h) {
+        var level = h.getLevel();
+        var manager = level.getRecipeManager();
+        for (String name : new String[] {"arc_whip", "tesla_whip", "graviton_hook"}) {
+            h.assertTrue(manager.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("fieldframe", "crafting/" + name)).isPresent(),
+                    name + " recipe loads without an optional-mod condition");
+        }
+        ItemStack arc = FieldWhips.ARC_WHIP.get().charged();
+        arc.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Retained whip"));
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, arc,
+                tag -> tag.putString("upgrade_test", "retained"));
+        long energy = ItemEnergy.get(arc);
+        h.assertTrue(energy > 0, "source whip is charged");
+        var kit = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("fieldframe", "reinforced_upgrade_kit"));
+        h.assertTrue(kit != net.minecraft.world.item.Items.AIR, "upgrade kit is registered");
+        java.util.List<ItemStack> grid = new java.util.ArrayList<>(java.util.Collections.nCopies(9, ItemStack.EMPTY));
+        grid.set(0, new ItemStack(kit));
+        grid.set(8, arc);
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, grid);
+        var holder = manager.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level).orElseThrow();
+        var recipe = holder.value();
+        h.assertTrue(recipe instanceof dev.fieldframe.neoforge.recipe.KeepingShapelessRecipe, "native keeping recipe selected");
+        ItemStack result = recipe.assemble(input, level.registryAccess());
+        h.assertTrue(result.is(FieldWhips.TESLA_WHIP.get()), "upgrade makes a Tesla Whip");
+        h.assertValueEqual(ItemEnergy.get(result), energy, "upgrade retains RF");
+        h.assertValueEqual(result.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME),
+                arc.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME), "upgrade retains the name");
+        h.assertValueEqual(result.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+                arc.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA), "upgrade retains custom data");
+        h.assertTrue(arc.is(FieldWhips.ARC_WHIP.get()), "craft preview does not change the source");
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess());
+        try {
+            var codec = dev.fieldframe.neoforge.recipe.KeepingShapelessRecipe.SERIALIZER.streamCodec();
+            codec.encode(buf, (dev.fieldframe.neoforge.recipe.KeepingShapelessRecipe) recipe);
+            var decoded = codec.decode(buf);
+            h.assertTrue(decoded.matches(input, level), "recipe matches after network round trip");
+            ItemStack synced = decoded.assemble(input, level.registryAccess());
+            h.assertTrue(synced.is(FieldWhips.TESLA_WHIP.get()), "synced upgrade keeps its output");
+            h.assertValueEqual(synced.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+                    result.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA), "network round trip retains upgrade state");
+        } finally {
+            buf.release();
+        }
+        h.succeed();
+    }
 }

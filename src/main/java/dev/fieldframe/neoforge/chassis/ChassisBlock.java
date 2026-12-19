@@ -125,7 +125,7 @@ public class ChassisBlock extends HorizontalDirectionalBlock implements EntityBl
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.getItem() instanceof dev.fieldframe.neoforge.item.ProgramCardItem && level.getBlockEntity(pos) instanceof ChassisBlockEntity be) {
             if (!level.isClientSide) {
-                dev.fieldframe.neoforge.item.ProgramCardItem.useOn(be, localFace(be, hit.getDirection()), player, stack);
+                dev.fieldframe.neoforge.item.ProgramCardItem.useOn(be, localFace(be, sideFor(level, pos, be, hit)), player, stack);
             }
             return ItemInteractionResult.SUCCESS;
         }
@@ -135,7 +135,7 @@ public class ChassisBlock extends HorizontalDirectionalBlock implements EntityBl
             // Tank Access Panel: fill or empty the permitted reservoirs with any fluid container.
             if (level.getBlockEntity(pos) instanceof ChassisBlockEntity be
                     && net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(stack).isPresent()) {
-                var panelTanks = be.core().panelTanks(localFace(be, hit.getDirection()));
+                var panelTanks = be.core().panelTanks(localFace(be, sideFor(level, pos, be, hit)));
                 if (panelTanks != null) {
                     if (!level.isClientSide) {
                         var handler = new dev.fieldframe.neoforge.adapter.NeoHandlers.ExposedFluids(() -> panelTanks);
@@ -167,22 +167,67 @@ public class ChassisBlock extends HorizontalDirectionalBlock implements EntityBl
         return true;
     }
 
+    /**
+     * The side a click acts on. A face pressed against another block can't be clicked, so a click near the edge of a
+     * visible face that borders it reaches that covered face instead (see EdgeAim).
+     */
+    protected Direction sideFor(Level level, BlockPos pos, ChassisBlockEntity be, BlockHitResult hit) {
+        Direction hitSide = hit.getDirection();
+        if (!usableFace(level, pos, be, hitSide)) {
+            return hitSide;
+        }
+        var at = hit.getLocation();
+        Direction d = Dirs.toMc(dev.fieldframe.core.util.EdgeAim.aimed(Dirs.toWorld(hitSide),
+                at.x - pos.getX(), at.y - pos.getY(), at.z - pos.getZ(), w -> {
+                    Direction side = Dirs.toMc(w);
+                    BlockPos n = pos.relative(side);
+                    return level.getBlockState(n).isFaceSturdy(level, n, side.getOpposite());
+                }));
+        return usableFace(level, pos, be, d) ? d : hitSide;
+    }
+
     /** Whether sneak-using the Configurator on an empty side rotates this block. */
     protected boolean rotatable() {
         return true;
+    }
+
+    /** The button under a hit on a side face with a button grid, or -1 (see ButtonGrid). */
+    public static int buttonAt(BlockPos pos, ChassisBlockEntity be, BlockHitResult hit) {
+        LocalFace f = localFace(be, hit.getDirection());
+        var grid = be.buttonGrid(f);
+        if (grid == null) {
+            return -1;
+        }
+        var at = hit.getLocation();
+        return grid.hit(Dirs.toWorld(hit.getDirection()), at.x - pos.getX(), at.y - pos.getY(), at.z - pos.getZ());
     }
 
     private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit, ItemStack held) {
         if (!(level.getBlockEntity(pos) instanceof ChassisBlockEntity be)) {
             return InteractionResult.PASS;
         }
-        if (!usableFace(level, pos, be, hit.getDirection())) {
+        if (held.isEmpty() && !player.isSpectator() && hand == InteractionHand.MAIN_HAND) {
+            // A press on a module's button grid: skips the edge redirect, never opens the machine screen.
+            int button = buttonAt(pos, be, hit);
+            if (button >= 0) {
+                if (!level.isClientSide) {
+                    if (be.core().playerButton(localFace(be, hit.getDirection()), button, player.isShiftKeyDown())) {
+                        player.causeFoodExhaustion(0.05f);
+                        level.playSound(null, pos, net.minecraft.sounds.SoundEvents.STONE_BUTTON_CLICK_ON,
+                                net.minecraft.sounds.SoundSource.BLOCKS, 0.3f, 0.6f);
+                        be.setChanged();
+                    }
+                }
+                return InteractionResult.SUCCESS;
+            }
+        }
+        if (!usableFace(level, pos, be, sideFor(level, pos, be, hit))) {
             return InteractionResult.PASS;
         }
-        LocalFace face = localFace(be, hit.getDirection());
+        LocalFace face = localFace(be, sideFor(level, pos, be, hit));
         ChassisCore core = be.core();
         if (held.getItem() instanceof dev.fieldframe.neoforge.item.FrameBoltItem) {
-            return BoltLinks.use(level, pos, hit.getDirection(), player, held);
+            return BoltLinks.use(level, pos, sideFor(level, pos, be, hit), player, held);
         }
         boolean editing = held.getItem() instanceof ModuleItem || held.getItem() instanceof UpgradeItem
                 || held.getItem() instanceof dev.fieldframe.neoforge.item.TierKitItem
@@ -203,7 +248,7 @@ public class ChassisBlock extends HorizontalDirectionalBlock implements EntityBl
                 player.displayClientMessage(Component.translatable("fieldframe.msg.unknown_module", mi.moduleId().toString()), true);
                 return InteractionResult.FAIL;
             }
-            if (BoltLinks.touchesOwnMachine(level, be, hit.getDirection())) {
+            if (BoltLinks.touchesOwnMachine(level, be, sideFor(level, pos, be, hit))) {
                 player.displayClientMessage(Component.translatable("fieldframe.msg.face_bolted"), true);
                 return InteractionResult.FAIL;
             }

@@ -12,7 +12,7 @@
       "item": "minecraft:cauldron"
     },
     {
-      "item": "minecraft:copper_ingot"
+      "tag": "c:ingots/bronze"
     }
   ],
   "result": {

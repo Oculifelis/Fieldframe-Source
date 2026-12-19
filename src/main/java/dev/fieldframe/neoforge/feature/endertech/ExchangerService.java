@@ -3,6 +3,9 @@ package dev.fieldframe.neoforge.feature.endertech;
 import dev.fieldframe.api.face.WorldDir;
 import dev.fieldframe.core.endertech.EnderTechRules;
 import dev.fieldframe.core.endertech.ExchangeJob;
+import dev.fieldframe.core.endertech.ExchangerMode;
+import dev.fieldframe.core.endertech.ExchangerTuning;
+import dev.fieldframe.neoforge.adapter.Dirs;
 import dev.fieldframe.neoforge.feature.ItemEnergy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,6 +16,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -22,6 +26,8 @@ import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
@@ -43,7 +49,17 @@ public final class ExchangerService {
     private ExchangerService() {
     }
 
-    private record Running(ServerPlayer player, ServerLevel level, InteractionHand hand, BlockPos origin, BlockState match, BlockState replacement, ExchangeJob job) {
+    /**
+     * Per-use options from the tool.
+     *
+     * @param fuzzyPct chance in percent that each qualifying block is swapped (100 = every one)
+     */
+    public record Options(ExchangerMode mode, WorldDir facing, boolean directional, int fuzzyPct, boolean drop, boolean voidDrops) {
+        public static final Options PLAIN = new Options(ExchangerMode.PLANE, WorldDir.NORTH, false, 100, false, false);
+    }
+
+    private record Running(ServerPlayer player, ServerLevel level, InteractionHand hand, BlockPos origin, WorldDir normal, BlockState match, BlockState replacement,
+            Options opts, ExchangeJob job) {
     }
 
     private static final Map<UUID, Running> JOBS = new HashMap<>();
@@ -59,10 +75,16 @@ public final class ExchangerService {
     }
 
     public static void queue(ServerPlayer p, InteractionHand hand, BlockPos origin, WorldDir normal, BlockState match, BlockState replacement, int radius) {
-        if (match.equals(replacement)) {
+        queue(p, hand, origin, normal, match, replacement, radius, Options.PLAIN);
+    }
+
+    public static void queue(ServerPlayer p, InteractionHand hand, BlockPos origin, WorldDir normal, BlockState match, BlockState replacement, int radius,
+            Options opts) {
+        if (match.equals(replacement) && !opts.directional()) {
             return;
         }
-        JOBS.put(p.getUUID(), new Running(p, p.serverLevel(), hand, origin.immutable(), match, replacement, new ExchangeJob(normal, radius)));
+        ExchangeJob job = new ExchangeJob(normal, radius, opts.mode(), ExchangerTuning.ticksPerRing(), opts.facing());
+        JOBS.put(p.getUUID(), new Running(p, p.serverLevel(), hand, origin.immutable(), normal, match, replacement, opts, job));
     }
 
     public static int running() {
@@ -100,6 +122,13 @@ public final class ExchangerService {
         if (ring > 1 && !exposed(level, pos)) {
             return ExchangeJob.Swap.SKIP;
         }
+        if (r.opts().fuzzyPct() < 100 && level.getRandom().nextInt(100) >= r.opts().fuzzyPct()) {
+            return ExchangeJob.Swap.PASS;
+        }
+        BlockState placed = r.opts().directional() ? oriented(p, r, level, pos) : r.replacement();
+        if (placed.equals(state)) {
+            return ExchangeJob.Swap.PASS;
+        }
         if (!level.mayInteract(p, pos) || NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, state, p)).isCanceled()) {
             return ExchangeJob.Swap.SKIP;
         }
@@ -125,11 +154,12 @@ public final class ExchangerService {
         silk.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
                 .getHolderOrThrow(Enchantments.SILK_TOUCH), 1);
         List<ItemStack> drops = ex.tier().creative() ? List.of() : Block.getDrops(state, level, pos, null, p, silk);
-        if (!fits(inv, drops, slot)) {
+        boolean keep = !r.opts().drop() && !r.opts().voidDrops();
+        if (keep && !fits(inv, drops, slot)) {
             return ExchangeJob.Swap.STOP;
         }
         BlockSnapshot snapshot = BlockSnapshot.create(level.dimension(), level, pos);
-        level.setBlock(pos, r.replacement(), Block.UPDATE_ALL);
+        level.setBlock(pos, placed, Block.UPDATE_ALL);
         if (EventHooks.onBlockPlace(p, snapshot, Direction.UP)) {
             snapshot.restore(Block.UPDATE_CLIENTS);
             return ExchangeJob.Swap.SKIP;
@@ -138,15 +168,50 @@ public final class ExchangerService {
             inv.removeItem(slot, 1);
         }
         for (ItemStack d : drops) {
-            inv.add(d.copy());
+            if (keep) {
+                inv.add(d.copy());
+            } else if (r.opts().drop()) {
+                Block.popResource(level, pos, d.copy());
+            }
         }
         ItemEnergy.consume(tool, cost, ex.capacity());
         level.levelEvent(2001, pos, Block.getId(state));
         return ExchangeJob.Swap.DONE;
     }
 
+    /** The replacement as the player would place it by hand on this face (stairs, logs, slabs); the stored state otherwise. */
+    private static BlockState oriented(ServerPlayer p, Running r, ServerLevel level, BlockPos pos) {
+        try {
+            Direction face = Dirs.toMc(r.normal());
+            ItemStack item = new ItemStack(r.replacement().getBlock().asItem());
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos).relative(face, 0.5), face, pos, false);
+            BlockState s = r.replacement().getBlock().getStateForPlacement(new BlockPlaceContext(p, r.hand(), item, hit) {
+                @Override
+                public BlockPos getClickedPos() {
+                    return pos;
+                }
+
+                @Override
+                public boolean canPlace() {
+                    return true;
+                }
+
+                @Override
+                public boolean replacingClickedOnBlock() {
+                    return true;
+                }
+            });
+            if (s == null || !s.is(r.replacement().getBlock())) {
+                return r.replacement();
+            }
+            return Block.updateFromNeighbourShapes(s, level, pos);
+        } catch (RuntimeException ex) {
+            return r.replacement();
+        }
+    }
+
     /** Exposed: a neighbour is air or does not occlude, or is a fence / gate / torch (original exceptions). */
-    private static boolean exposed(Level level, BlockPos pos) {
+    public static boolean exposed(Level level, BlockPos pos) {
         for (Direction d : Direction.values()) {
             BlockState n = level.getBlockState(pos.relative(d));
             if (n.isAir() || !n.canOcclude() || n.getBlock() instanceof FenceBlock || n.getBlock() instanceof FenceGateBlock

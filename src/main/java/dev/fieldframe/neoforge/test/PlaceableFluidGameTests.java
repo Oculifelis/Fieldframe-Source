@@ -6,6 +6,7 @@ import dev.fieldframe.neoforge.api.WorldFluids;
 import dev.fieldframe.neoforge.feature.FeatureContent;
 import dev.fieldframe.neoforge.feature.MaterialContent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -123,6 +124,8 @@ public final class PlaceableFluidGameTests {
     public static void hotFlowsSlowColdFlowsFast(GameTestHelper h) {
         Case cold = cases().stream().filter(c -> !c.hot()).findFirst().orElseThrow();
         Case hot = cases().stream().filter(Case::hot).findFirst().orElseThrow();
+        // Drop any fluid ticks left in this box by an earlier test.
+        h.getLevel().getFluidTicks().clearArea(BoundingBox.fromCorners(h.absolutePos(BlockPos.ZERO), h.absolutePos(new BlockPos(6, 6, 6))));
         trough(h, 1);
         trough(h, 5);
         BlockPos cs = new BlockPos(2, 2, 1);
@@ -138,7 +141,7 @@ public final class PlaceableFluidGameTests {
                 if (!h.getBlockState(cs.east()).getFluidState().getType().isSame(cold.source())) {
                     b.append(cold.name()).append(" did not spread within 12 ticks; ");
                 }
-                if (!h.getBlockState(hs.east()).getFluidState().isEmpty()) {
+                if (h.getBlockState(hs.east()).getFluidState().getType().isSame(hot.source())) {
                     b.append(hot.name()).append(" spread faster than lava; ");
                 }
                 early[0] = b.toString();
