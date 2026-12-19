@@ -65,6 +65,8 @@ public final class Fieldframe {
         // Fundamentum is required; these items register in every run.
         dev.fieldframe.forge.compat.fundamentum.FieldWhips.init(bus);
         dev.fieldframe.forge.compat.fundamentum.FieldHooks.init(bus);
+        // Railcraft present: its Coke Oven takes Fieldframe's coal coke recipes from a top-priority built-in pack.
+        dev.fieldframe.forge.compat.RailcraftCokePack.init(bus);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
             dev.fieldframe.forge.compat.fundamentum.GravitonHookClient.init();
             dev.fieldframe.forge.compat.fundamentum.WhipChargeClient.register();
@@ -104,10 +106,13 @@ public final class Fieldframe {
         e.addListener(new dev.fieldframe.forge.data.FuelReloadListener());
         e.addListener(new dev.fieldframe.forge.data.AuraReloadListener());
         e.addListener(new dev.fieldframe.forge.data.TemperatureReloadListener());
+        e.addListener(new dev.fieldframe.forge.data.UnificationReloadListener());
         e.addListener(new dev.fieldframe.forge.data.ElectrodeReloadListener());
         e.addListener(new dev.fieldframe.forge.data.TreadmillReloadListener());
+        e.addListener(new dev.fieldframe.forge.data.ExchangerReloadListener());
         e.addListener(new dev.fieldframe.forge.data.FrameComponentReloadListener());
         e.addListener(new dev.fieldframe.forge.data.RecipeFilterReloadListener());
+        e.addListener(new dev.fieldframe.forge.data.RecipeFoldReloadListener());
         e.addListener(new dev.fieldframe.forge.data.FluidArmorReloadListener());
         e.addListener(new dev.fieldframe.forge.data.FluidArmorPairsReloadListener());
         RecipeBridge.invalidate();

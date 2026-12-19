@@ -11,6 +11,10 @@ base {
     archivesName = mod_id
 }
 
+// Jar name: <modid>-<mc>-<version>.jar
+tasks.named('jar') { archiveFileName = "${mod_id}-${minecraft_version}-${mod_version}.jar" }
+tasks.matching { it.name == 'reobfJar' }.configureEach { archiveFileName = "${mod_id}-${minecraft_version}-${mod_version}.jar" }
+
 // Minecraft 1.20.1 ships Java 17.
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
@@ -105,6 +109,10 @@ repositories {
         filter { includeGroup 'maven.modrinth' }
     }
     flatDir { dirs project.property("metallurgy_dir") }
+    // -PwithRailcraft: the Railcraft Reborn jar, through a flat-dir repository so legacyforge remaps it for dev runs.
+    if (project.hasProperty('withRailcraft')) { flatDir { dirs project.findProperty('railcraft_dir') ?: '../libs/railcraft' } }
+    // -PwithClaims: the claim mod jars, through a flat-dir repository so legacyforge remaps them for dev runs.
+    if (project.hasProperty('withClaims')) { flatDir { dirs project.findProperty('claims_dir') ?: 'run-claims' } }
     // -PwithFrameworks: the Frameworks addon jar from frameworks/forge-1.20.1/build/libs (build it first).
     flatDir { dirs 'frameworks/forge-1.20.1/build/libs' }
     maven { url = 'https://maven.latvian.dev/releases'; content { includeGroup 'dev.latvian.mods' } }
@@ -112,8 +120,8 @@ repositories {
     // Ponder (optional; compiled against, never bundled) with its Flywheel library.
     maven { url = 'https://maven.createmod.net'; content { includeGroup 'net.createmod.ponder'; includeGroup 'dev.engine-room.flywheel' } }
     maven { url = 'https://maven.theillusivec4.top/'; content { includeGroup 'top.theillusivec4.curios' } }
-    // Fundamentum (the shared core mod, local repo): optional, for the electric whips and the Graviton Hook.
-    maven { url = 'repo'; content { includeGroup 'com.fundamentum' } }
+    // Fundamentum (the shared core mod, local repo): required, for the electric whips and the Graviton Hook.
+    maven { url = uri(providers.gradleProperty('fundamentum_repo').getOrElse('repo')); content { includeGroup 'com.fundamentum' } }
 }
 
 configurations {
@@ -122,6 +130,31 @@ configurations {
 }
 
 dependencies {
+    // -PwithRailcraft: dev runs also load Railcraft Reborn (its jar in ../libs/railcraft or -Prailcraft_dir=...) for the
+    // recipe-fold GameTests. Never shipped or compiled against: the folds read Railcraft's recipes by reflection.
+    // Through the flat-dir repository so legacyforge remaps the production (SRG) jar.
+    if (project.hasProperty('withRailcraft')) {
+        def rc = fileTree(project.findProperty('railcraft_dir') ?: '../libs/railcraft') { include "railcraft-reborn-${minecraft_version}-*.jar" }
+        if (rc.isEmpty()) {
+            throw new GradleException("-PwithRailcraft: no railcraft-reborn-${minecraft_version}-*.jar in ../libs/railcraft (or -Prailcraft_dir)")
+        }
+        def base = rc.singleFile.name - '.jar'
+        def cut = base.lastIndexOf('-')
+        modRuntimeOnly "local.railcraft:${base.substring(0, cut)}:${base.substring(cut + 1)}"
+    }
+    // -PwithClaims: dev runs also load a real claim mod (FTB Chunks + FTB Teams + FTB Library + Architectury jars, put
+    // in run-claims/ or -Pclaims_dir=...) for the claim GameTest. Never shipped or compiled against.
+    if (project.hasProperty('withClaims')) {
+        def claims = fileTree(project.findProperty('claims_dir') ?: 'run-claims') { include '*.jar' }
+        if (claims.isEmpty()) {
+            throw new GradleException("-PwithClaims: no claim mod jars in run-claims/ (or -Pclaims_dir)")
+        }
+        claims.each { f ->
+            def base = f.name - '.jar'
+            def cut = base.lastIndexOf('-')
+            modRuntimeOnly "local.claims:${base.substring(0, cut)}:${base.substring(cut + 1)}"
+        }
+    }
     // JEI and Jade: optional, isolated in compat.jei / compat.jade. -PwithViewers loads both in dev runs.
     modCompileOnly "mezz.jei:jei-1.20.1-common-api:${jei_version}"
     modCompileOnly "mezz.jei:jei-1.20.1-forge-api:${jei_version}"
@@ -151,7 +184,7 @@ dependencies {
     }
     // -PwithFrameworks: dev runs also load the Frameworks addon jar (build it first in frameworks/forge-1.20.1).
     if (project.hasProperty('withFrameworks')) {
-        def fwJar = file("frameworks/forge-1.20.1/build/libs/fieldframe_frameworks-1.20.1-${frameworks_version.replaceFirst(/\+.*/, '')}.jar"); if (!fwJar.exists()) fwJar = file("frameworks/forge-1.20.1/build/libs/fieldframe-frameworks-${frameworks_version}.jar")
+        def fwJar = file("frameworks/forge-1.20.1/build/libs/fieldframe-frameworks-${frameworks_version}.jar")
         if (!fwJar.exists()) {
             throw new GradleException("-PwithFrameworks: ${fwJar} missing (run the Frameworks build first)")
         }
@@ -246,11 +279,4 @@ tasks.named('jar') {
     from([file('LICENSE'), file('COPYING'), file('CREDITS.md')]) {
         into 'META-INF'
     }
-}
-
-// Release jar name, the same format for every mod and MC version: <modid>-<mc>-<version>.jar
-afterEvaluate {
-    def releaseVersion = project.version.toString().replaceFirst(/\+(?:mc)?\d+(?:\.\d+)*/, '').replaceFirst(/-(?:neoforge|forge|fabric)$/, '')
-    def releaseJar = ['remapJar', 'reobfJar', 'jar'].collect { tasks.findByName(it) }.find { it instanceof AbstractArchiveTask }
-    if (releaseJar != null) releaseJar.archiveFileName.set("${project.mod_id}-${project.minecraft_version}-${releaseVersion}.jar")
 }

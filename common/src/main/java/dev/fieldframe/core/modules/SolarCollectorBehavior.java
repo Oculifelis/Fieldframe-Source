@@ -36,6 +36,12 @@ public final class SolarCollectorBehavior implements ModuleBehavior {
         }
         double rate = ctx.tunable("rf_per_tick") * (rain ? ctx.tunable("rain_factor") : 1.0);
         long got = ctx.energy().generate(Math.round(rate));
-        ctx.setStatus(got > 0 ? Statuses.working(got + " RF/t") : Statuses.BUFFER_FULL);
+        if (got > 0) {
+            ctx.setStatus(Statuses.working(got + " RF/t"));
+        } else {
+            // Full buffer: check again in 10 ticks, like the fuel engine, instead of every tick.
+            ctx.setStatus(Statuses.BUFFER_FULL);
+            ctx.sleep(10);
+        }
     }
 }

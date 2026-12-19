@@ -118,6 +118,16 @@ public final class FieldframeGameTests {
         });
     }
 
+    /** Every Fieldframe recipe loads and every tag it names has something in it, so nothing is uncraftable. */
+    @GameTest(template = T, timeoutTicks = 100)
+    public static void recipesResolve(GameTestHelper h) {
+        java.util.List<String> bad = RecipeAudit.problems(h.getLevel().getServer(), "fieldframe");
+        dev.fieldframe.forge.Fieldframe.LOG.info("FIELDFRAME_RECIPES fieldframe checked={} problems={}{}",
+                RecipeAudit.count(h.getLevel().getServer(), "fieldframe"), bad.size(), bad.isEmpty() ? "" : "\n  " + String.join("\n  ", bad));
+        h.assertTrue(bad.isEmpty(), bad.size() + " recipe problems, first: " + (bad.isEmpty() ? "" : bad.get(0)));
+        h.succeed();
+    }
+
     /** Lever -> Signal Terminal (input) -> channel -> Signal Terminal (output) -> world redstone. */
     @GameTest(template = T, timeoutTicks = 100)
     public static void redstoneRoundTrip(GameTestHelper h) {
@@ -178,6 +188,27 @@ public final class FieldframeGameTests {
             h.assertTrue(heaters == 1, "heater dropped once, got " + heaters);
             h.succeed();
         });
+    }
+
+    /**
+     * Simulated inserts through a passive Item Port report what would fit but change nothing: contents stay empty and
+     * the per-tick budget stays whole for the real insert that follows.
+     */
+    @GameTest(template = T, timeoutTicks = 100)
+    public static void simulatedInsertLeavesChassisAlone(GameTestHelper h) {
+        BlockPos c = new BlockPos(3, 1, 3);
+        ChassisBlockEntity be = chassis(h, c, Direction.NORTH);
+        install(be, LocalFace.LEFT, BuiltinModules.ITEM_PORT, null);
+        var handler = be.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER, Direction.WEST).orElse(null);
+        h.assertTrue(handler != null, "passive port exposes an item handler");
+        ItemStack rest = net.minecraftforge.items.ItemHandlerHelper.insertItem(handler, new ItemStack(Items.COBBLESTONE, 10), true);
+        h.assertTrue(rest.isEmpty(), "simulate accepts all 10, left " + rest.getCount());
+        h.assertTrue(be.core().lane(0).totalCount() == 0, "simulate changed nothing, lane holds " + be.core().lane(0).totalCount());
+        long budget = be.core().spec().itemsPerTick();
+        rest = net.minecraftforge.items.ItemHandlerHelper.insertItem(handler, new ItemStack(Items.COBBLESTONE, 64), false);
+        h.assertTrue(64 - rest.getCount() == budget, "full budget of " + budget + " after simulate, took " + (64 - rest.getCount()));
+        h.assertTrue(be.core().lane(0).totalCount() == budget, "real insert kept " + be.core().lane(0).totalCount());
+        h.succeed();
     }
 
     /** Blueprint: capture a 2-chassis machine (with contents), rebuild it elsewhere in stages; no contents copied. */
