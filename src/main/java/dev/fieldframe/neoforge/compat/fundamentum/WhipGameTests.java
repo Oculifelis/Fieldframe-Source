@@ -71,4 +71,38 @@ public final class WhipGameTests {
         h.assertFalse(FieldHooks.floating(fp), "no field without a latched hook");
         h.succeed();
     }
+
+    /** The gear recipes always load, and the Tesla upgrade keeps the Arc Whip's charge, name and custom data. */
+    public static void gearRecipesKeepUpgradeState(GameTestHelper h) {
+        var level = h.getLevel();
+        ItemStack arc = FieldWhips.ARC_WHIP.get().charged();
+        arc.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Retained whip"));
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, arc,
+                tag -> tag.putString("upgrade_test", "retained"));
+        long energy = ItemEnergy.get(arc);
+        h.assertTrue(energy > 0, "source whip is charged");
+        var kit = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("fieldframe", "reinforced_upgrade_kit"));
+        h.assertTrue(kit != null && kit != net.minecraft.world.item.Items.AIR, "upgrade kit is registered");
+        java.util.List<ItemStack> grid = new java.util.ArrayList<>(java.util.Collections.nCopies(9, ItemStack.EMPTY));
+        grid.set(0, new ItemStack(kit));
+        grid.set(8, arc);
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, grid);
+        var recipe = level.getServer().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level);
+        h.assertTrue(recipe.isPresent(), "tesla_whip upgrade recipe loads and matches");
+        ItemStack result = recipe.get().value().assemble(input);
+        h.assertTrue(result.is(FieldWhips.TESLA_WHIP.get()), "upgrade makes a Tesla Whip");
+        h.assertValueEqual(ItemEnergy.get(result), energy, "upgrade retains RF");
+        h.assertValueEqual(result.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME),
+                arc.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME), "upgrade retains the name");
+        h.assertValueEqual(result.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+                arc.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA), "upgrade retains custom data");
+        h.assertTrue(arc.is(FieldWhips.ARC_WHIP.get()), "craft preview does not change the source");
+        for (String name : new String[] {"arc_whip", "graviton_hook"}) {
+            boolean found = level.getServer().getRecipeManager().getRecipes().stream()
+                    .anyMatch(r -> r.id().identifier().getPath().equals("crafting/" + name));
+            h.assertTrue(found, name + " recipe loads without an optional-mod condition");
+        }
+        h.succeed();
+    }
 }

@@ -9,7 +9,7 @@
   "key": {
     "G": "minecraft:glass",
     "W": "minecraft:water_bucket",
-    "I": "minecraft:iron_ingot",
+    "I": "#c:ingots/deep_iron",
     "B": "fieldframe:blank_module"
   },
   "result": {

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CEC",
+    "DBD",
+    "CEC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "E": "minecraft:ender_pearl",
+    "D": "minecraft:diamond",
+    "B": "fieldframe:blank_module"
+  },
+  "result": {
+    "id": "fieldframe:field_coil"
+  }
+}

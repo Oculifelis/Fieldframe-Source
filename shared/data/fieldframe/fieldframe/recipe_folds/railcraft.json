@@ -1,0 +1,30 @@
+{
+  "folds": {
+    "railcraft:crushing": {
+      "family": "fieldframe:crushing",
+      "default_time": 100,
+      "time_scale": 1.0,
+      "energy": 24,
+      "chance_outputs": true,
+      "on_conflict": "skip"
+    },
+    "railcraft:coking": {
+      "family": "fieldframe:pyrolysis",
+      "default_time": 1800,
+      "time_scale": 0.5,
+      "energy": 20,
+      "fluid_field": "creosoteOutput",
+      "fluid": "railcraft:creosote",
+      "on_conflict": "skip"
+    },
+    "railcraft:blasting": {
+      "family": "fieldframe:heating",
+      "default_time": 1280,
+      "time_scale": 0.25,
+      "energy": 20,
+      "byproduct_field": "slagOutput",
+      "byproduct": "railcraft:slag",
+      "on_conflict": "skip"
+    }
+  }
+}
