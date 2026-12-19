@@ -4,7 +4,7 @@
   "ingredients": [
     "fieldframe:blank_module",
     "minecraft:furnace",
-    "#c:ingots/bronze"
+    "minecraft:copper_ingot"
   ],
   "result": {
     "id": "fieldframe:fuel_engine"

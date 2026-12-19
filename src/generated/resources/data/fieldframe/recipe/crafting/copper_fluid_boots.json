@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "I I",
-    "ICI"
+    "ICI",
+    "I I"
   ],
   "key": {
-    "I": "#c:ingots/deep_iron",
+    "I": "minecraft:copper_ingot",
     "C": "fieldframe:tank_upgrade"
   },
   "result": {

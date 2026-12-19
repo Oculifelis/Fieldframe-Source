@@ -4,7 +4,7 @@
   "ingredients": [
     "fieldframe:blank_module",
     "minecraft:iron_bars",
-    "#c:ingots/zinc",
+    "minecraft:copper_ingot",
     "minecraft:snowball",
     "minecraft:snowball"
   ],
