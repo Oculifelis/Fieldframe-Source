@@ -7,7 +7,7 @@
     "CIC"
   ],
   "key": {
-    "C": "#c:ingots/tin",
+    "C": "minecraft:copper_ingot",
     "I": "minecraft:iron_ingot",
     "H": "minecraft:chest"
   },

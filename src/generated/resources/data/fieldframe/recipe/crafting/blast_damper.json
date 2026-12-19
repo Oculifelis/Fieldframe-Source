@@ -8,7 +8,7 @@
   ],
   "key": {
     "O": "minecraft:obsidian",
-    "I": "#c:ingots/bronze",
+    "I": "minecraft:iron_ingot",
     "B": "fieldframe:blank_module"
   },
   "result": {

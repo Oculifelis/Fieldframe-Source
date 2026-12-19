@@ -1,7 +1,6 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
-issueTrackerURL="https://github.com/Oculifelis/Fieldframe-Source/issues"
 
 [[mods]]
 modId="${mod_id}"
@@ -63,6 +62,6 @@ Build machines from components: mount functional modules on the six faces of a c
 [[dependencies.${mod_id}]]
     modId="fundamentum"
     type="required"
-    versionRange="[2.3.0,)"
+    versionRange="[1.30.0,)"
     ordering="AFTER"
     side="BOTH"

@@ -8,7 +8,7 @@
   ],
   "key": {
     "G": "minecraft:glass",
-    "I": "#c:ingots/eximite",
+    "I": "minecraft:iron_ingot",
     "F": "fieldframe:ender_tank_frame"
   },
   "result": {
