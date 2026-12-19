@@ -1,0 +1,16 @@
+{
+  "folds": {
+    "complicated_bees:centrifuge": {
+      "family": "fieldframe:separating",
+      "default_time": 100,
+      "energy": 20,
+      "inputs": [
+        "input"
+      ],
+      "outputs": [
+        "outputs"
+      ],
+      "on_conflict": "skip"
+    }
+  }
+}

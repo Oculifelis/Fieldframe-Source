@@ -1,0 +1,23 @@
+{
+  "folds": {
+    "ae2:inscriber": {
+      "family": "fieldframe:pressing",
+      "default_time": 100,
+      "energy": 40,
+      "inputs": [
+        "ingredients.middle"
+      ],
+      "catalysts": [
+        "ingredients.top",
+        "ingredients.bottom"
+      ],
+      "catalysts_consumed_if": {
+        "mode": "press"
+      },
+      "results": [
+        "result"
+      ],
+      "on_conflict": "skip"
+    }
+  }
+}

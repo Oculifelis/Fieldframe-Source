@@ -265,45 +265,52 @@ public final class FrameCoreEntity extends BlockEntity {
 
     /** Chat lines describing the frame: its size and storage, or what is wrong. */
     public void describe(Player player) {
+        describeLines().forEach(player::sendSystemMessage);
+    }
+
+    /** The lines {@link #describe} prints; Jade shows the same ones. */
+    public java.util.List<Component> describeLines() {
+        java.util.List<Component> out = new java.util.ArrayList<>();
         FrameStructure.Result r = last;
         if (r == null || !r.valid()) {
             String problem = r == null || r.problem() == null ? "no_core" : r.problem();
             Object[] args = r == null ? new Object[0] : java.util.Arrays.stream(r.args()).boxed().toArray();
-            player.sendSystemMessage(Component.translatable("fieldframe_frameworks.frame.not_formed",
+            out.add(Component.translatable("fieldframe_frameworks.frame.not_formed",
                     Component.translatable("fieldframe_frameworks.frame.problem." + problem, args)));
-            return;
+            return out;
         }
-        player.sendSystemMessage(Component.translatable("fieldframe_frameworks.frame.formed", r.sizeX(), r.sizeY(), r.sizeZ(), sockets.size()));
-        player.sendSystemMessage(Component.translatable("fieldframe_frameworks.frame.storage", hub.slotsPerLane(),
+        out.add(Component.translatable("fieldframe_frameworks.frame.formed", r.sizeX(), r.sizeY(), r.sizeZ(), sockets.size()));
+        out.add(Component.translatable("fieldframe_frameworks.frame.storage", hub.slotsPerLane(),
                 String.format("%,d", hub.mbPerTank()), String.format("%,d", hub.rfCapacity()), String.format("%,d", hub.rfStored())));
         if (plasma.coils() > 0) {
             if (plasma.lit()) {
                 int share = plasma.field() <= 0 ? 100 : (int) Math.round(plasma.pressure() / plasma.field() * 100);
-                player.sendSystemMessage(Component.translatable("fieldframe_frameworks.starcore.lit", Math.round(plasma.temperature()),
+                out.add(Component.translatable("fieldframe_frameworks.starcore.lit", Math.round(plasma.temperature()),
                         share, String.format("%,d", plasma.lastPower()), String.format("%.0f", plasma.fuel())));
             } else {
-                player.sendSystemMessage(Component.translatable("fieldframe_frameworks.starcore.out", String.format("%.0f", plasma.fuel()),
+                out.add(Component.translatable("fieldframe_frameworks.starcore.out", String.format("%.0f", plasma.fuel()),
                         String.format("%.0f", Plasma.ignitionFuel()), String.format("%,d", Plasma.ignitionRf())));
             }
-            player.sendSystemMessage(Component.translatable("fieldframe_frameworks.starcore.coils", plasma.coils(),
+            out.add(Component.translatable("fieldframe_frameworks.starcore.coils", plasma.coils(),
                     Math.round(plasma.coils() * Plasma.fieldPerCoil()), plasma.wear(), Plasma.escapesPerCoil()));
         }
         if (arc.electrodes() > 0) {
             ArcWork.Result a = arc.last();
-            player.sendSystemMessage(Component.translatable("fieldframe_frameworks.arc_furnace.status", arc.electrodes(),
+            out.add(Component.translatable("fieldframe_frameworks.arc_furnace.status", arc.electrodes(),
                     String.format("%,d", arc.rfPerArc()), String.format("%,d", ArcFurnace.itemsPerElectrode() * arc.electrodes()),
                     a.batches(), a.smelted()));
         }
         if (foundry.crucibles() > 0) {
-            player.sendSystemMessage(Component.translatable("fieldframe_frameworks.foundry.status", foundry.crucibles(),
+            out.add(Component.translatable("fieldframe_frameworks.foundry.status", foundry.crucibles(),
                     Math.round(foundry.temperature()), String.format("%,d", foundry.used()), String.format("%,d", foundry.capacity())));
             foundry.pool().forEach((f, a) -> {
                 net.minecraft.world.level.material.Fluid fl = Foundry.fluid(f);
                 Component name = fl == null ? Component.literal(f.toString()) : fl.getFluidType().getDescription();
-                player.sendSystemMessage(Component.translatable("fieldframe_frameworks.foundry.pool_line", name, String.format("%,d", a),
+                out.add(Component.translatable("fieldframe_frameworks.foundry.pool_line", name, String.format("%,d", a),
                         foundry.waiting(f) ? Component.translatable("fieldframe_frameworks.foundry.waiting") : Component.literal("")));
             });
         }
+        return out;
     }
 
     @Override

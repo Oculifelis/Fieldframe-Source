@@ -58,7 +58,7 @@ public final class ControllerVM {
     private ControllerProgram program;
     private final long[] registers = new long[ControllerProgram.MAX_REGISTERS];
     private int state;
-    private int[] previousChannels = new int[8];
+    private int[] previousChannels = new int[dev.fieldframe.api.chassis.ChassisSpec.CHANNELS];
     private final Deque<String> trace = new ArrayDeque<>();
 
     public ControllerVM(ControllerProgram program) {
@@ -109,11 +109,11 @@ public final class ControllerVM {
 
     public Result evaluate(Inputs in) {
         Budget budget = new Budget();
-        int[] now = new int[8];
-        for (int i = 0; i < 8; i++) {
+        int[] now = new int[dev.fieldframe.api.chassis.ChassisSpec.CHANNELS];
+        for (int i = 0; i < dev.fieldframe.api.chassis.ChassisSpec.CHANNELS; i++) {
             now[i] = Math.max(0, Math.min(15, in.channel(i)));
         }
-        int[] channelWrites = new int[8];
+        int[] channelWrites = new int[dev.fieldframe.api.chassis.ChassisSpec.CHANNELS];
         Arrays.fill(channelWrites, -1);
         long[] newRegs = registers.clone();
         boolean[] regWritten = new boolean[registers.length];
@@ -319,7 +319,7 @@ public final class ControllerVM {
         }
         state = loadState(program.states(), d.getString("state_name", null), d.getInt("state", 0));
         List<Object> prev = d.getList("previous");
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < dev.fieldframe.api.chassis.ChassisSpec.CHANNELS; i++) {
             previousChannels[i] = i < prev.size() && prev.get(i) instanceof Long l ? (int) Math.max(0, Math.min(15, l)) : 0;
         }
     }

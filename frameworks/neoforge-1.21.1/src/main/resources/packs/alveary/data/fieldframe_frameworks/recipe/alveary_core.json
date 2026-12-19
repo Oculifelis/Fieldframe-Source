@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CRC",
+    "CAC",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "fieldframe_frameworks:alveary_casing"
+    },
+    "R": {
+      "item": "complicated_bees:royal_jelly"
+    },
+    "A": {
+      "item": "complicated_bees:apiary"
+    }
+  },
+  "result": {
+    "id": "fieldframe_frameworks:alveary_core",
+    "count": 1
+  }
+}

@@ -30,6 +30,7 @@ public final class FwContent {
 
     public static final RegistryObject<FrameCasingBlock> CASING = BLOCKS.register("frame_casing", () -> new FrameCasingBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
     public static final RegistryObject<FrameCoreBlock> CORE = BLOCKS.register("frame_core", () -> new FrameCoreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4f, 8f).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(s -> 7)));
+    public static final RegistryObject<PatternControllerBlock> PATTERN_CONTROLLER = BLOCKS.register("pattern_controller", () -> new PatternControllerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4f, 8f).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(s -> s.getValue(dev.fieldframe.frameworks.api.multiblock.MultiblockHost.FORMED) ? 7 : 0)));
     public static final RegistryObject<Block> CRUCIBLE = BLOCKS.register("frame_crucible", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(3.5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(s -> 5)));
     public static final RegistryObject<Block> COIL = BLOCKS.register("starcore_coil", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(4f, 8f).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(s -> 4)));
     public static final RegistryObject<GantryControllerBlock> GANTRY_CONTROLLER = BLOCKS.register("gantry_controller", () -> new GantryControllerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
@@ -43,6 +44,7 @@ public final class FwContent {
     public static final RegistryObject<Block> ELECTRODE = BLOCKS.register("arc_electrode", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(3.5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops().lightLevel(s -> 3)));
     public static final RegistryObject<BlockItem> CASING_ITEM = ITEMS.register("frame_casing", () -> new BlockItem(CASING.get(), new Item.Properties()));
     public static final RegistryObject<BlockItem> CORE_ITEM = ITEMS.register("frame_core", () -> new BlockItem(CORE.get(), new Item.Properties()));
+    public static final RegistryObject<BlockItem> PATTERN_CONTROLLER_ITEM = ITEMS.register("pattern_controller", () -> new BlockItem(PATTERN_CONTROLLER.get(), new Item.Properties()));
     public static final RegistryObject<BlockItem> CELL_ITEM = ITEMS.register("frame_cell", () -> new BlockItem(CELL.get(), new Item.Properties()));
     public static final RegistryObject<BlockItem> TANK_ITEM = ITEMS.register("frame_tank", () -> new BlockItem(TANK.get(), new Item.Properties()));
     public static final RegistryObject<BlockItem> VAULT_ITEM = ITEMS.register("frame_vault", () -> new BlockItem(VAULT.get(), new Item.Properties()));
@@ -59,12 +61,14 @@ public final class FwContent {
             () -> BlockEntityType.Builder.of(GantryControllerEntity::new, GANTRY_CONTROLLER.get()).build(null));
     public static final RegistryObject<BlockEntityType<FrameCoreEntity>> CORE_BE = BLOCK_ENTITIES.register("frame_core",
             () -> BlockEntityType.Builder.of(FrameCoreEntity::new, CORE.get()).build(null));
+    public static final RegistryObject<BlockEntityType<PatternControllerEntity>> PATTERN_BE = BLOCK_ENTITIES.register("pattern_controller",
+            () -> BlockEntityType.Builder.of(PatternControllerEntity::new, PATTERN_CONTROLLER.get()).build(null));
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.fieldframe_frameworks"))
             .icon(() -> new ItemStack(CORE_ITEM.get()))
             .displayItems((params, out) -> {
-                List.of(CASING_ITEM, CORE_ITEM, CELL_ITEM, TANK_ITEM, VAULT_ITEM, CRUCIBLE_ITEM, FIN_ITEM, ELECTRODE_ITEM, COIL_ITEM, GANTRY_CONTROLLER_ITEM, GANTRY_RAIL_ITEM).forEach(i -> out.accept(i.get()));
+                List.of(CASING_ITEM, CORE_ITEM, PATTERN_CONTROLLER_ITEM, CELL_ITEM, TANK_ITEM, VAULT_ITEM, CRUCIBLE_ITEM, FIN_ITEM, ELECTRODE_ITEM, COIL_ITEM, GANTRY_CONTROLLER_ITEM, GANTRY_RAIL_ITEM).forEach(i -> out.accept(i.get()));
                 out.accept(FwFluids.DEUTERIUM_BUCKET.get());
                 for (dev.fieldframe.api.id.FfId m : List.of(StarcoreModules.FIELD_MAGNET, StarcoreModules.PLASMA_INJECTOR, StarcoreModules.PLASMA_PROBE)) {
                     net.minecraft.world.item.Item item = dev.fieldframe.forge.api.FieldframeForgeApi.moduleItem(m);

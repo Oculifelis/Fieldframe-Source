@@ -81,6 +81,59 @@ public final class RailcraftFoldGameTests {
         h.succeed();
     }
 
+    /** With Railcraft: a rolling recipe (shaped grid, counted per key) runs in the Rolling Machine module. */
+    @GameTest(templateNamespace = Fieldframe.MOD_ID, template = "empty7", timeoutTicks = 600)
+    public static void railcraftRollingRunsInRollingMachine(GameTestHelper h) {
+        RecipeBridge bridge = RecipeBridge.forLevel(h.getLevel());
+        ProcessRecipe roll = bridge.recipes(ProcessFamilies.ROLLING).stream()
+                .filter(x -> folded(x, "rolling"))
+                .filter(x -> !x.itemInputs().isEmpty() && x.itemInputs().stream().noneMatch(i -> i.examples().isEmpty()))
+                .filter(x -> !x.itemResults().isEmpty())
+                .min(Comparator.comparingInt(ProcessRecipe::durationTicks))
+                .orElse(null);
+        h.assertTrue(roll != null, "a folded Railcraft rolling recipe (" + bridge.recipes(ProcessFamilies.ROLLING).size() + " rolling recipes)");
+        ChassisBlockEntity be = chassisAt(h, new BlockPos(3, 2, 3));
+        install(be, BuiltinModules.ROLLING_MACHINE);
+        for (ProcessRecipe.ItemInput in : roll.itemInputs()) {
+            be.core().lane(0).insert(in.examples().get(0), in.count(), false);
+        }
+        h.succeedWhen(() -> check(h, be, roll));
+    }
+
+    /** With Railcraft: four iron ingots in a Rolling Machine give the same four iron plates Railcraft's own rolling recipe gives. */
+    @GameTest(templateNamespace = Fieldframe.MOD_ID, template = "empty7", timeoutTicks = 600)
+    public static void railcraftRollingKeepsRailcraftResult(GameTestHelper h) {
+        RecipeBridge bridge = RecipeBridge.forLevel(h.getLevel());
+        var iron = dev.fieldframe.neoforge.adapter.McItemVariant.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT));
+        List<String> takesIron = bridge.recipes(ProcessFamilies.ROLLING).stream()
+                .filter(r -> r.itemInputs().stream().anyMatch(i -> i.matcher().test(iron, dev.fieldframe.neoforge.adapter.McTagLookup.INSTANCE)))
+                .map(r -> r.id() + " " + r.itemInputs().stream().map(i -> i.count() + "x" + i.display()).toList() + " -> "
+                        + r.itemResults().stream().map(o -> o.count() + "x" + o.item().id()).toList())
+                .toList();
+        com.google.gson.JsonObject rc = RecipeFoldMirror.describe(h.getLevel(), "railcraft:rolling/iron_plate");
+        h.assertTrue(rc != null, "railcraft:rolling/iron_plate loaded");
+        com.google.gson.JsonObject res = rc.getAsJsonObject("result");
+        String want = res.has("id") ? res.get("id").getAsString() : res.get("item").getAsString();
+        ChassisBlockEntity be = chassisAt(h, new BlockPos(3, 2, 3));
+        install(be, BuiltinModules.ROLLING_MACHINE);
+        be.core().lane(0).insert(iron, 4, false);
+        h.succeedWhen(() -> {
+            StringBuilder out = new StringBuilder();
+            int plates = 0;
+            for (int s = 0; s < be.core().lane(1).slots(); s++) {
+                var v = be.core().lane(1).variant(s);
+                if (v != null) {
+                    out.append(be.core().lane(1).count(s)).append('x').append(v.id()).append(' ');
+                    if (v.id().toString().equals(want)) {
+                        plates += be.core().lane(1).count(s);
+                    }
+                }
+            }
+            h.assertTrue(plates >= 4, "4 " + want + " from 4 iron ingots; output lane: " + out + "; Railcraft's recipe: " + rc
+                    + "; rolling recipes taking iron: " + takesIron);
+        });
+    }
+
     private static boolean folded(ProcessRecipe r, String familyPath) {
         return r.id().namespace().equals("fieldframe") && r.id().path().startsWith(familyPath + "/railcraft/");
     }

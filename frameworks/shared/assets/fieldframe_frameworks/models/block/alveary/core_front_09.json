@@ -1,0 +1,32 @@
+{
+  "textures": {
+    "particle": "fieldframe_frameworks:block/alveary/core_front_09",
+    "t": "fieldframe_frameworks:block/alveary/core_front_09"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#t",
+          "cullface": "north"
+        }
+      }
+    }
+  ]
+}

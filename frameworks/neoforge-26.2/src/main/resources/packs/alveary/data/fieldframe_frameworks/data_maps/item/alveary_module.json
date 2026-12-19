@@ -1,0 +1,20 @@
+{
+  "values": {
+    "fieldframe_frameworks:alveary_heater": {
+      "temperature": 1
+    },
+    "fieldframe_frameworks:alveary_cooler": {
+      "temperature": -1
+    },
+    "fieldframe_frameworks:alveary_humidifier": {
+      "humidity": 1
+    },
+    "fieldframe_frameworks:alveary_light": {
+      "sky": true,
+      "sleep": true
+    },
+    "fieldframe_frameworks:alveary_mutator": {
+      "mutation": 2.0
+    }
+  }
+}

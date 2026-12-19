@@ -90,6 +90,11 @@ public final class RecipeFoldMirror {
         var items = registries.lookupOrThrow(Registries.ITEM);
         return new RecipeFolds.Lookup() {
             @Override
+            public RecipeFolds.IngredientStyle ingredientStyle() {
+                return RecipeFolds.IngredientStyle.OBJECT;
+            }
+
+            @Override
             public String resultKey() {
                 return "id";
             }

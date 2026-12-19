@@ -7,7 +7,7 @@
     "IGI"
   ],
   "key": {
-    "I": "minecraft:iron_ingot",
+    "I": "#c:ingots/black_steel",
     "G": "minecraft:glass",
     "U": "fieldframe:tank_upgrade"
   },

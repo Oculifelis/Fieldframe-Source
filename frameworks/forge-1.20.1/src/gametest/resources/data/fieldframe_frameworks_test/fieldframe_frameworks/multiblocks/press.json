@@ -1,0 +1,19 @@
+{
+  "pattern": "fieldframe_frameworks_test:press",
+  "sockets": "S",
+  "roles": {
+    "vault": {
+      "min": 1
+    }
+  },
+  "process": {
+    "family": "fieldframe_frameworks_test:pressing",
+    "speed": 2,
+    "parallel": 2
+  },
+  "storage": {
+    "slots": 4,
+    "mb": 1000,
+    "rf": 10000
+  }
+}

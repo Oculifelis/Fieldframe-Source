@@ -1,0 +1,27 @@
+{
+  "layers": [
+    [
+      "SPS",
+      "SSS",
+      "SSS"
+    ],
+    [
+      "SSS",
+      "SVS",
+      "SSS"
+    ],
+    [
+      "SSS",
+      "SSS",
+      "SSS"
+    ]
+  ],
+  "key": {
+    "S": "fieldframe_frameworks:frame_casing",
+    "P": "fieldframe_frameworks:pattern_controller",
+    "V": "fieldframe_frameworks:frame_vault"
+  },
+  "controller": "P",
+  "rotate": false,
+  "mirror": false
+}

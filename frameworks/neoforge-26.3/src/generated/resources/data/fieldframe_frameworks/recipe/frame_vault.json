@@ -7,7 +7,7 @@
     "ICI"
   ],
   "key": {
-    "I": "minecraft:iron_ingot",
+    "I": "#c:ingots/black_steel",
     "C": "minecraft:chest",
     "U": "fieldframe:storage_upgrade"
   },

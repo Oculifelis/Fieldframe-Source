@@ -23,16 +23,31 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Railcraft recipe folds: the shipped table, and the conversion of each Railcraft recipe shape on every edition. */
+/** Recipe folds: the shipped table, and the conversion of each folded mod's recipe shapes on every edition. */
 class RecipeFoldsTest {
-    private static final Path SHIPPED = Path.of("..", "shared", "data", "fieldframe", "fieldframe", "recipe_folds", "railcraft.json");
+    private static final Path DIR = Path.of("..", "shared", "data", "fieldframe", "fieldframe", "recipe_folds");
+    private static final Path SHIPPED = DIR.resolve("railcraft.json");
 
     private static final Set<String> ITEMS = Set.of("railcraft:abyssal_cobblestone", "railcraft:steel_ingot", "railcraft:slag",
             "minecraft:charcoal", "railcraft:coal_coke", "railcraft:crushed_obsidian", "minecraft:obsidian", "railcraft:obsidian_dust",
-            "minecraft:gold_nugget", "minecraft:emerald", "railcraft:sulfur_dust", "railcraft:saltpeter_dust", "example:apatite");
+            "minecraft:gold_nugget", "minecraft:emerald", "railcraft:sulfur_dust", "railcraft:saltpeter_dust", "example:apatite",
+            "railcraft:advanced_rail", "complicated_bees:beeswax", "complicated_bees:honey_droplet", "minecraft:amethyst_shard",
+            "ae2:calculation_processor", "evilcraft:blood_orb_filled", "integrateddynamics:crystalized_chorus_chunk",
+            "growthcraft_apiary:honey_comb_empty", "minecraft:bone_meal", "growthcraft_milk:appenzeller_cheese", "example:iron_dust");
+    private static final Set<String> FLUIDS = Set.of("railcraft:creosote", "evilcraft:blood", "integrateddynamics:liquid_chorus",
+            "minecraft:water", "growthcraft_apiary:honey_mead_must_fluid_source", "growthcraft_apiary:honey_fluid_source");
 
     private static RecipeFolds.Lookup lookup(String key, boolean creosote) {
+        return lookup(key, creosote, RecipeFolds.IngredientStyle.PASS);
+    }
+
+    private static RecipeFolds.Lookup lookup(String key, boolean creosote, RecipeFolds.IngredientStyle style) {
         return new RecipeFolds.Lookup() {
+            @Override
+            public RecipeFolds.IngredientStyle ingredientStyle() {
+                return style;
+            }
+
             @Override
             public String resultKey() {
                 return key;
@@ -40,7 +55,7 @@ class RecipeFoldsTest {
 
             @Override
             public String firstInTag(String tag) {
-                return tag.equals("c:gems/apatite") ? "example:apatite" : null;
+                return tag.equals("c:gems/apatite") ? "example:apatite" : tag.equals("c:dusts/iron") ? "example:iron_dust" : null;
             }
 
             @Override
@@ -50,7 +65,7 @@ class RecipeFoldsTest {
 
             @Override
             public boolean fluidExists(String id) {
-                return creosote && id.equals("railcraft:creosote");
+                return FLUIDS.contains(id) && (creosote || !id.equals("railcraft:creosote"));
             }
         };
     }
@@ -70,11 +85,19 @@ class RecipeFoldsTest {
 
     @Test
     void shippedTableMatchesTheBuiltInDefaults() throws Exception {
-        String text = Files.readString(SHIPPED, StandardCharsets.UTF_8);
-        assertEquals(List.of(), RecipeFolds.load(Map.of("fieldframe:railcraft", text)));
-        Map<String, RecipeFolds.Fold> parsed = RecipeFolds.parse(json(text));
+        Map<String, String> files = new java.util.TreeMap<>();
+        Map<String, RecipeFolds.Fold> parsed = new java.util.HashMap<>();
+        try (var list = Files.list(DIR)) {
+            for (Path p : list.toList()) {
+                String text = Files.readString(p, StandardCharsets.UTF_8);
+                files.put("fieldframe:" + p.getFileName().toString().replace(".json", ""), text);
+                parsed.putAll(RecipeFolds.parse(json(text)));
+            }
+        }
+        assertEquals(List.of(), RecipeFolds.load(files));
         assertEquals(RecipeFolds.DEFAULTS, parsed);
-        assertEquals(3, RecipeFolds.all().size());
+        assertEquals(RecipeFolds.DEFAULTS.size(), RecipeFolds.all().size());
+        assertEquals(13, RecipeFolds.DEFAULTS.size());
     }
 
     @Test
@@ -88,7 +111,7 @@ class RecipeFoldsTest {
         assertEquals(1, errors.size());
         assertTrue(errors.get(0).startsWith("apack:broken"));
         List<RecipeFolds.Fold> all = RecipeFolds.all();
-        assertEquals(2, all.size());
+        assertEquals(4, all.size());
         assertTrue(all.stream().noneMatch(f -> f.type().equals("railcraft:coking")));
         RecipeFolds.Fold blasting = all.stream().filter(f -> f.type().equals("railcraft:blasting")).findFirst().orElseThrow();
         assertEquals(FfId.ff("alloying"), blasting.family());
@@ -103,7 +126,7 @@ class RecipeFoldsTest {
         assertThrows(IllegalArgumentException.class, () -> RecipeFolds.parse(json(
                 "{\"folds\":{\"railcraft:crushing\":{\"family\":\"fieldframe:crushing\",\"on_conflict\":\"maybe\"}}}")));
         assertThrows(IllegalArgumentException.class, () -> RecipeFolds.parse(json(
-                "{\"folds\":{\"railcraft:coking\":{\"family\":\"fieldframe:pyrolysis\",\"fluid_field\":\"creosoteOutput\"}}}")));
+                "{\"folds\":{\"railcraft:coking\":{\"family\":\"fieldframe:pyrolysis\",\"fluid\":\"railcraft:creosote\"}}}")));
     }
 
     @Test
@@ -202,6 +225,159 @@ class RecipeFoldsTest {
         ProcessRecipe catalystOnly = recipe("fieldframe:pyrolysis/other", log, false);
         assertTrue(RecipeFolds.conflicts(recipe("fieldframe:pyrolysis/railcraft/coal", coal, true), List.of(own), TagLookup.NONE));
         assertFalse(RecipeFolds.conflicts(recipe("fieldframe:pyrolysis/railcraft/log", log, true), List.of(own, catalystOnly), TagLookup.NONE));
+    }
+
+    private static JsonObject in(JsonObject out, int i) {
+        return out.getAsJsonArray("inputs").get(i).getAsJsonObject();
+    }
+
+    private static JsonObject res(JsonObject out, int i) {
+        return out.getAsJsonArray("results").get(i).getAsJsonObject();
+    }
+
+    @Test
+    void rollingMachineCountsShapedKeys() {
+        JsonObject modern = RecipeFolds.convert(fold("railcraft:rolling"), json("""
+                {"key":{"a":"#c:dusts/redstone","b":"#c:ingots/gold"},"pattern":["a b","a b","a b"],"result":{"count":8,"id":"railcraft:advanced_rail"}}"""),
+                lookup("id", true, RecipeFolds.IngredientStyle.STRING));
+        assertEquals("fieldframe:rolling", modern.get("family").getAsString());
+        assertEquals("#c:dusts/redstone", in(modern, 0).get("ingredient").getAsString());
+        assertEquals(3, in(modern, 0).get("count").getAsInt());
+        assertEquals(3, in(modern, 1).get("count").getAsInt());
+        assertEquals(8, res(modern, 0).get("count").getAsInt());
+        JsonObject legacy = RecipeFolds.convert(fold("railcraft:rolling"), json("""
+                {"key":{"a":{"tag":"forge:dusts/redstone"},"b":{"item":"minecraft:gold_ingot"}},"pattern":["a b","a b","a b"],
+                 "processTime":200,"result":{"count":8,"item":"railcraft:advanced_rail"}}"""), lookup("item", true, RecipeFolds.IngredientStyle.LEGACY));
+        assertEquals("forge:dusts/redstone", in(legacy, 0).getAsJsonObject("ingredient").get("tag").getAsString());
+        assertEquals("railcraft:advanced_rail", res(legacy, 0).get("item").getAsString());
+        assertEquals(200, legacy.get("duration").getAsInt());
+        assertThrows(IllegalArgumentException.class, () -> RecipeFolds.convert(fold("railcraft:rolling"), json("""
+                {"key":{"a":"x:a","b":"x:b","c":"x:c","d":"x:d","e":"x:e"},"pattern":["abc","de "],"result":{"id":"railcraft:advanced_rail"}}"""),
+                lookup("id", true)));
+    }
+
+    @Test
+    void occultismCrushingResolvesTagResults() {
+        JsonObject out = RecipeFolds.convert(fold("occultism:crushing"), json("""
+                {"ignore_crushing_multiplier":true,"ingredient":"#c:ingots/iron","result":{"type":"occultism:tag","count":2,"tag":"c:dusts/iron"}}"""),
+                lookup("id", true, RecipeFolds.IngredientStyle.STRING));
+        assertEquals("fieldframe:crushing", out.get("family").getAsString());
+        assertEquals("#c:ingots/iron", in(out, 0).get("ingredient").getAsString());
+        assertEquals("example:iron_dust", res(out, 0).get("id").getAsString());
+        assertEquals(2, res(out, 0).get("count").getAsInt());
+        assertEquals(200, out.get("duration").getAsInt());
+        JsonObject timed = RecipeFolds.convert(fold("occultism:crushing"), json("""
+                {"ingredient":{"tag":"forge:ingots/iron"},"crushing_time":100,"result":{"tag":"c:dusts/iron","count":2}}"""),
+                lookup("item", true, RecipeFolds.IngredientStyle.LEGACY));
+        assertEquals(100, timed.get("duration").getAsInt());
+        assertEquals("forge:ingots/iron", in(timed, 0).getAsJsonObject("ingredient").get("tag").getAsString());
+    }
+
+    @Test
+    void beeCentrifugeKeepsCombTypes() {
+        JsonObject modern = RecipeFolds.convert(fold("complicated_bees:centrifuge"), json("""
+                {"input":{"components":{"complicated_bees:comb_type":"complicated_bees:amethyst"},"items":"complicated_bees:comb",
+                 "neoforge:ingredient_type":"neoforge:components"},"outputs":[{"chance":0.5,"item":"complicated_bees:beeswax"},
+                 {"chance":0.3,"item":"complicated_bees:honey_droplet"},{"chance":0.25,"item":"minecraft:amethyst_shard"}]}"""),
+                lookup("id", true, RecipeFolds.IngredientStyle.STRING));
+        assertEquals("fieldframe:separating", modern.get("family").getAsString());
+        assertEquals("neoforge:components", in(modern, 0).getAsJsonObject("ingredient").get("neoforge:ingredient_type").getAsString());
+        assertEquals(3, modern.getAsJsonArray("results").size());
+        assertEquals(0.5f, res(modern, 0).get("chance").getAsFloat(), 1e-6);
+        JsonObject legacy = RecipeFolds.convert(fold("complicated_bees:centrifuge"), json("""
+                {"input":{"item":"complicated_bees:comb","nbt":{"comb_type":"complicated_bees:amethyst"}},
+                 "outputs":[{"item":"complicated_bees:beeswax","chance":0.5}]}"""), lookup("item", true, RecipeFolds.IngredientStyle.LEGACY));
+        JsonObject ing = in(legacy, 0).getAsJsonObject("ingredient");
+        assertEquals("forge:partial_nbt", ing.get("type").getAsString());
+        assertEquals("complicated_bees:amethyst", ing.getAsJsonObject("nbt").get("comb_type").getAsString());
+    }
+
+    @Test
+    void inscriberKeepsTemplatesAsCatalysts() {
+        JsonObject inscribe = RecipeFolds.convert(fold("ae2:inscriber"), json("""
+                {"ingredients":{"middle":"minecraft:redstone","top":"ae2:calculation_processor_press"},"mode":"inscribe",
+                 "result":{"id":"ae2:calculation_processor"}}"""), lookup("id", true, RecipeFolds.IngredientStyle.STRING));
+        assertEquals("fieldframe:pressing", inscribe.get("family").getAsString());
+        assertEquals(2, inscribe.getAsJsonArray("inputs").size());
+        assertFalse(in(inscribe, 0).has("catalyst"));
+        assertTrue(in(inscribe, 1).get("catalyst").getAsBoolean());
+        JsonObject press = RecipeFolds.convert(fold("ae2:inscriber"), json("""
+                {"ingredients":{"bottom":{"item":"ae2:printed_silicon"},"middle":{"item":"minecraft:redstone"},"top":{"item":"ae2:printed_calculation_processor"}},
+                 "mode":"press","result":{"item":"ae2:calculation_processor"}}"""), lookup("item", true, RecipeFolds.IngredientStyle.OBJECT));
+        assertEquals(3, press.getAsJsonArray("inputs").size());
+        assertFalse(in(press, 1).has("catalyst"), "press mode uses up the printed circuits");
+        assertEquals("ae2:printed_silicon", in(press, 2).getAsJsonObject("ingredient").get("item").getAsString());
+    }
+
+    @Test
+    void bloodInfuserTakesBloodInBothShapes() {
+        JsonObject modern = RecipeFolds.convert(fold("evilcraft:blood_infuser"), json("""
+                {"input_item":"evilcraft:blood_orb_empty","input_fluid":{"id":"evilcraft:blood","amount":10000},
+                 "output_item":{"id":"evilcraft:blood_orb_filled"},"duration":3000,"xp":2.2,"tier":1}"""),
+                lookup("id", true, RecipeFolds.IngredientStyle.STRING));
+        assertEquals("fieldframe:transposing", modern.get("family").getAsString());
+        assertEquals("evilcraft:blood", modern.getAsJsonObject("fluid_input").get("fluid").getAsString());
+        assertEquals(10000, modern.getAsJsonObject("fluid_input").get("amount").getAsInt());
+        assertEquals(2400, modern.get("duration").getAsInt());
+        JsonObject legacy = RecipeFolds.convert(fold("evilcraft:blood_infuser"), json("""
+                {"item":"evilcraft:blood_orb_empty","fluid":{"fluid":"evilcraft:blood","amount":10000},"result":{"item":"evilcraft:blood_orb_filled"},"duration":300}"""),
+                lookup("item", true, RecipeFolds.IngredientStyle.LEGACY));
+        assertEquals("evilcraft:blood_orb_empty", in(legacy, 0).getAsJsonObject("ingredient").get("item").getAsString());
+        assertEquals("evilcraft:blood_orb_filled", res(legacy, 0).get("item").getAsString());
+        assertThrows(IllegalArgumentException.class, () -> RecipeFolds.convert(fold("evilcraft:blood_infuser"), json("""
+                {"input_item":"x:y","input_fluid":{"id":"missing:fluid","amount":10},"output_item":{"id":"evilcraft:blood_orb_filled"}}"""),
+                lookup("id", true)));
+    }
+
+    @Test
+    void squeezerGivesFluidAndChanceItems() {
+        JsonObject modern = RecipeFolds.convert(fold("integrateddynamics:mechanical_squeezer"), json("""
+                {"input_item":"minecraft:popped_chorus_fruit","output_fluid":{"id":"integrateddynamics:liquid_chorus","amount":125},
+                 "output_items":[{"item":{"id":"integrateddynamics:crystalized_chorus_chunk","count":2}},
+                 {"item":{"id":"integrateddynamics:crystalized_chorus_chunk"},"chance":0.5}],"duration":15}"""),
+                lookup("id", true, RecipeFolds.IngredientStyle.STRING));
+        assertEquals("integrateddynamics:liquid_chorus", modern.getAsJsonObject("fluid_result").get("fluid").getAsString());
+        assertEquals(2, res(modern, 0).get("count").getAsInt());
+        assertEquals(0.5f, res(modern, 1).get("chance").getAsFloat(), 1e-6);
+        assertEquals(20, modern.get("duration").getAsInt());
+        JsonObject legacy = RecipeFolds.convert(fold("integrateddynamics:mechanical_squeezer"), json("""
+                {"item":"minecraft:popped_chorus_fruit","result":{"fluid":{"fluid":"integrateddynamics:liquid_chorus","amount":125},
+                 "items":[{"item":{"item":"integrateddynamics:crystalized_chorus_chunk","count":2}},
+                 {"item":"integrateddynamics:crystalized_chorus_chunk","chance":0.5}]},"duration":40}"""),
+                lookup("item", true, RecipeFolds.IngredientStyle.LEGACY));
+        assertEquals(125, legacy.getAsJsonObject("fluid_result").get("amount").getAsInt());
+        assertEquals(2, legacy.getAsJsonArray("results").size());
+        assertEquals(40, legacy.get("duration").getAsInt());
+    }
+
+    @Test
+    void growthcraftPressesAndKettle() {
+        RecipeFolds.Lookup l = lookup("id", true, RecipeFolds.IngredientStyle.STRING);
+        JsonObject fruit = RecipeFolds.convert(fold("growthcraft_cellar:fruit_press_recipe"), json("""
+                {"processing_time":600,"input_item":{"item":"growthcraft_apiary:honey_comb_full","count":1},
+                 "output_fluid":{"fluid":"growthcraft_apiary:honey_fluid_source","amount":250},"by_product":{"count":1,"id":"minecraft:bone_meal"}}"""), l);
+        assertEquals("fieldframe:pressing", fruit.get("family").getAsString());
+        assertEquals("growthcraft_apiary:honey_comb_full", in(fruit, 0).get("ingredient").getAsString());
+        assertEquals("growthcraft_apiary:honey_fluid_source", fruit.getAsJsonObject("fluid_result").get("fluid").getAsString());
+        assertEquals("minecraft:bone_meal", res(fruit, 0).get("id").getAsString());
+        assertEquals(150, fruit.get("duration").getAsInt());
+        JsonObject cheese = RecipeFolds.convert(fold("growthcraft_milk:cheese_press_recipe"), json("""
+                {"processing_time":6000,"ingredient":{"id":"growthcraft_milk:appenzeller_cheese_curds_drained","count":1},
+                 "result_item":{"id":"growthcraft_milk:appenzeller_cheese","count":1},"slice":{"id":"growthcraft_milk:appenzeller_cheese_slice"}}"""), l);
+        assertEquals("growthcraft_milk:appenzeller_cheese_curds_drained", in(cheese, 0).get("ingredient").getAsString());
+        assertEquals("growthcraft_milk:appenzeller_cheese", res(cheese, 0).get("id").getAsString());
+        assertEquals(600, cheese.get("duration").getAsInt());
+        JsonObject kettle = RecipeFolds.convert(fold("growthcraft_cellar:brew_kettle_recipe"), json("""
+                {"requires_heat":true,"processing_time":600,"by_product_chance":40,"input_fluid":{"fluid":"minecraft:water","amount":250},
+                 "input_item":{"item":"growthcraft_apiary:honey_comb_full","count":2},
+                 "output_fluid":{"fluid":"growthcraft_apiary:honey_mead_must_fluid_source","amount":250},
+                 "by_product":{"count":1,"id":"growthcraft_apiary:honey_comb_empty"}}"""), l);
+        assertEquals("fieldframe:brewing", kettle.get("family").getAsString());
+        assertEquals(2, in(kettle, 0).get("count").getAsInt());
+        assertEquals("minecraft:water", kettle.getAsJsonObject("fluid_input").get("fluid").getAsString());
+        assertEquals("growthcraft_apiary:honey_mead_must_fluid_source", kettle.getAsJsonObject("fluid_result").get("fluid").getAsString());
+        assertEquals(0.4f, res(kettle, 0).get("chance").getAsFloat(), 1e-6);
+        assertEquals(300, kettle.get("duration").getAsInt());
     }
 
     private static ProcessRecipe recipe(String id, ItemVariant in, boolean consumed) {

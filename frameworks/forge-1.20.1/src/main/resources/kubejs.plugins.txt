@@ -1,0 +1,1 @@
+dev.fieldframe.frameworks.compat.kubejs.FrameworksKubeJSPlugin

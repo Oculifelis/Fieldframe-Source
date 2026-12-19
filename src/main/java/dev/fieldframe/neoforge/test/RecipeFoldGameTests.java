@@ -17,13 +17,15 @@ public final class RecipeFoldGameTests {
     private RecipeFoldGameTests() {
     }
 
-    /** The shipped table loads its three Railcraft folds; without Railcraft nothing is folded. */
+    /** The shipped table loads all its folds; with none of their mods present nothing is folded. */
     @GameTest(template = "empty7", timeoutTicks = 20)
     public static void foldTableLoadsAndIdlesWithoutRailcraft(GameTestHelper h) {
-        h.assertTrue(RecipeFolds.all().size() == 3, "3 folds loaded, have " + RecipeFolds.all().size());
+        h.assertTrue(RecipeFolds.all().size() == RecipeFolds.DEFAULTS.size(), RecipeFolds.DEFAULTS.size() + " folds loaded, have " + RecipeFolds.all().size());
         RecipeBridge bridge = RecipeBridge.forLevel(h.getLevel());
-        if (!ModList.get().isLoaded("railcraft")) {
-            h.assertTrue(bridge.folded().isEmpty(), "nothing folded without Railcraft, have " + bridge.folded().size());
+        // Only a run with none of the table's mods (Railcraft, Complicated Bees, ...) can expect nothing folded.
+        boolean anyFoldMod = RecipeFolds.all().stream().anyMatch(f -> ModList.get().isLoaded(f.type().substring(0, Math.max(0, f.type().indexOf(':')))));
+        if (!anyFoldMod) {
+            h.assertTrue(bridge.folded().isEmpty(), "nothing folded without any fold mod, have " + bridge.folded().size());
         }
         h.succeed();
     }

@@ -1,10 +1,11 @@
 modLoader="javafml"
 loaderVersion="[47,)"
 license="LGPL-3.0-or-later"
+issueTrackerURL="https://github.com/Oculifelis/Fieldframe-Source/issues"
 
 [[mods]]
 modId="fieldframe_frameworks"
-version="0.1.6"
+version="0.1.8"
 displayName="Fieldframe Frameworks"
 displayURL="https://www.curseforge.com/minecraft/mc-mods/fieldframe-frameworks"
 authors="Oculifelis"
@@ -17,7 +18,7 @@ tank and battery blocks inside), and frames built on it. Uses only Fieldframe's 
 [[dependencies.fieldframe_frameworks]]
     modId="fieldframe"
     mandatory=true
-    versionRange="[0.1,)"
+    versionRange="[0.4.2,)"
     ordering="AFTER"
     side="BOTH"
 
@@ -27,3 +28,17 @@ tank and battery blocks inside), and frames built on it. Uses only Fieldframe's 
     versionRange="[47,)"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.fieldframe_frameworks]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.fieldframe_frameworks]]
+modId="fundamentum"
+mandatory=true
+versionRange="[2.3.0,)"
+ordering="AFTER"
+side="BOTH"

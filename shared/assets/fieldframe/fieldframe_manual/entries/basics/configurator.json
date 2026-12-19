@@ -15,7 +15,7 @@
     },
     {
       "type": "fieldframe:text",
-      "text": "**Advanced** holds what you rarely need: signal wiring (on/off switches and signals 1-8), speed and power numbers, service bays and a log of recent activity.\n\n**Keys:** 1-6 pick a side, Tab the next side, **H** this manual, **A** Advanced, **P** pauses the machine.\n\n**The Configurator** also does two things in the world: **sneak-use** on a module removes it (its settings travel with the item), and sneak-use on an empty side rotates the chassis."
+      "text": "**Advanced** holds what you rarely need: signal wiring (on/off switches and signals 1-16), speed and power numbers, service bays and a log of recent activity.\n\n**Keys:** 1-6 pick a side, Tab the next side, **H** this manual, **A** Advanced, **P** pauses the machine.\n\n**The Configurator** also does two things in the world: **sneak-use** on a module removes it (its settings travel with the item), and sneak-use on an empty side rotates the chassis."
     },
     {
       "type": "fieldframe:text",

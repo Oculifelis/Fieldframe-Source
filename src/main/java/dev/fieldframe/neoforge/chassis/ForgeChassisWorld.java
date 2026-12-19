@@ -225,6 +225,11 @@ public final class ForgeChassisWorld implements ChassisWorld {
     }
 
     @Override
+    public int[] bundledInput(LocalFace face) {
+        return dev.fieldframe.neoforge.compat.bundled.BundledBridge.input(level, pos, dir(face));
+    }
+
+    @Override
     public TagLookup tags() {
         return McTagLookup.INSTANCE;
     }

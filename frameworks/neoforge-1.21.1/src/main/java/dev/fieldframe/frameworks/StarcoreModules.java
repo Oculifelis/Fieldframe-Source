@@ -189,7 +189,7 @@ public final class StarcoreModules {
         private static FluidVariant deuterium(FluidStore tank) {
             for (int t = 0; t < tank.tanks(); t++) {
                 FluidVariant v = tank.fluid(t);
-                if (v != null && v.id().equals(DEUTERIUM) && tank.amount(t) > 0) {
+                if (v != null && FwTags.fuel(v.id()) && tank.amount(t) > 0) {
                     return v;
                 }
             }
@@ -199,7 +199,7 @@ public final class StarcoreModules {
         private static boolean takeDust(ItemStore s) {
             for (int i = 0; i < s.slots(); i++) {
                 ItemVariant v = s.variant(i);
-                if (v != null && v.id().equals(ENDER_ALLOY_DUST) && s.extractSlot(i, 1, false) == 1) {
+                if (v != null && FwTags.fuelDust(v.id()) && s.extractSlot(i, 1, false) == 1) {
                     return true;
                 }
             }

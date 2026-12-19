@@ -9,7 +9,6 @@ group = mod_group_id
 base { archivesName = mod_id }
 
 // Jar name: <modid>-<mc>-<version>.jar
-tasks.named('jar') { archiveFileName = "${mod_id}-${minecraft_version}-${mod_version}.jar" }
 
 // Minecraft 1.21.1 ships Java 21.
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -161,7 +160,7 @@ dependencies {
     }
     // -PwithFrameworks: dev runs also load the Frameworks addon jar (build it first in frameworks/neoforge-1.21.1).
     if (project.hasProperty('withFrameworks')) {
-        def fw = fileTree("frameworks/neoforge-1.21.1/build/libs") { include 'fieldframe-frameworks-*.jar'; exclude '*-sources.jar' }
+        def fw = fileTree("frameworks/neoforge-1.21.1/build/libs") { include 'fieldframe*frameworks-*.jar'; exclude '*-sources.jar' }
         if (fw.isEmpty()) {
             throw new GradleException("-PwithFrameworks: no addon jar in frameworks/neoforge-1.21.1/build/libs (run its build first)")
         }
@@ -233,4 +232,11 @@ tasks.named('jar') {
     from([file('LICENSE'), file('COPYING'), file('CREDITS.md')]) {
         into 'META-INF'
     }
+}
+
+// Release jar name, the same format for every mod and MC version: <modid>-<mc>-<version>.jar
+afterEvaluate {
+    def releaseVersion = project.version.toString().replaceFirst(/\+(?:mc)?\d+(?:\.\d+)*/, '').replaceFirst(/-(?:neoforge|forge|fabric)$/, '')
+    def releaseJar = ['remapJar', 'reobfJar', 'jar'].collect { tasks.findByName(it) }.find { it instanceof AbstractArchiveTask }
+    if (releaseJar != null) releaseJar.archiveFileName.set("${project.mod_id}-${project.minecraft_version}-${releaseVersion}.jar")
 }

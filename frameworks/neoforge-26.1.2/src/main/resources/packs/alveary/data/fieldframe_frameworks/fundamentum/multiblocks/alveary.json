@@ -1,0 +1,26 @@
+{
+  "layers": [
+    [
+      "CCC",
+      "CCC",
+      "CCC"
+    ],
+    [
+      "CHC",
+      "C C",
+      "CCC"
+    ],
+    [
+      "CCC",
+      "CCC",
+      "CCC"
+    ]
+  ],
+  "key": {
+    "C": "fieldframe_frameworks:alveary_casing",
+    "H": "fieldframe_frameworks:alveary_core"
+  },
+  "controller": "H",
+  "rotate": true,
+  "mirror": false
+}

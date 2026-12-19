@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IXI",
+    "XCX",
+    "IRI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "X": "minecraft:ender_pearl",
+    "C": "fieldframe_frameworks:alveary_casing",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "fieldframe_frameworks:alveary_mutator",
+    "count": 1
+  }
+}

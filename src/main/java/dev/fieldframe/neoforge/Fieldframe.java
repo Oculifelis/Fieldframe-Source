@@ -42,13 +42,22 @@ public final class Fieldframe {
         VariantCodecs.install(McVariantCodec.INSTANCE);
         FieldframeEvents.setErrorSink(LOG::warn);
         BuiltinModules.registerAll();
+        BuiltinModules.registerCompat(id -> net.neoforged.fml.ModList.get().isLoaded(id));
         BuiltinModules.registerSinceFreeze();
         FfContent.register(bus);
         dev.fieldframe.neoforge.test.MultiplayerSmokeServer.init();
         dev.fieldframe.neoforge.feature.FeatureContent.register(bus);
         dev.fieldframe.neoforge.feature.MaterialContent.register(bus);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, FfConfig.SPEC);
+        // Thaumaturge aspects for every item: a built-in data pack that exists only when Thaumaturge is installed.
+        if (ModList.get().isLoaded("thaumaturge")) {
+            bus.addListener((net.neoforged.neoforge.event.AddPackFindersEvent e) -> e.addPackFinders(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MOD_ID, "packs/thaumaturge_aspects"),
+                    net.minecraft.server.packs.PackType.SERVER_DATA, net.minecraft.network.chat.Component.literal("Fieldframe: Thaumaturge aspects"),
+                    net.minecraft.server.packs.repository.PackSource.BUILT_IN, true, net.minecraft.server.packs.repository.Pack.Position.TOP));
+        }
         bus.addListener(this::registerCapabilities);
+        bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(dev.fieldframe.neoforge.compat.bundled.BundledBridge::init));
         bus.addListener(this::registerPayloads);
         NeoForge.EVENT_BUS.addListener(this::addReloadListeners);
         NeoForge.EVENT_BUS.addListener(this::serverTick);
@@ -124,6 +133,7 @@ public final class Fieldframe {
         e.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FfContent.CHASSIS_BE.get(), ChassisBlockEntity::itemCap);
         e.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FfContent.CHASSIS_BE.get(), ChassisBlockEntity::fluidCap);
         e.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FfContent.CHASSIS_BE.get(), ChassisBlockEntity::energyCap);
+        dev.fieldframe.neoforge.compat.bundled.BundledBridge.registerCapabilities(e);
         // Field Kit: takes RF like any RF item (an Item Charger fills it); it waits on the item until the kit next ticks.
         e.registerItem(Capabilities.EnergyStorage.ITEM, (stack, ctx) -> dev.fieldframe.neoforge.feature.ItemEnergy.storage(stack,
                 dev.fieldframe.neoforge.item.FieldKitItem.room(stack), dev.fieldframe.api.chassis.FieldKits.SPEC.energyInPerTick()),
