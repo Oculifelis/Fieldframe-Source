@@ -41,7 +41,7 @@ import java.util.function.LongSupplier;
 
 /**
  * The single authoritative state of one chassis: six faces, three item lanes, three fluid reservoirs, one RF
- * buffer, eight control channels, service bays and shared per-tick budgets. Loader-independent; the platform
+ * buffer, sixteen control channels, service bays and shared per-tick budgets. Loader-independent; the platform
  * block entity owns exactly one instance and forwards ticks, capability queries and persistence to it.
  */
 public final class ChassisCore {
@@ -1051,6 +1051,12 @@ public final class ChassisCore {
                     m.lastRedstone = out;
                     redstoneChanged = true;
                 }
+                int[] bundled = m.behavior.bundledOutput();
+                int bundledHash = bundled == null ? 0 : java.util.Arrays.hashCode(bundled);
+                if (bundledHash != m.lastBundled) {
+                    m.lastBundled = bundledHash;
+                    redstoneChanged = true;
+                }
             }
         }
         cursor = (cursor + 1) % 6;
@@ -1216,6 +1222,24 @@ public final class ChassisCore {
             return 0;
         }
         return Math.max(0, Math.min(15, m.behavior.redstoneOutput()));
+    }
+
+    /** The bundled colours a Bundled Port emits on this side (16 values, 0..15), or null. */
+    public int[] bundledOutput(WorldDir side) {
+        LocalFace face = orientation.toLocal(side);
+        InstalledModule m = faces[face.ordinal()];
+        if (m == null || m.isMissing()) {
+            return null;
+        }
+        int[] v = m.behavior.bundledOutput();
+        return v == null || v.length != 16 ? null : v.clone();
+    }
+
+    /** Whether a Bundled Port sits on this side (bundled cable mods connect to it). */
+    public boolean hasBundledPort(WorldDir side) {
+        LocalFace face = orientation.toLocal(side);
+        InstalledModule m = faces[face.ordinal()];
+        return m != null && !m.isMissing() && m.definition.id().equals(dev.fieldframe.core.modules.BuiltinModules.BUNDLED_PORT);
     }
 
     /** Whether any face accepts redstone input (platform uses this for connectivity hints). */

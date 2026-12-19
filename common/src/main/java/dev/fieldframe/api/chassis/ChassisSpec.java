@@ -19,7 +19,8 @@ public record ChassisSpec(
 
     public static final int ITEM_LANES = 3;
     public static final int FLUID_LANES = 3;
-    public static final int CHANNELS = 8;
+    /** Control channels per chassis (signal 1..16). Saves from before the bus widened to 16 load into channels 1..8. */
+    public static final int CHANNELS = 16;
 
     public static final ChassisSpec STANDARD = new ChassisSpec(FfId.ff("standard"), 4, 4_000, 16_000, 3, 16, 1_000, 512, 512);
 

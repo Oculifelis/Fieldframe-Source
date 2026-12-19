@@ -79,6 +79,11 @@ public final class ProcessorBehavior implements ModuleBehavior {
         this.def = def;
     }
 
+    /** Whether an operation is running or waiting to hand over its products. */
+    public boolean busy() {
+        return op != null;
+    }
+
     @Override
     public double progress() {
         return op == null ? 0 : Math.min(1.0, op.progress / (double) Math.max(1, op.duration));

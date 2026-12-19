@@ -11,6 +11,9 @@ public final class FwClient {
         ModuleHostClientApi.composeModules(FwContent.CASING);
         ModuleHostClientApi.composeModules(FwContent.GANTRY_CONTROLLER);
         bus.addListener(FwClient::fluidModels);
+        if (net.neoforged.fml.ModList.get().isLoaded("complicated_bees")) {
+            dev.fieldframe.frameworks.compat.bees.AlvearyClient.init(bus);
+        }
     }
 
     /** Deuterium draws with its own still and flowing textures in tanks and screens. */

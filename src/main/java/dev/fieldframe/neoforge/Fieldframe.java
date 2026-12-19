@@ -45,6 +45,9 @@ public final class Fieldframe {
         VariantCodecs.install(McVariantCodec.INSTANCE);
         FieldframeEvents.setErrorSink(LOG::warn);
         BuiltinModules.registerAll();
+        // No Bundled Port here: MoreRed on 26.x has a different signal API and Project Red has no 26.x release.
+        BuiltinModules.registerCompat(id -> !id.equals("morered") && !id.equals("projectred_transmission")
+                && net.neoforged.fml.ModList.get().isLoaded(id));
         BuiltinModules.registerSinceFreeze();
         FfContent.register(bus);
         dev.fieldframe.neoforge.test.MultiplayerSmokeServer.init();

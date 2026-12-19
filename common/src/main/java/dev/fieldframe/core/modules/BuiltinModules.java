@@ -93,6 +93,10 @@ public final class BuiltinModules {
     public static final FfId TREE_TAPPER = FfId.ff("tree_tapper");
     public static final FfId XP_COLLECTOR = FfId.ff("xp_collector");
     public static final FfId AURA_CHAMBER = FfId.ff("aura_chamber");
+    /** Present only with Railcraft: runs Railcraft rolling recipes. */
+    public static final FfId ROLLING_MACHINE = FfId.ff("rolling_machine");
+    /** Present only with MoreRed or Project Red: a bundled cable's 16 colours to and from the chassis channels. */
+    public static final FfId BUNDLED_PORT = FfId.ff("bundled_port");
 
     public static synchronized void registerAll() {
         if (FieldframeRegistry.module(ITEM_PORT) != null) {
@@ -145,7 +149,7 @@ public final class BuiltinModules {
         // ---- Processing: one engine, several families ----
         processor(HEATER, ProcessFamilies.HEATING, Stage.WORKSHOP, false, false, src);
         processor(CRUSHER, ProcessFamilies.CRUSHING, Stage.AUTOMATION, false, false, src);
-        processor(PRESS, ProcessFamilies.PRESSING, Stage.AUTOMATION, false, false, src);
+        processorWithTanks(PRESS, ProcessFamilies.PRESSING, Stage.AUTOMATION, -1, BindingSpec.OUT, src);
         processor(MIXER, ProcessFamilies.MIXING, Stage.AUTOMATION, true, true, src);
         processor(WASHER, ProcessFamilies.WASHING, Stage.AUTOMATION, true, true, src);
 
@@ -288,6 +292,25 @@ public final class BuiltinModules {
      * Content added after Forge 1.20.1 froze (2026-10-22): the Hand Crank (needs the platform's empty-hand hook,
      * ChassisCore#playerUse) and the Overclock Upgrade. Editions that have it ported call this after {@link #registerAll()}.
      */
+    /**
+     * Modules that exist only alongside another mod. Each edition calls this after {@link #registerAll()} with its
+     * loaded-mod check; GameTests pass {@code id -> true}.
+     */
+    public static synchronized void registerCompat(java.util.function.Predicate<String> modLoaded) {
+        String src = "fieldframe (built-in)";
+        if (modLoaded.test("railcraft") && FieldframeRegistry.module(ROLLING_MACHINE) == null) {
+            processor(ROLLING_MACHINE, ProcessFamilies.ROLLING, Stage.AUTOMATION, false, false, src);
+        }
+        if ((modLoaded.test("morered") || modLoaded.test("projectred_transmission")) && FieldframeRegistry.module(BUNDLED_PORT) == null) {
+            FieldframeRegistry.registerModule(ModuleDefinition.builder(BUNDLED_PORT)
+                    .category(ModuleCategory.CONTROL).phase(TickPhase.CONTROL).stage(Stage.AUTOMATION)
+                    .config(ConfigField.choice("mode", "input", "input", "output"))
+                    .config(ConfigField.choice("colours", "all", "all", "first", "second"))
+                    .behavior(d -> new LogicBehaviors.BundledPort())
+                    .build(), src);
+        }
+    }
+
     public static void registerSinceFreeze() {
         String src = "fieldframe (built-in)";
         FieldframeRegistry.registerUpgrade(new UpgradeDefinition(FfId.ff("overclock_upgrade"), 0, 0, 0, 0, 0, 0, 0, 0.5));
@@ -538,10 +561,12 @@ public final class BuiltinModules {
                 .build(), src);
         FieldframeRegistry.registerModule(ModuleDefinition.builder(BREWER)
                 .category(ModuleCategory.PROCESSING).phase(TickPhase.PROCESS).stage(Stage.AUTOMATION)
+                .processFamily(ProcessFamilies.BREWING)
                 .binding(BindingSpec.item("input", 0)).binding(BindingSpec.item("output", 1)).binding(BindingSpec.signalIn("enable"))
+                .binding(BindingSpec.optionalFluid("fluid_in", BindingSpec.IN)).binding(BindingSpec.optionalFluid("fluid_out", BindingSpec.OUT))
                 .tunable(TunableSpec.of("rf_per_brew", 0, 100_000, 400, "RF"))
                 .tunable(TunableSpec.of("interval", 1, 1_200, 100, "ticks"))
-                .behavior(d -> new MachineBehaviors.Brewer())
+                .behavior(MachineBehaviors.Brewer::new)
                 .build(), src);
         FieldframeRegistry.registerModule(ModuleDefinition.builder(ENCHANTER)
                 .category(ModuleCategory.PROCESSING).phase(TickPhase.PROCESS).stage(Stage.FIELD)

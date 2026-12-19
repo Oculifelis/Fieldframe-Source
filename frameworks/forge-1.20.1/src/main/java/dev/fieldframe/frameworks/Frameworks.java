@@ -39,6 +39,8 @@ public final class Frameworks {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             FwClient.init(bus);
         }
+        dev.fieldframe.frameworks.compat.fundamentum.FundamentumMultiblocks.init();
         FwGameTests.register(bus);
+        dev.fieldframe.frameworks.compat.fundamentum.PatternGameTests.register(bus);
     }
 }

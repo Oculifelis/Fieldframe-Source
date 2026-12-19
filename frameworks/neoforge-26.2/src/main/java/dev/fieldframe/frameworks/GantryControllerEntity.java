@@ -507,14 +507,21 @@ public final class GantryControllerEntity extends ModuleSocketBlockEntity {
 
     /** Chat lines: the ring, the program and what the head is doing. */
     public void describe(Player p) {
+        describeLines().forEach(p::sendSystemMessage);
+    }
+
+    /** The lines {@link #describe} prints; Jade shows the same ones. */
+    public java.util.List<Component> describeLines() {
+        java.util.List<Component> out = new java.util.ArrayList<>();
         if (!formed()) {
-            p.sendSystemMessage(Component.translatable("fieldframe_frameworks.gantry.not_formed",
+            out.add(Component.translatable("fieldframe_frameworks.gantry.not_formed",
                     Component.translatable("fieldframe_frameworks.gantry.problem." + (problem == null ? "not_checked" : problem))));
-            return;
+            return out;
         }
-        p.sendSystemMessage(Component.translatable("fieldframe_frameworks.gantry.formed", maxX - minX + 1, maxZ - minZ + 1,
+        out.add(Component.translatable("fieldframe_frameworks.gantry.formed", maxX - minX + 1, maxZ - minZ + 1,
                 Component.translatable("fieldframe_frameworks.gantry.program." + program.name().toLowerCase(java.util.Locale.ROOT))));
-        p.sendSystemMessage(Component.translatable("fieldframe_frameworks.gantry.status." + status.key(), layer));
+        out.add(Component.translatable("fieldframe_frameworks.gantry.status." + status.key(), layer));
+        return out;
     }
 
     // ------------------------------------------------------------------ persistence and removal

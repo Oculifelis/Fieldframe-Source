@@ -23,7 +23,7 @@ class ControllerTest {
         long[] items = new long[3];
         long[] fluid = new long[3];
         long power;
-        int[] ch = new int[8];
+        int[] ch = new int[16];
 
         public long items(int l) {
             return items[l];
@@ -147,11 +147,12 @@ class ControllerTest {
     }
 
     @Test
-    void parseErrorsCarryLineNumbersAndLimits() {
+    void parseErrorsCarryLineNumbersAndLimits() throws Exception {
         ControllerProgram.ParseException e = assertThrows(ControllerProgram.ParseException.class,
                 () -> ControllerProgram.parse("when always then set ch 1 = 3\nwhen item d > 3 then set ch 1 = 1"));
         assertEquals(2, e.line);
-        assertThrows(ControllerProgram.ParseException.class, () -> ControllerProgram.parse("when always then set ch 9 = 1"));
+        assertThrows(ControllerProgram.ParseException.class, () -> ControllerProgram.parse("when always then set ch 17 = 1"));
+        assertEquals(7, vm("when always then set ch 16 = 7").evaluate(new In()).channelWrites()[15], "channel 16 exists");
         assertThrows(ControllerProgram.ParseException.class, () -> ControllerProgram.parse("when always then goto nowhere"));
         assertThrows(ControllerProgram.ParseException.class, () -> ControllerProgram.parse("when always then x = 1"));
         assertThrows(ControllerProgram.ParseException.class, () -> ControllerProgram.parse("when ch 1 > 5% then set ch 1 = 1"));

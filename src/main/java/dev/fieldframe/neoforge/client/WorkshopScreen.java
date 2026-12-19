@@ -492,7 +492,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
     private int openHeight(Tab t) {
         FfData fd = faceData();
         return switch (t) {
-            case REDSTONE -> 20 + Math.max(1, count(fd, "SIGNAL")) * 24 + 26;
+            case REDSTONE -> 20 + Math.max(1, count(fd, "SIGNAL")) * 35 + 26;
             case ROUTING -> 20 + Math.max(1, count(fd, "LANE")) * 24 + 4;
             case SETTINGS -> 20 + simpleConfigs(fd).size() * 24 + (hasOtherConfig(fd) ? 10 : 0) + 3 * 17 + 4;
             default -> t.openH;
@@ -789,8 +789,8 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
                 int idx = b.getInt("index", -1);
                 boolean optional = b.getBool("optional", false);
                 g.text(font, font.plainSubstrByWidth(ConfiguratorScreen.roleName(key, b.getString("kind", "")), w - 12), x + 6, ty + 2, a(WorkshopArt.DIM, al), false);
-                for (int c = 0; c < 8; c++) {
-                    int bx = x + 8 + c * 11, by = ty + 12;
+                for (int c = 0; c < dev.fieldframe.api.chassis.ChassisSpec.CHANNELS; c++) {
+                    int bx = x + 8 + (c % 8) * 11, by = ty + 12 + (c / 8) * 11;
                     boolean sel = c == idx;
                     g.fill(bx, by, bx + 9, by + 10, a(WorkshopArt.EDGE, al));
                     g.fill(bx + 1, by + 1, bx + 8, by + 9, a(sel ? 0xFFC03028 : 0xFF2A1010, al));
@@ -802,7 +802,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
                             List.of(Component.translatable("fieldframe.gui.signal_n", c + 1),
                                     Component.translatable(sel ? "fieldframe.ws.click_clear" : "fieldframe.ws.click_pick").withStyle(ChatFormatting.DARK_AQUA))));
                 }
-                ty += 24;
+                ty += 35;
             }
         }
         if (!any) {

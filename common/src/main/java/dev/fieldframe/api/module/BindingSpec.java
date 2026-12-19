@@ -3,7 +3,7 @@ package dev.fieldframe.api.module;
 /**
  * A typed connection point a module declares, e.g. {@code input: ITEM_LANE default 0}. The player rebinds it
  * on the machine screen. Index meaning depends on kind: lanes 0..2 = the Orange, Green and Purple storage (or tank),
- * signals 0..7 = signal 1..8, -1 = none. Kinds never mix: an item binding can only point at an item lane.
+ * signals 0..15 = signal 1..16, -1 = none. Kinds never mix: an item binding can only point at an item lane.
  *
  * <p>Default convention (so a first machine works without any settings): things a module takes in come from
  * {@link #IN} (Orange), results go to {@link #OUT} (Green), fuel, tools and held items come from {@link #SUPPLY} (Purple).
@@ -22,7 +22,7 @@ public record BindingSpec(String key, Kind kind, int defaultIndex, boolean optio
         ITEM_LANE, FLUID_LANE, SIGNAL_IN, SIGNAL_OUT;
 
         public int maxIndex() {
-            return this == ITEM_LANE || this == FLUID_LANE ? 2 : 7;
+            return this == ITEM_LANE || this == FLUID_LANE ? 2 : dev.fieldframe.api.chassis.ChassisSpec.CHANNELS - 1;
         }
 
         public boolean signal() {

@@ -1,0 +1,4 @@
+{
+  "pattern": "fieldframe_frameworks:alveary",
+  "controller": "fieldframe_frameworks:alveary_core"
+}

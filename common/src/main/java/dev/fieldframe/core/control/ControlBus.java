@@ -8,7 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The chassis' eight internal control channels (values 0..15), double-buffered.
+ * The chassis' sixteen internal control channels (values 0..15), double-buffered.
  *
  * <p>Semantics ("driven bus"): during tick N every module reads the snapshot taken at the start of tick N.
  * Writes during tick N go to the pending buffer; when several modules drive the same channel the highest value

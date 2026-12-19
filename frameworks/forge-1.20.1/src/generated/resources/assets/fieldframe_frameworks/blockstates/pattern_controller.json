@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "fieldframe_frameworks:block/pattern_controller"
+    },
+    "formed=true": {
+      "model": "fieldframe_frameworks:block/pattern_controller_formed"
+    }
+  }
+}

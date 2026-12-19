@@ -1,0 +1,17 @@
+{
+  "folds": {
+    "integrateddynamics:mechanical_squeezer": {
+      "family": "fieldframe:pressing",
+      "default_time": 40,
+      "energy": 20,
+      "inputs": [
+        "input_item|item"
+      ],
+      "outputs": [
+        "output_items|result.items"
+      ],
+      "fluid_field": "output_fluid|result.fluid",
+      "on_conflict": "skip"
+    }
+  }
+}
