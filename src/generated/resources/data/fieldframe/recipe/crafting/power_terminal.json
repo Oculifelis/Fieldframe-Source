@@ -6,7 +6,7 @@
       "item": "fieldframe:blank_module"
     },
     {
-      "tag": "c:ingots/electrum"
+      "item": "minecraft:copper_ingot"
     },
     {
       "item": "minecraft:redstone"

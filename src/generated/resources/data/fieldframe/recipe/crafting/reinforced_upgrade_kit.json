@@ -11,10 +11,10 @@
       "item": "minecraft:quartz"
     },
     "P": {
-      "tag": "c:plates/platinum"
+      "tag": "c:plates/electrum"
     },
     "G": {
-      "tag": "c:gears/electrum"
+      "tag": "c:gears/steel"
     }
   },
   "result": {

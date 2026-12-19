@@ -6,7 +6,7 @@
       "item": "minecraft:iron_ingot"
     },
     {
-      "tag": "c:ingots/tin"
+      "item": "minecraft:copper_ingot"
     }
   ],
   "result": {

@@ -9,7 +9,6 @@ import dev.fieldframe.neoforge.chassis.ChassisBlockEntity;
 import dev.fieldframe.neoforge.feature.endertech.PadBlock;
 import dev.fieldframe.neoforge.feature.endertech.PadBlockEntity;
 import dev.fieldframe.neoforge.feature.endertech.TankControllerEntity;
-import dev.fieldframe.neoforge.feature.endertech.TankPortEntity;
 import dev.fieldframe.neoforge.feature.endertech.TankPartBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -46,7 +45,6 @@ public final class FieldframeJadePlugin implements IWailaPlugin {
         r.registerBlockDataProvider(ChassisData.INSTANCE, ChassisBlockEntity.class);
         r.registerBlockDataProvider(PadData.INSTANCE, PadBlockEntity.class);
         r.registerBlockDataProvider(TankData.INSTANCE, TankControllerEntity.class);
-        r.registerBlockDataProvider(TankData.INSTANCE, TankPortEntity.class);
     }
 
     @Override
@@ -86,15 +84,6 @@ public final class FieldframeJadePlugin implements IWailaPlugin {
 
         @Override
         public void appendTooltip(ITooltip t, BlockAccessor a, IPluginConfig config) {
-            if (a.getBlockEntity() instanceof ChassisBlockEntity cbe && a.getHitResult() instanceof net.minecraft.world.phys.BlockHitResult bhr) {
-                int button = ChassisBlock.buttonAt(a.getPosition(), cbe, bhr);
-                var label = button < 0 ? null : cbe.buttonLabel(ChassisBlock.localFace(cbe, bhr.getDirection()), button);
-                if (label != null) {
-                    for (String line : dev.fieldframe.neoforge.client.ButtonHud.text(label).getString().split("\n")) {
-                        t.add(Component.literal(line));
-                    }
-                }
-            }
             CompoundTag raw = a.getServerData().getCompound("ff");
             if (raw.isEmpty()) {
                 return;
@@ -243,12 +232,7 @@ public final class FieldframeJadePlugin implements IWailaPlugin {
 
         @Override
         public void appendServerData(CompoundTag tag, BlockAccessor a) {
-            TankControllerEntity be = a.getBlockEntity() instanceof TankControllerEntity c ? c
-                    : a.getBlockEntity() instanceof TankPortEntity port ? port.controller() : null;
-            if (be == null && a.getBlockEntity() instanceof TankPortEntity) {
-                tag.putBoolean("ff_formed", false);
-            }
-            if (be != null) {
+            if (a.getBlockEntity() instanceof TankControllerEntity be) {
                 var core = be.core();
                 tag.putBoolean("ff_formed", core.formed());
                 if (core.fluid().fluid() != null) {

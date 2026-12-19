@@ -9,7 +9,7 @@
       "item": "minecraft:furnace"
     },
     {
-      "tag": "c:ingots/bronze"
+      "item": "minecraft:copper_ingot"
     }
   ],
   "result": {

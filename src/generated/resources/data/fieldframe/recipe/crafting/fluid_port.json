@@ -9,7 +9,7 @@
       "item": "minecraft:bucket"
     },
     {
-      "tag": "c:ingots/deep_iron"
+      "item": "minecraft:copper_ingot"
     }
   ],
   "result": {

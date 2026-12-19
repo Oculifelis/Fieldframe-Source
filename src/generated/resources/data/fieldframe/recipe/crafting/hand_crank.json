@@ -14,7 +14,7 @@
       "item": "minecraft:iron_ingot"
     },
     "C": {
-      "tag": "c:ingots/electrum"
+      "item": "minecraft:copper_ingot"
     },
     "B": {
       "item": "fieldframe:blank_module"

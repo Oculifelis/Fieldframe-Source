@@ -8,7 +8,7 @@
   ],
   "key": {
     "I": {
-      "tag": "c:ingots/eximite"
+      "item": "minecraft:iron_ingot"
     },
     "C": {
       "item": "fieldframe:cell_upgrade"

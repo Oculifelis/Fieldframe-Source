@@ -11,10 +11,10 @@
       "item": "minecraft:ender_eye"
     },
     "P": {
-      "tag": "c:plates/desichalkos"
+      "tag": "c:plates/ender_alloy"
     },
     "G": {
-      "tag": "c:gears/eximite"
+      "tag": "c:gears/signal_alloy"
     }
   },
   "result": {

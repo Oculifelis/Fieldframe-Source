@@ -11,7 +11,7 @@
       "item": "minecraft:leather"
     },
     "I": {
-      "tag": "c:ingots/tin"
+      "item": "minecraft:iron_ingot"
     },
     "C": {
       "item": "fieldframe:chassis"

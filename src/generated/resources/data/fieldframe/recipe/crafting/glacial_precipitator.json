@@ -11,7 +11,7 @@
       "item": "minecraft:snow_block"
     },
     "I": {
-      "tag": "c:ingots/zinc"
+      "item": "minecraft:iron_ingot"
     },
     "B": {
       "item": "fieldframe:blank_module"
