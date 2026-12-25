@@ -72,6 +72,7 @@ public final class FwGameTests {
                 {"starcore_fuel_comes_from_tags", "20"},
                 {"jade_lines_round_trip_frame", "100"},
                 {"jade_lines_round_trip_gantry", "100"},
+                {"block_drops_can_be_blown_up", "40"},
         };
         FUNCTIONS.register(tests[0][0], () -> FwGameTests::formsWithSockets);
         FUNCTIONS.register(tests[1][0], () -> FwGameTests::socketsShareStorage);
@@ -90,6 +91,7 @@ public final class FwGameTests {
         FUNCTIONS.register(tests[14][0], () -> FwGameTests::starcoreFuelFromTags);
         FUNCTIONS.register(tests[15][0], () -> FwGameTests::jadeLinesFrame);
         FUNCTIONS.register(tests[16][0], () -> FwGameTests::jadeLinesGantry);
+        FUNCTIONS.register(tests[17][0], () -> FwGameTests::blockDropsCanBeBlownUp);
         FUNCTIONS.register(bus);
         bus.addListener((RegisterGameTestsEvent event) -> {
             Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(id("default"), new TestEnvironmentDefinition.AllOf(List.of()));
@@ -576,5 +578,37 @@ public final class FwGameTests {
                 RecipeAudit.count(h.getLevel().getServer(), Frameworks.MOD_ID), bad.size(), bad.isEmpty() ? "" : "\n  " + String.join("\n  ", bad));
         h.assertTrue(bad.isEmpty(), bad.size() + " recipe problems, first: " + (bad.isEmpty() ? "" : bad.get(0)));
         h.succeed();
+    }
+
+    /** Every loot table of ours drops its block when broken by hand and nothing in a blast far too big to survive. */
+    private static void blockDropsCanBeBlownUp(GameTestHelper h) {
+        int seen = 0;
+        for (net.minecraft.world.level.block.Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            var key = block.getLootTable();
+            if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Frameworks.MOD_ID) || key.isEmpty()) {
+                continue;
+            }
+            var table = h.getLevel().getServer().reloadableRegistries().getLootTable(key.get());
+            if (table == net.minecraft.world.level.storage.loot.LootTable.EMPTY) {
+                continue;
+            }
+            seen++;
+            h.assertTrue(!roll(h, block, table, 0).isEmpty(), key.get().identifier() + " drops nothing when broken");
+            h.assertTrue(roll(h, block, table, 1.0e9f).isEmpty(), key.get().identifier() + " still drops after a huge explosion");
+        }
+        h.assertTrue(seen == 12, "12 block loot tables loaded, found " + seen);
+        h.succeed();
+    }
+
+    private static List<ItemStack> roll(GameTestHelper h, net.minecraft.world.level.block.Block block,
+            net.minecraft.world.level.storage.loot.LootTable table, float explosionRadius) {
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(h.getLevel())
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(BlockPos.ZERO)))
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, ItemStack.EMPTY)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_STATE, block.defaultBlockState());
+        if (explosionRadius > 0) {
+            params.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.EXPLOSION_RADIUS, explosionRadius);
+        }
+        return table.getRandomItems(params.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.BLOCK));
     }
 }
