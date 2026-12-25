@@ -2,13 +2,12 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev.legacyforge' version '2.0.148'
 }
-version = '0.3.1+1.20.1-forge'
+version = '0.3.1.1+1.20.1-forge'
 group = 'dev.fieldframe'
 base { archivesName = 'fieldframe-transit' }
 
 // Jar name: <modid>-<mc>-<version>.jar
-tasks.named('jar') { archiveFileName = 'fieldframe_transit-1.20.1-0.3.1.jar' }
-tasks.matching { it.name == 'reobfJar' }.configureEach { archiveFileName = 'fieldframe_transit-1.20.1-0.3.1.jar' }
+tasks.named('jar') { archiveFileName = 'fieldframe_transit-1.20.1-0.3.1.1.jar' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 sourceSets.main.resources {
     srcDir '../shared'
@@ -88,3 +87,10 @@ tasks.register('checkApiOnly') {
 }
 compileJava.dependsOn 'checkApiOnly'
 
+
+// Release jar name, the same format for every mod and MC version: <modid>-<mc>-<version>.jar
+afterEvaluate {
+    def releaseVersion = project.version.toString().replaceFirst(/\+(?:mc)?\d+(?:\.\d+)*/, '').replaceFirst(/-(?:neoforge|forge|fabric)$/, '')
+    def releaseJar = ['remapJar', 'reobfJar', 'jar'].collect { tasks.findByName(it) }.find { it instanceof AbstractArchiveTask }
+    if (releaseJar != null) releaseJar.archiveFileName.set("fieldframe_transit-1.20.1-${releaseVersion}.jar")
+}

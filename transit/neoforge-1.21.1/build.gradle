@@ -2,12 +2,11 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
 }
-version = '0.3.1+1.21.1-neoforge'
+version = '0.3.1.1+1.21.1-neoforge'
 group = 'dev.fieldframe'
 base { archivesName = 'fieldframe-transit' }
 
 // Jar name: <modid>-<mc>-<version>.jar
-tasks.named('jar') { archiveFileName = 'fieldframe_transit-1.21.1-0.3.1.jar' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 sourceSets.main.resources {
     srcDir '../shared'
@@ -98,3 +97,10 @@ if (project.hasProperty('withKubeJS')) {
 }
 tasks.named('jar') { exclude 'dev/fieldframe/transit/TransitKubeChecks*' }
 tasks.named('sourcesJar') { exclude 'dev/fieldframe/transit/TransitKubeChecks*' }
+
+// Release jar name, the same format for every mod and MC version: <modid>-<mc>-<version>.jar
+afterEvaluate {
+    def releaseVersion = project.version.toString().replaceFirst(/\+(?:mc)?\d+(?:\.\d+)*/, '').replaceFirst(/-(?:neoforge|forge|fabric)$/, '')
+    def releaseJar = ['remapJar', 'reobfJar', 'jar'].collect { tasks.findByName(it) }.find { it instanceof AbstractArchiveTask }
+    if (releaseJar != null) releaseJar.archiveFileName.set("fieldframe_transit-1.21.1-${releaseVersion}.jar")
+}

@@ -433,6 +433,39 @@ public final class TrGameTests {
         });
     }
 
+    /** A curve through one block someone else has claimed is not laid at all: no tubes placed, joined or used. */
+    @GameTest(template = "tube_line", skyAccess = true, timeoutTicks = 40)
+    public static void claimedBlockStopsCurve(GameTestHelper h) {
+        Player p = h.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos first = new BlockPos(3, 1, 2);
+        BlockPos ground = new BlockPos(8, 0, 2);
+        h.setBlock(first, node(Direction.Axis.X));
+        h.setBlock(ground, Blocks.STONE);
+        ItemStack stack = new ItemStack(TrContent.TUBE_ITEM.get(), 64);
+        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        click(h, p, first, Direction.EAST);
+        BlockPos claimed = h.absolutePos(new BlockPos(5, 1, 2));
+        Consumer<net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent> claim = e -> {
+            if (e.getPos().equals(claimed)) {
+                e.setCanceled(true);
+            }
+        };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent.class, claim);
+        try {
+            click(h, p, ground, Direction.UP);
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(claim);
+        }
+        for (int x = 4; x <= 8; x++) {
+            h.assertTrue(h.getBlockState(new BlockPos(x, 1, 2)).isAir(), "nothing placed at x=" + x);
+        }
+        h.assertTrue(Tubes.part(h.getLevel(), h.absolutePos(first)).joinedEnds().isEmpty(), "the first node is still free");
+        h.assertTrue(stack.getCount() == 64, "no tubes used, " + stack.getCount() + " left");
+        click(h, p, ground, Direction.UP);
+        h.assertTrue(h.getBlockState(new BlockPos(5, 1, 2)).getBlock() instanceof TubeBodyBlock, "laid once the claim is gone");
+        h.succeed();
+    }
+
     /** Too sharp (a U-turn in one block), too long, through a block, or back into the same node: refused. */
     @GameTest(template = "tube_line", skyAccess = true, timeoutTicks = 40)
     public static void badCurves(GameTestHelper h) {
