@@ -85,6 +85,7 @@ public final class TrGameTests {
                 {"panel_signal_beyond_list_is_refused", "100"},
                 {"picked_stop_gone_is_refused", "100"},
                 {"panel_dust_leaves_the_mouth_open", "100"},
+                {"claimed_block_stops_curve", "40"},
         };
         FUNCTIONS.register(tests[0][0], () -> TrGameTests::pigRides);
         FUNCTIONS.register(tests[1][0], () -> TrGameTests::playerRightClicks);
@@ -108,6 +109,7 @@ public final class TrGameTests {
         FUNCTIONS.register(tests[19][0], () -> TrGameTests::panelSignalNone);
         FUNCTIONS.register(tests[20][0], () -> TrGameTests::pickedStopGone);
         FUNCTIONS.register(tests[21][0], () -> TrGameTests::panelDustLeavesMouthOpen);
+        FUNCTIONS.register(tests[22][0], () -> TrGameTests::claimedBlockStopsCurve);
         FUNCTIONS.register(bus);
         bus.addListener((RegisterGameTestsEvent event) -> {
             Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(id("default"), new TestEnvironmentDefinition.AllOf(List.of()));
@@ -482,6 +484,38 @@ public final class TrGameTests {
             h.assertTrue(Tubes.part(h.getLevel(), h.absolutePos(second)).free(Direction.WEST), "the far node is free again");
             h.succeed();
         });
+    }
+
+    /** A curve through one block someone else has claimed is not laid at all: no tubes placed, joined or used. */
+    public static void claimedBlockStopsCurve(GameTestHelper h) {
+        Player p = h.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos first = new BlockPos(3, 1, 2);
+        BlockPos ground = new BlockPos(8, 0, 2);
+        h.setBlock(first, node(Direction.Axis.X));
+        h.setBlock(ground, Blocks.STONE);
+        ItemStack stack = new ItemStack(TrContent.TUBE_ITEM.get(), 64);
+        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        click(h, p, first, Direction.EAST);
+        BlockPos claimed = h.absolutePos(new BlockPos(5, 1, 2));
+        Consumer<net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent> claim = e -> {
+            if (e.getPos().equals(claimed)) {
+                e.setCanceled(true);
+            }
+        };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent.class, claim);
+        try {
+            click(h, p, ground, Direction.UP);
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(claim);
+        }
+        for (int x = 4; x <= 8; x++) {
+            h.assertTrue(h.getBlockState(new BlockPos(x, 1, 2)).isAir(), "nothing placed at x=" + x);
+        }
+        h.assertTrue(Tubes.part(h.getLevel(), h.absolutePos(first)).joinedEnds().isEmpty(), "the first node is still free");
+        h.assertTrue(stack.getCount() == 64, "no tubes used, " + stack.getCount() + " left");
+        click(h, p, ground, Direction.UP);
+        h.assertTrue(h.getBlockState(new BlockPos(5, 1, 2)).getBlock() instanceof TubeBodyBlock, "laid once the claim is gone");
+        h.succeed();
     }
 
     /** Too sharp (a U-turn in one block), too long, through a block, or back into the same node: refused. */

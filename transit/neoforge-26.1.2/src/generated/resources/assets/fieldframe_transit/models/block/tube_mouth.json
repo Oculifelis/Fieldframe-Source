@@ -1,4 +1,5 @@
 {
+  "render_type": "minecraft:translucent",
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "fieldframe_transit:block/tube_mouth_side",

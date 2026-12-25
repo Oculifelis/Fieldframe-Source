@@ -22,6 +22,7 @@
   "fieldframe_transit.laying.from_gone": "The starting end is gone or taken. Sneak-right-click to stop.",
   "fieldframe_transit.laying.same_part": "A curve can't come back into the part it starts from.",
   "fieldframe_transit.laying.blocked": "Something is in the way of this curve.",
+  "fieldframe_transit.laying.protected": "You can't build here: part of this curve is protected.",
   "fieldframe_transit.laying.unloaded": "This curve runs into an unloaded area.",
   "fieldframe_transit.laying.too_long": "Too long for one curve. A node partway splits it.",
   "fieldframe_transit.laying.too_sharp": "Too sharp a bend. Aim further away, or put a node partway.",
