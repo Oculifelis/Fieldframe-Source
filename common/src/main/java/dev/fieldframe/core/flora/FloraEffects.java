@@ -184,6 +184,9 @@ public final class FloraEffects {
         return (int) Math.min(64, FloraPairs.intensity(mx, "blink"));
     }
 
+    /** Ticks before the next blink, the same wait as an Ender Pearl. */
+    public static final int BLINK_COOLDOWN = 20;
+
     /** Maximum depth for sinking through the floor while sneaking (Ender-Glowstone), 0 if unavailable. */
     public static int sinkDepth(float[][] mx) {
         return (int) Math.min(64, FloraPairs.intensity(mx, "sink"));

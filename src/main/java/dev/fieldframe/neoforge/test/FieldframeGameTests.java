@@ -178,6 +178,31 @@ public final class FieldframeGameTests {
         });
     }
 
+    /** One aborted transaction through two parts of a bolted machine puts back everything, not just the last part's share. */
+    public static void transactionAbortRestoresBoltedParts(GameTestHelper h) {
+        BlockPos c = new BlockPos(3, 1, 3);
+        ChassisBlockEntity a = chassis(h, c, Direction.NORTH);
+        ChassisBlockEntity b = chassis(h, c.above(), Direction.NORTH);
+        install(a, LocalFace.LEFT, BuiltinModules.ITEM_PORT, null);
+        install(b, LocalFace.LEFT, BuiltinModules.ITEM_PORT, null);
+        h.assertTrue(dev.fieldframe.core.chassis.BoltGroup.bolt(a.core(), b.core()).ok(), "bolted");
+        var block = net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK;
+        var first = h.getLevel().getCapability(block, h.absolutePos(c), Direction.WEST);
+        var second = h.getLevel().getCapability(block, h.absolutePos(c.above()), Direction.WEST);
+        h.assertTrue(first != null && second != null, "both parts expose their item port");
+        var res = net.neoforged.neoforge.transfer.item.ItemResource.of(new ItemStack(Items.COBBLESTONE));
+        try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+            h.assertTrue(first.insert(res, 2, tx) == 2 && second.insert(res, 2, tx) == 2, "two in through each part");
+        }
+        h.assertTrue(a.core().lane(0).totalCount() == 0, "abort left nothing behind, there are " + a.core().lane(0).totalCount());
+        try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+            h.assertTrue(first.insert(res, 2, tx) == 2 && second.insert(res, 2, tx) == 2, "two in through each part again");
+            tx.commit();
+        }
+        h.assertTrue(b.core().lane(0).totalCount() == 4, "commit kept all four, there are " + b.core().lane(0).totalCount());
+        h.succeed();
+    }
+
     /**
      * 26.1 transactions: an aborted native transaction must roll back both the chassis contents and the shared
      * per-tick budget; a committed one keeps them.

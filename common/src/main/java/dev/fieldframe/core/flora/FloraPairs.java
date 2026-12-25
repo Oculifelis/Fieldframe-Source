@@ -187,13 +187,15 @@ public final class FloraPairs {
     }
 
     /** Replaces the table with one received from the server; bad input leaves it unchanged. */
-    public static void acceptSync(String json) {
+    public static boolean acceptSync(String json) {
         try {
             Map<String, Entry> t = new LinkedHashMap<>();
-            apply(t, FfJson.parse(json));
+            apply(t, FfJson.parseSync(json));
             install(List.copyOf(t.values()));
+            return true;
         } catch (RuntimeException e) {
             // keep the old table
+            return false;
         }
     }
 }

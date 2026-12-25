@@ -60,6 +60,9 @@ public final class Fieldframe {
         NeoForge.EVENT_BUS.addListener(this::addReloadListeners);
         NeoForge.EVENT_BUS.addListener(this::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(this::serverTick);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> dev.fieldframe.neoforge.chassis.FieldKitRuntime.clear());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload e) -> dev.fieldframe.neoforge.chassis.ForgeWorldActions.levelClosed(e.getLevel()));
+        dev.fieldframe.neoforge.chassis.ForgeWorldActions.guardGrinder();
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> RegistryHolder.set(e.getServer().registryAccess()));
         // Read Metallurgy's recipes once the server is up, so the Aura Chamber has its chamber recipes before anyone joins.
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> RecipeBridge.forLevel(e.getServer().overworld()));

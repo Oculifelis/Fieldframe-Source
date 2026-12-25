@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "fieldframe:text",
-      "text": "**Treadmill.** Put it on a side and lead an adult animal into the block in front of that side: it walks in place for as long as it is fed. A chicken makes 2 RF/t, a pig 4, a sheep 5, a cow 6, a goat 7, a camel 8; horses and donkeys make 40 RF/t per point of their speed, from about 4.5 for a slow horse to 13.5 for the fastest.\n\nIt eats its food (wheat, carrots for pigs, seeds for chickens, cactus for camels) from **Purple storage**, one item a minute. Unfed, it slows to a stop over two minutes. Babies don't count."
+      "text": "**Treadmill.** Put it on a side and lead an adult animal into the block in front of that side, then take the lead off: it walks in place for as long as it is fed. A chicken makes 2 RF/t, a pig 4, a sheep 5, a cow 6, a goat 7, a camel 8; horses and donkeys make 40 RF/t per point of their speed, from about 4.5 for a slow horse to 13.5 for the fastest.\n\nIt eats its food (wheat, carrots for pigs, seeds for chickens, cactus for camels) from **Purple storage**, one item a minute. Unfed, it slows to a stop over two minutes. Babies don't count."
     },
     {
       "type": "fieldframe:text",

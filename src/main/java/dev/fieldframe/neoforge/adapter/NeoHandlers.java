@@ -33,19 +33,38 @@ public final class NeoHandlers {
     private NeoHandlers() {
     }
 
-    /** Snapshot journal over one chassis' resource state. */
+    /**
+     * Snapshot journal over one chassis' resource state. The contents go through the journal of the stores themselves,
+     * which every part of a bolted machine shares.
+     */
     public static final class ChassisJournal extends SnapshotJournal<Object> {
         private final java.util.function.Supplier<Object> snapshot;
         private final java.util.function.Consumer<Object> restore;
+        /** The chassis whose stores are journalled too, or null. */
+        private final ChassisCore core;
 
         public ChassisJournal(ChassisCore core) {
-            this(core::snapshotResources, core::restoreResources);
+            this(core::snapshotAccounting, core::restoreAccounting, core);
         }
 
         /** Journal over any resource state (pads, Ender Tank): snapshot and restore functions. */
         public ChassisJournal(java.util.function.Supplier<Object> snapshot, java.util.function.Consumer<Object> restore) {
+            this(snapshot, restore, null);
+        }
+
+        private ChassisJournal(java.util.function.Supplier<Object> snapshot, java.util.function.Consumer<Object> restore, ChassisCore core) {
             this.snapshot = snapshot;
             this.restore = restore;
+            this.core = core;
+        }
+
+        @Override
+        public void updateSnapshots(TransactionContext tx) {
+            if (core != null) {
+                ChassisJournal stores = core.storesJournal(take -> new ChassisJournal(take::get, s -> ((Runnable) s).run()));
+                stores.updateSnapshots(tx);
+            }
+            super.updateSnapshots(tx);
         }
 
         @Override
@@ -146,9 +165,14 @@ public final class NeoHandlers {
 
     public static final class ExposedFluids implements ResourceHandler<FluidResource> {
         private final Supplier<FluidStore> store;
-        private final ChassisJournal journal;
+        private final Supplier<ChassisJournal> journal;
 
         public ExposedFluids(Supplier<FluidStore> store, ChassisJournal journal) {
+            this(store, () -> journal);
+        }
+
+        /** For ports of a shared store: every port must hand out the store's one journal, or a cancel undoes in the wrong order. */
+        public ExposedFluids(Supplier<FluidStore> store, Supplier<ChassisJournal> journal) {
             this.store = store;
             this.journal = journal;
         }
@@ -191,7 +215,7 @@ public final class NeoHandlers {
             if (s == null || v == null || amount <= 0 || s.fill(v, amount, true) <= 0) {
                 return 0;
             }
-            journal.updateSnapshots(tx);
+            journal.get().updateSnapshots(tx);
             return (int) Transfers.clamp(s.fill(v, amount, false), amount);
         }
 
@@ -202,16 +226,21 @@ public final class NeoHandlers {
             if (s == null || v == null || amount <= 0 || s.drain(v, amount, true) <= 0) {
                 return 0;
             }
-            journal.updateSnapshots(tx);
+            journal.get().updateSnapshots(tx);
             return (int) Transfers.clamp(s.drain(v, amount, false), amount);
         }
     }
 
     public static final class ExposedEnergy implements EnergyHandler {
         private final Supplier<EnergyStore> store;
-        private final ChassisJournal journal;
+        private final Supplier<ChassisJournal> journal;
 
         public ExposedEnergy(Supplier<EnergyStore> store, ChassisJournal journal) {
+            this(store, () -> journal);
+        }
+
+        /** For ports of a shared store: every port must hand out the store's one journal, or a cancel undoes in the wrong order. */
+        public ExposedEnergy(Supplier<EnergyStore> store, Supplier<ChassisJournal> journal) {
             this.store = store;
             this.journal = journal;
         }
@@ -234,7 +263,7 @@ public final class NeoHandlers {
             if (s == null || amount <= 0 || s.receive(amount, true) <= 0) {
                 return 0;
             }
-            journal.updateSnapshots(tx);
+            journal.get().updateSnapshots(tx);
             return (int) Transfers.clamp(s.receive(amount, false), amount);
         }
 
@@ -244,7 +273,7 @@ public final class NeoHandlers {
             if (s == null || amount <= 0 || s.extract(amount, true) <= 0) {
                 return 0;
             }
-            journal.updateSnapshots(tx);
+            journal.get().updateSnapshots(tx);
             return (int) Transfers.clamp(s.extract(amount, false), amount);
         }
     }

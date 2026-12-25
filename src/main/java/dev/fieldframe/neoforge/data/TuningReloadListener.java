@@ -19,8 +19,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Loads {@code data/<ns>/fieldframe/tuning/*.json}, adds script overrides, validates the whole batch and
- * swaps it in atomically. Format:
+ * Loads {@code data/<ns>/fieldframe/tuning/*.json}, adds script overrides and swaps all valid entries
+ * in at once. An entry that is not valid is skipped with an error in the log; the rest still apply. Format:
  * <pre>{ "module": "fieldframe:fuel_engine", "tunables": { "rf_per_tick": 60 }, "disabled": false }</pre>
  * Precedence: built-in defaults &lt; datapacks (pack order; later files override earlier) &lt; scripts.
  */
@@ -49,25 +49,35 @@ public final class TuningReloadListener extends SimpleJsonResourceReloadListener
     protected void apply(Map<Identifier, JsonElement> files, ResourceManager rm, ProfilerFiller profiler) {
         List<FieldframeRegistry.Override> overrides = new ArrayList<>();
         Set<FfId> disabled = new HashSet<>();
-        List<String> parseErrors = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
         files.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e -> {
             try {
                 JsonObject o = e.getValue().getAsJsonObject();
                 FfId module = FfId.parse(o.get("module").getAsString());
-                if (o.has("tunables")) {
+                if (o.has("tunables") && !o.get("tunables").isJsonObject()) {
+                    errors.add(e.getKey() + ": " + module + " tunables is not an object: " + o.get("tunables"));
+                } else if (o.has("tunables")) {
                     for (var t : o.getAsJsonObject("tunables").entrySet()) {
-                        overrides.add(new FieldframeRegistry.Override(module, t.getKey(), t.getValue().getAsDouble(), e.getKey().toString()));
+                        try {
+                            overrides.add(new FieldframeRegistry.Override(module, t.getKey(), t.getValue().getAsDouble(), e.getKey().toString()));
+                        } catch (RuntimeException ex) {
+                            errors.add(e.getKey() + ": " + module + "." + t.getKey() + " is not a number: " + t.getValue());
+                        }
                     }
                 }
                 if (o.has("disabled")) {
-                    if (o.get("disabled").getAsBoolean()) {
+                    JsonElement d = o.get("disabled");
+                    String value = d.isJsonPrimitive() ? d.getAsString() : "";
+                    if (value.equals("true")) {
                         disabled.add(module);
-                    } else {
+                    } else if (value.equals("false")) {
                         disabled.remove(module);
+                    } else {
+                        errors.add(e.getKey() + ": " + module + " disabled is not true or false: " + d);
                     }
                 }
             } catch (RuntimeException ex) {
-                parseErrors.add(e.getKey() + ": " + ex.getMessage());
+                errors.add(e.getKey() + ": " + ex.getMessage());
             }
         });
         Collector collector = new Collector() {
@@ -87,7 +97,13 @@ public final class TuningReloadListener extends SimpleJsonResourceReloadListener
             }
         };
         // Server config: [machines] disabled (config/fieldframe-common.toml).
-        disabled.addAll(dev.fieldframe.neoforge.FfConfig.disabledModules());
+        for (FfId id : dev.fieldframe.neoforge.FfConfig.disabledModules()) {
+            if (FieldframeRegistry.module(id) == null) {
+                Fieldframe.LOG.warn("Fieldframe config: no module is called {}; that line of [machines] disabled is ignored", id);
+            } else {
+                disabled.add(id);
+            }
+        }
         List<Consumer<Collector>> contributors;
         synchronized (TuningReloadListener.class) {
             contributors = List.copyOf(SCRIPT_CONTRIBUTORS);
@@ -96,26 +112,14 @@ public final class TuningReloadListener extends SimpleJsonResourceReloadListener
             try {
                 c.accept(collector);
             } catch (RuntimeException ex) {
-                parseErrors.add("script: " + ex.getMessage());
+                errors.add("script: " + ex.getMessage());
             }
         }
-        if (!parseErrors.isEmpty()) {
-            parseErrors.forEach(err -> Fieldframe.LOG.error("Fieldframe tuning: {}", err));
-            Fieldframe.LOG.error("Fieldframe tuning batch rejected; keeping previous effective values");
-            return;
-        }
-        // Later entries for the same key win: collapse in order.
-        java.util.LinkedHashMap<String, FieldframeRegistry.Override> last = new java.util.LinkedHashMap<>();
-        for (FieldframeRegistry.Override o : overrides) {
-            last.put(o.module() + "#" + o.key(), o);
-        }
-        List<String> errors = FieldframeRegistry.applyData(new ArrayList<>(last.values()), disabled);
-        if (!errors.isEmpty()) {
-            errors.forEach(err -> Fieldframe.LOG.error("Fieldframe tuning: {}", err));
-            Fieldframe.LOG.error("Fieldframe tuning batch rejected; keeping previous effective values");
-        } else {
-            Fieldframe.LOG.info("Fieldframe tuning applied: {} overrides, {} disabled modules (generation {})",
-                    last.size(), disabled.size(), FieldframeRegistry.dataState().generation());
-        }
+        // In order: a later valid entry for the same key wins, a bad one never hides an earlier good one.
+        errors.addAll(FieldframeRegistry.applyData(overrides, disabled));
+        errors.forEach(err -> Fieldframe.LOG.error("Fieldframe tuning, entry skipped: {}", err));
+        FieldframeRegistry.DataState state = FieldframeRegistry.dataState();
+        Fieldframe.LOG.info("Fieldframe tuning applied: {} overrides, {} disabled modules, {} entries skipped (generation {})",
+                state.tunables().values().stream().mapToInt(Map::size).sum(), state.disabled().size(), errors.size(), state.generation());
     }
 }

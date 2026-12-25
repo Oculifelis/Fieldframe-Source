@@ -332,6 +332,11 @@ public final class SmallModules {
                 ctx.setStatus(Statuses.UNBOUND);
                 return;
             }
+            if (!ctx.enabledBy("enable")) {
+                ctx.setStatus(Statuses.signalDisabled(ctx.bindingLabel("enable")));
+                return;
+            }
+            a = new dev.fieldframe.core.modules.world.GuardedActions(a, ctx);
             int range = (int) Math.max(1, Math.round(ctx.tunable("range")));
             // Drops and experience from earlier kills are picked up every tick.
             a.collectItems(ctx.face(), range + 1, out, 64);
@@ -346,10 +351,6 @@ public final class SmallModules {
                         tank.fill(xp, points * perPoint, false);
                     }
                 }
-            }
-            if (!ctx.enabledBy("enable")) {
-                ctx.setStatus(Statuses.signalDisabled(ctx.bindingLabel("enable")));
-                return;
             }
             long now = ctx.gameTime();
             if (now < nextAttack) {

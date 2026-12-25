@@ -23,14 +23,21 @@ import java.util.function.Consumer;
 
 /**
  * Program Card: carries a Controller Plate program from one machine to another. Sneak-use on a Controller Plate's side
- * copies its program; use on another pastes it (owner or op only, validated like the machine screen's editor);
- * sneak-use in the air wipes the card. The chassis block hands the use to {@link #useOn}.
+ * copies its program; use on another pastes it, validated like the machine screen's editor. Both are for the machine's
+ * owner or an op only. Sneak-use in the air wipes the card. The chassis block hands the use to {@link #useOn}.
  */
 public final class ProgramCardItem extends Item {
     private static final String KEY = "program";
 
     public ProgramCardItem(Properties props) {
         super(props);
+    }
+
+    /** Sneak-use on a chassis goes to the chassis (sneaking normally skips the block). */
+    @Override
+    public boolean doesSneakBypassUse(ItemStack stack, net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.entity.player.Player player) {
+        return level.getBlockState(pos).getBlock() instanceof dev.fieldframe.neoforge.chassis.ChassisBlock;
     }
 
     public static String program(ItemStack stack) {
@@ -54,6 +61,10 @@ public final class ProgramCardItem extends Item {
             tell(player, Component.translatable("item.fieldframe.program_card.not_controller"));
             return;
         }
+        if (!ChassisAccess.mayEdit(player, be.core())) {
+            tell(player, Component.translatable("fieldframe.msg.not_owner", be.core().ownerName()));
+            return;
+        }
         if (player.isShiftKeyDown()) {
             String program = m.config().getString(KEY, "");
             setProgram(stack, program);
@@ -63,10 +74,6 @@ public final class ProgramCardItem extends Item {
         String program = program(stack);
         if (program.isEmpty()) {
             tell(player, Component.translatable("item.fieldframe.program_card.empty"));
-            return;
-        }
-        if (!ChassisAccess.mayEdit(player, be.core())) {
-            tell(player, Component.translatable("fieldframe.msg.not_owner", be.core().ownerName()));
             return;
         }
         ChassisCore.Result r = be.core().setConfig(face, new FfData().putString(KEY, program));

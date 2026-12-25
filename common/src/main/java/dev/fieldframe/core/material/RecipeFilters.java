@@ -142,13 +142,15 @@ public final class RecipeFilters {
         return FfJson.toJsonString(new FfData().putList("remove", remove).putList("remove_families", new ArrayList<>(families)));
     }
 
-    public static void acceptSync(String json) {
+    public static boolean acceptSync(String json) {
         try {
             Table t = new Table();
-            apply(t, FfJson.parse(json));
+            apply(t, FfJson.parseSync(json));
             install(t);
+            return true;
         } catch (RuntimeException e) {
             // keep the old filters
+            return false;
         }
     }
 }

@@ -4,6 +4,7 @@ import dev.fieldframe.core.endertech.TankCore;
 import dev.fieldframe.core.endertech.TankStructure;
 import dev.fieldframe.neoforge.adapter.McVariantCodec;
 import dev.fieldframe.neoforge.adapter.NbtBridge;
+import dev.fieldframe.neoforge.adapter.NeoHandlers;
 import dev.fieldframe.neoforge.feature.FeatureContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -18,6 +19,7 @@ import java.util.List;
 /** Ender Tank controller: owns the {@link TankCore}, validates the structure and links valves and energy inputs. */
 public final class TankControllerEntity extends BlockEntity {
     private final TankCore core = new TankCore();
+    private final NeoHandlers.ChassisJournal journal = new NeoHandlers.ChassisJournal(core::snapshot, core::restore);
     private TankStructure.Result last;
     private boolean recheck = true;
     private long nextCheck;
@@ -29,6 +31,11 @@ public final class TankControllerEntity extends BlockEntity {
 
     public TankCore core() {
         return core;
+    }
+
+    /** The one transaction journal over this tank, shared by all its valves and energy inputs. */
+    NeoHandlers.ChassisJournal journal() {
+        return journal;
     }
 
     public boolean hasContents() {

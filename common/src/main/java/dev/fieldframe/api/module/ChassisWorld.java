@@ -51,6 +51,11 @@ public interface ChassisWorld {
         return null;
     }
 
+    /** What is left after eating one item (an empty bowl or bottle), or null. */
+    default ItemVariant foodRemainder(ItemVariant v) {
+        return fuelRemainder(v);
+    }
+
     /** Whether the block in front of the given face has an unobstructed view of the sky. */
     boolean canSeeSky(LocalFace face);
 

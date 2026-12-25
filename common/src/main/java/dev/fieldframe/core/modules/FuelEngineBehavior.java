@@ -81,7 +81,7 @@ public final class FuelEngineBehavior implements ModuleBehavior {
                 burnTotal = Math.min(burnTotal, (int) Math.round(ctx.tunable("bucket_max_ticks")));
             }
             burnLeft = burnTotal;
-            ctx.trace("burn " + v.id().path() + " for " + burnTotal + "t");
+            ctx.trace("burn " + v.id() + " for " + burnTotal + "t");
             return true;
         }
         ctx.setStatus(fuel.isEmpty() ? Statuses.NO_FUEL : Statuses.invalidRecipe(ctx.bindingLabel("fuel")));

@@ -119,6 +119,11 @@ public final class ControllerProgram {
     // ------------------------------------------------------------------ parser
 
     public static ControllerProgram parse(String text) throws ParseException {
+        return parse(text, MAX_RULES);
+    }
+
+    /** {@code maxRules}: the normal limit plus what the chassis upgrades add. */
+    public static ControllerProgram parse(String text, int maxRules) throws ParseException {
         if (text == null) {
             text = "";
         }
@@ -175,8 +180,8 @@ public final class ControllerProgram {
             }
             Parser p = new Parser(t, i + 1, states, regs);
             rules.add(p.rule());
-            if (rules.size() > MAX_RULES) {
-                throw new ParseException(i + 1, "more than " + MAX_RULES + " rules");
+            if (rules.size() > maxRules) {
+                throw new ParseException(i + 1, "more than " + maxRules + " rules");
             }
         }
         return new ControllerProgram(states, new ArrayList<>(regs.keySet()), rules, text);
