@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "fieldframe:text",
-      "text": "**config/fieldframe-common.toml** has **[machines] disabled**, a list of module ids switched off server-wide. Ores and their generation belong to Metallurgy and are configured there."
+      "text": "**config/fieldframe-common.toml** (**config/fieldframe-local.toml** on 26.3) has **[machines] disabled**, a list of module ids switched off server-wide. Ores and their generation belong to Metallurgy and are configured there."
     },
     {
       "type": "fieldframe:table",

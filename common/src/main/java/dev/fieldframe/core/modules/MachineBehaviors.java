@@ -99,7 +99,7 @@ public final class MachineBehaviors {
                     continue;
                 }
                 creditTotal = credit = perMb * batch;
-                ctx.trace("burn " + batch + " mB " + f.id().path());
+                ctx.trace("burn " + batch + " mB " + f.id());
                 return true;
             }
             ctx.setStatus(tank.drainableFluid() == null ? Statuses.NO_FUEL : Statuses.wrongFluid("fuel"));
@@ -158,11 +158,26 @@ public final class MachineBehaviors {
                     continue;
                 }
                 long rf = value(ctx, v);
-                if (rf <= 0 || fuel.extractSlot(s, 1, false) != 1) {
+                if (rf <= 0) {
                     continue;
                 }
+                ItemVariant remainder = switch (mode) {
+                    case DATA -> ctx.world().fuelRemainder(v);
+                    case FOOD -> ctx.world().foodRemainder(v);
+                    case ARCANE -> null;
+                };
+                // Fuels in a container need room for the empty one before they are consumed.
+                if (remainder != null && fuel.count(s) > 1 && fuel.insert(remainder, 1, true) < 1) {
+                    continue;
+                }
+                if (fuel.extractSlot(s, 1, false) != 1) {
+                    continue;
+                }
+                if (remainder != null && fuel.insert(remainder, 1, false) < 1) {
+                    ctx.spill(remainder, 1);
+                }
                 creditTotal = credit = rf;
-                ctx.trace("burn " + v.id().path() + " for " + rf + " RF");
+                ctx.trace("burn " + v.id() + " for " + rf + " RF");
                 return true;
             }
             ctx.setStatus(fuel.isEmpty() ? Statuses.NO_FUEL : Statuses.invalidRecipe(ctx.bindingLabel("fuel")));

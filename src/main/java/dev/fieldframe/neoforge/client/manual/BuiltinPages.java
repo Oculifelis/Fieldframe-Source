@@ -1,5 +1,6 @@
 package dev.fieldframe.neoforge.client.manual;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.fieldframe.api.FieldframeRegistry;
 import dev.fieldframe.api.data.FfData;
 import dev.fieldframe.api.face.LocalFace;
@@ -374,7 +375,7 @@ public final class BuiltinPages {
         @Override
         public boolean mouseClicked(ManualModel.Page p, double mx, double my, int button) {
             int[] r = buttons.get(p);
-            if (button != 0 || r == null || mx < r[0] || mx >= r[0] + r[2] || my < r[1] || my >= r[1] + r[3]) {
+            if (button != InputConstants.MOUSE_BUTTON_LEFT || r == null || mx < r[0] || mx >= r[0] + r[2] || my < r[1] || my >= r[1] + r[3]) {
                 return false;
             }
             dev.fieldframe.neoforge.network.FfNetwork.ManualBlueprint.send(

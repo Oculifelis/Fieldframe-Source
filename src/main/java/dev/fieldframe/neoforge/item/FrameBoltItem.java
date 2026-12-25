@@ -16,6 +16,13 @@ public final class FrameBoltItem extends Item {
         super(props);
     }
 
+    /** Sneak-use on a chassis goes to the chassis (sneaking normally skips the block). */
+    @Override
+    public boolean doesSneakBypassUse(ItemStack stack, net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.entity.player.Player player) {
+        return level.getBlockState(pos).getBlock() instanceof dev.fieldframe.neoforge.chassis.ChassisBlock;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tip, TooltipFlag flag) {
         tip.accept(Component.translatable("item.fieldframe.frame_bolt.desc1").withStyle(ChatFormatting.GRAY));

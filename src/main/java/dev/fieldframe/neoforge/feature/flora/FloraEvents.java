@@ -201,7 +201,11 @@ public final class FloraEvents {
 
     private static List<LivingEntity> near(Player p, ServerLevel level) {
         AABB box = p.getBoundingBox().inflate(FloraEffects.TARGET_RANGE, FloraEffects.TARGET_HEIGHT, FloraEffects.TARGET_RANGE);
-        return level.getEntitiesOfClass(LivingEntity.class, box, e -> e != p && e.isAlive());
+        return level.getEntitiesOfClass(LivingEntity.class, box, e -> e != p && e.isAlive()
+                && !(e instanceof Player other && !p.canHarmPlayer(other))
+                && !(e instanceof net.minecraft.world.entity.npc.villager.AbstractVillager)
+                && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
+                && !dev.fieldframe.neoforge.chassis.ForgeWorldActions.isPet(e));
     }
 
     /** Pulses hit a random nearby creature instantly, with a particle trail (no projectile entity). */
@@ -222,7 +226,13 @@ public final class FloraEvents {
             case IGNITE -> t.igniteForSeconds(10);
             case SLOW -> t.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 3));
             case ANTIDOTE -> t.removeAllEffects();
-            case TELEPORT -> move(t, t.getX() + p.getRandom().nextDouble() * 10 - 5, t.getY() + 5, t.getZ() + p.getRandom().nextDouble() * 10 - 5);
+            case TELEPORT -> {
+                double dx = p.getRandom().nextDouble() * 10 - 5;
+                double dz = p.getRandom().nextDouble() * 10 - 5;
+                if (level.noCollision(t, t.getBoundingBox().move(dx, 5, dz))) {
+                    move(t, t.getX() + dx, t.getY() + 5, t.getZ() + dz);
+                }
+            }
         }
     }
 
@@ -289,6 +299,22 @@ public final class FloraEvents {
         }
     }
 
+    /** Under a roof (the Nether): the first dry floor with room to stand at or below {@code from}, or the world's bottom. */
+    private static int floorBelow(ServerLevel level, int x, int from, int z) {
+        for (int y = from; y > level.getMinY(); y--) {
+            BlockPos feet = new BlockPos(x, y, z);
+            if (open(level, feet) && open(level, feet.above())
+                    && !level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty()) {
+                return y;
+            }
+        }
+        return level.getMinY();
+    }
+
+    private static boolean open(ServerLevel level, BlockPos pos) {
+        return level.getFluidState(pos).isEmpty() && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+    }
+
     /** Teleports {@code who} to the surface at a random spot within {@code range} of {@code around}. */
     private static void randomSurface(Player around, LivingEntity who, int range) {
         ServerLevel level = (ServerLevel) around.level();
@@ -298,7 +324,11 @@ public final class FloraEvents {
         if (!level.isLoaded(col)) {
             return;
         }
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        int y = level.dimensionType().hasCeiling() ? floorBelow(level, x, who.getBlockY(), z)
+                : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        if (y <= level.getMinY()) {
+            return; // nothing to stand on in this column
+        }
         move(who, x + 0.5, y, z + 0.5);
     }
 
@@ -349,7 +379,8 @@ public final class FloraEvents {
                 }
             } else {
                 int range = FloraEffects.blinkRange(m);
-                if (range <= 0) {
+                CompoundTag st = state(p);
+                if (range <= 0 || st.getLongOr("blinkReady", 0) > level.getGameTime()) {
                     return;
                 }
                 Vec3 eye = p.getEyePosition();
@@ -357,7 +388,11 @@ public final class FloraEvents {
                 BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
                 if (hit.getType() == HitResult.Type.BLOCK) {
                     BlockPos top = hit.getBlockPos().above();
-                    move(p, top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+                    Vec3 to = new Vec3(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+                    if (level.noCollision(p, p.getBoundingBox().move(to.subtract(p.position())))) {
+                        move(p, to.x, to.y, to.z);
+                        st.putLong("blinkReady", level.getGameTime() + FloraEffects.BLINK_COOLDOWN);
+                    }
                 }
             }
         } else if (action == KEY_FIREBALL) {

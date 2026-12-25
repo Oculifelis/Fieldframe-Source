@@ -24,6 +24,7 @@ public final class Treadmill implements ModuleBehavior {
     private int fedLeft;
     private int coastLeft;
     private long lastRf;
+    private boolean refused;
 
     @Override
     public void tick(ModuleContext ctx) {
@@ -37,10 +38,12 @@ public final class Treadmill implements ModuleBehavior {
         if (now >= nextLook) {
             nextLook = now + Math.max(1, Math.round(ctx.tunable("hold_interval")));
             animal = a.animalOnTreadmill(ctx.face());
+            refused = animal == null && a.refusedByClaim();
         }
         lastRf = 0;
         if (animal == null) {
-            ctx.setStatus(Status.of("TREADMILL_EMPTY", Status.Severity.IDLE));
+            ctx.setStatus(refused ? dev.fieldframe.api.status.Statuses.protectedTarget(ctx.face().key())
+                    : Status.of("TREADMILL_EMPTY", Status.Severity.IDLE));
             return;
         }
         if (animal.baby()) {

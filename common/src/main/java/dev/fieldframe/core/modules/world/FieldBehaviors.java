@@ -141,7 +141,7 @@ public final class FieldBehaviors {
             }
             int max = (int) Math.min(Math.round(ctx.tunable("items_per_pickup")), ctx.itemBudget().remaining());
             if (max <= 0) {
-                ctx.setStatus(Statuses.working("budget"));
+                // this tick's item share is used up: keep the last status rather than show a raw word
                 return;
             }
             ItemStore into = new FilteredItemStore(lane, true, false, ctx.config().itemFilter("filter"), ctx.world().tags());
@@ -151,7 +151,7 @@ public final class FieldBehaviors {
                 actions += got;
                 ctx.setStatus(Statuses.working(got + " items"));
             } else {
-                ctx.setStatus(Statuses.NOTHING_TO_DO);
+                ctx.setStatus(a.refusedByClaim() ? Statuses.protectedTarget(ctx.face().key()) : Statuses.NOTHING_TO_DO);
             }
             interval(ctx);
         }
@@ -254,7 +254,7 @@ public final class FieldBehaviors {
                 actions += moved;
                 ctx.setStatus(Statuses.working(moved + " entities"));
             } else {
-                ctx.setStatus(Statuses.NOTHING_TO_DO);
+                ctx.setStatus(a.refusedByClaim() ? Statuses.protectedTarget(ctx.face().key()) : Statuses.NOTHING_TO_DO);
             }
             interval(ctx);
         }

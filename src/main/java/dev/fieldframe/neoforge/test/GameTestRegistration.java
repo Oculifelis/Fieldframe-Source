@@ -51,11 +51,15 @@ public final class GameTestRegistration {
         TESTS.add(new Entry("persistence_round_trip", 400, FieldframeGameTests::persistenceRoundTrip, false));
         TESTS.add(new Entry("breaking_drops_contents_once", 60, FieldframeGameTests::breakingDropsContentsOnce, false));
         TESTS.add(new Entry("transaction_abort_restores_chassis", 40, FieldframeGameTests::transactionAbortRestoresChassis, false));
+        TESTS.add(new Entry("transaction_abort_restores_bolted_parts", 40, FieldframeGameTests::transactionAbortRestoresBoltedParts, false));
         TESTS.add(new Entry("blueprint_capture_and_staged_build", 100, FieldframeGameTests::blueprintCaptureAndStagedBuild, false));
         TESTS.add(new Entry("breaker_uses_real_loot_and_tool", 200, WorldModuleGameTests::breakerUsesRealLootAndTool, false));
         TESTS.add(new Entry("breaker_refuses_wrong_tool", 100, WorldModuleGameTests::breakerRefusesWrongTool, false));
         TESTS.add(new Entry("breaker_honours_protection_event", 100, WorldModuleGameTests::breakerHonoursProtectionEvent, false));
         TESTS.add(new Entry("excavator_digs_and_stops_at_bedrock", 300, WorldModuleGameTests::excavatorDigsAndStopsAtBedrock, false));
+        TESTS.add(new Entry("placer_records_both_door_blocks", 100, WorldModuleGameTests::placerRecordsBothDoorBlocks, false));
+        TESTS.add(new Entry("placer_refused_when_bed_reaches_claim", 100, WorldModuleGameTests::placerRefusedWhenBedReachesClaim, false));
+        TESTS.add(new Entry("placer_refused_bed_drops_nothing", 100, WorldModuleGameTests::placerRefusedBedDropsNothing, false));
         TESTS.add(new Entry("placer_places_one_block", 100, WorldModuleGameTests::placerPlacesOneBlock, false));
         TESTS.add(new Entry("crop_tender_harvests_and_replants", 100, WorldModuleGameTests::cropTenderHarvestsAndReplants, false));
         TESTS.add(new Entry("pump_and_bucket_head", 150, WorldModuleGameTests::pumpAndBucketHead, false));
@@ -67,9 +71,31 @@ public final class GameTestRegistration {
         TESTS.add(new Entry("shift_click_fuel_into_engine", 200, ShiftClickGameTests::shiftClickFuelIntoEngine, false));
         TESTS.add(new Entry("shift_click_mixed_into_machine", 100, ShiftClickGameTests::shiftClickMixedIntoMachine, false));
         TESTS.add(new Entry("panel_refuses_items_that_fit_nowhere", 200, ShiftClickGameTests::panelRefusesItemsThatFitNowhere, false));
+        TESTS.add(new Entry("shift_click_out_keeps_the_rest", 100, ShiftClickGameTests::shiftClickOutKeepsTheRest, false));
+        TESTS.add(new Entry("shift_click_in_adds_to_the_lane", 100, ShiftClickGameTests::shiftClickInAddsToTheLane, false));
+        TESTS.add(new Entry("sneak_configurator_removes_module", 40, ToolUseGameTests::sneakConfiguratorRemovesModule, false));
+        TESTS.add(new Entry("sneak_frame_bolt_unbolts", 40, ToolUseGameTests::sneakFrameBoltUnbolts, false));
+        TESTS.add(new Entry("broken_part_drops_its_bolt", 40, ToolUseGameTests::brokenPartDropsItsBolt, false));
+        TESTS.add(new Entry("sneak_program_card_copies", 40, ToolUseGameTests::sneakProgramCardCopies, false));
+        TESTS.add(new Entry("blueprint_copies_settings", 40, ToolUseGameTests::blueprintCopiesSettings, false));
+        TESTS.add(new Entry("blueprint_turns_the_block", 40, ToolUseGameTests::blueprintTurnsTheBlock, false));
+        TESTS.add(new Entry("exchanger_places_only_what_it_took", 200, ToolUseGameTests::exchangerPlacesOnlyWhatItTook, false));
+        TESTS.add(new Entry("exchanger_places_sea_pickles_dry", 200, ToolUseGameTests::exchangerPlacesSeaPicklesDry, false));
+        TESTS.add(new Entry("only_saddled_camels_are_pets", 100, ToolUseGameTests::onlySaddledCamelsArePets, false));
+        TESTS.add(new Entry("empty_hand_head_keeps_the_plant", 200, ToolUseGameTests::emptyHandHeadKeepsThePlant, false));
         TESTS.add(new Entry("ender_tank_forms_and_charges_rf_per_mb", 100, FeatureGameTests::enderTankFormsAndChargesRfPerMb, false));
+        TESTS.add(new Entry("ender_tank_cancelled_transfer_restores_all", 100, FeatureGameTests::enderTankCancelledTransferRestoresAll, false));
         TESTS.add(new Entry("charge_pad_charges_item_on_ground", 100, FeatureGameTests::chargePadChargesItemOnGround, false));
         TESTS.add(new Entry("health_pad_heals_and_pays", 400, FeatureGameTests::healthPadHealsAndPays, false));
+        TESTS.add(new Entry("strangers_machine_leaves_claim_alone", 40, OwnerClaimGameTests::strangersMachineLeavesClaimAlone, false));
+        TESTS.add(new Entry("offline_owners_machine_works_in_own_claim", 40, OwnerClaimGameTests::offlineOwnersMachineWorksInOwnClaim, false));
+        TESTS.add(new Entry("unowned_machine_works_on_free_land", 40, OwnerClaimGameTests::unownedMachineWorksOnFreeLand, false));
+        TESTS.add(new Entry("unowned_machine_leaves_claim_alone", 40, OwnerClaimGameTests::unownedMachineLeavesClaimAlone, false));
+        TESTS.add(new Entry("claim_switch_off", 40, OwnerClaimGameTests::claimSwitchOff, false));
+        TESTS.add(new Entry("neighbours_claim_is_left_alone", 40, OwnerClaimGameTests::neighboursClaimIsLeftAlone, false));
+        TESTS.add(new Entry("ownerless_machine_stays_open", 40, OwnerClaimGameTests::ownerlessMachineStaysOpen, false));
+        TESTS.add(new Entry("ownerless_machine_beside_claim", 100, OwnerClaimGameTests::ownerlessMachineBesideClaim, false));
+        TESTS.add(new Entry("collector_says_protected_in_claim", 200, OwnerClaimGameTests::collectorSaysProtectedInClaim, false));
         // Fundamentum gear is always registered.
         TESTS.add(new Entry("electric_whips_pay_per_swing_and_charge", 100,
                 dev.fieldframe.neoforge.compat.fundamentum.WhipGameTests::whipsPayPerSwingAndCharge, false));
@@ -155,6 +181,7 @@ public final class GameTestRegistration {
         TESTS.add(new Entry("machine_indicator_gauge_syncs", 300, MachineGameTests::indicatorGaugeSyncsToClients, false));
         TESTS.add(new Entry("multiplayer_two_players_edit_one_machine", 40, MachineGameTests::twoPlayersEditOneMachineInOneTick, false, true));
         TESTS.add(new Entry("machine_program_card_copies_and_pastes", 40, MachineGameTests::programCardCopiesAndPastes, false));
+        TESTS.add(new Entry("program_card_copies_for_owner_only", 40, MachineGameTests::programCardCopiesForOwnerOnly, false));
         TESTS.add(new Entry("power_hand_crank_turns_for_the_player", 100, MachineGameTests::handCrankTurnsForThePlayer, false));
         TESTS.add(new Entry("field_kit_installs_and_cranks_in_hand", 120, MachineGameTests::fieldKitInstallsAndCranks, false));
         TESTS.add(new Entry("machine_sounds_and_advancements_loaded", 40, MachineGameTests::soundsAndAdvancementsLoaded, false));
@@ -165,6 +192,7 @@ public final class GameTestRegistration {
         TESTS.add(new Entry("power_storm_coil_catches_lightning", 200, MachineGameTests::stormCoilCatchesLightning, false));
         TESTS.add(new Entry("power_field_coil_powers_receiver_in_range", 100, MachineGameTests::fieldCoilPowersReceiverInRange, false));
         TESTS.add(new Entry("power_blast_damper_catches_tnt", 200, MachineGameTests::blastDamperCatchesTnt, false));
+        TESTS.add(new Entry("power_blast_damper_ignores_wind", 200, MachineGameTests::blastDamperIgnoresWind, false));
         TESTS.add(new Entry("power_galvanic_cell_runs_on_iron_and_copper", 200, MachineGameTests::galvanicCellRunsOnIronAndCopper, false));
         TESTS.add(new Entry("power_lunar_prism_follows_the_night", 200, MachineGameTests::lunarPrismFollowsTheNight, false));
         // Isolated: probes within 24 blocks share ground heat, so a neighbouring test's probe skews the ratio.

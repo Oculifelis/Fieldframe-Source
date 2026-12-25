@@ -41,7 +41,7 @@ public final class ModuleGroups {
                 out.add(def.id());
             }
         }
-        // Only registered modules: tuning rejects the whole batch on an id this edition never registered
+        // Only registered modules: tuning logs an error for an id this edition never registered
         // (no Rolling Machine without Railcraft, no Bundled Port on 26.x).
         COMPAT.forEach((key, ids) -> {
             if (!on.test(key)) {

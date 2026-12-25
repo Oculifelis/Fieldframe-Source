@@ -1,5 +1,6 @@
 package dev.fieldframe.neoforge.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.fieldframe.core.endertech.ExchangerMode;
 import dev.fieldframe.core.endertech.ExchangerPanel;
 import dev.fieldframe.core.endertech.ExchangerSettings;
@@ -125,11 +126,11 @@ public final class ExchangerScreen extends Screen {
         int button = event.button();
         int a = ExchangerPanel.actionAt((int) mx - left, (int) my - top);
         if (a == ExchangerPanel.FUZZY_BOX) {
-            FfNetwork.FeatureKey.send(ExchangerPanel.fuzzyAction(ExchangerSettings.fuzzyPct(ExchangerItem.store(tool())), button == 0));
+            FfNetwork.FeatureKey.send(ExchangerPanel.fuzzyAction(ExchangerSettings.fuzzyPct(ExchangerItem.store(tool())), button == InputConstants.MOUSE_BUTTON_LEFT));
             click();
             return true;
         }
-        if (a != Integer.MIN_VALUE && button == 0) {
+        if (a != Integer.MIN_VALUE && button == InputConstants.MOUSE_BUTTON_LEFT) {
             FfNetwork.FeatureKey.send(a);
             click();
             return true;

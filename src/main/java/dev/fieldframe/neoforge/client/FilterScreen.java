@@ -1,5 +1,6 @@
 package dev.fieldframe.neoforge.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.fieldframe.api.data.FfData;
 import dev.fieldframe.api.id.FfId;
 import dev.fieldframe.api.resource.ItemFilter;
@@ -221,7 +222,7 @@ public final class FilterScreen extends Screen {
         int c = cellAt(mx, my);
         if (c >= 0) {
             if (c < entries.size()) {
-                if (button == 1) {
+                if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
                     entries.remove(c);
                     components.remove(c);
                     selected = -1;

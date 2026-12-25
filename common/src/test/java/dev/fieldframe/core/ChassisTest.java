@@ -328,12 +328,18 @@ class ChassisTest {
     }
 
     @Test
-    void tuningOverlayIsValidatedAtomically() {
+    void tuningOverlaySkipsOnlyBadEntries() {
         List<String> errors = FieldframeRegistry.applyData(List.of(
                 new FieldframeRegistry.Override(BuiltinModules.FUEL_ENGINE, "rf_per_tick", 80, "test"),
-                new FieldframeRegistry.Override(BuiltinModules.FUEL_ENGINE, "rf_per_tick", 1e9, "test")), Set.of());
-        assertEquals(1, errors.size());
-        assertEquals(40.0, FieldframeRegistry.tunable(FieldframeRegistry.module(BuiltinModules.FUEL_ENGINE), "rf_per_tick"), "batch rejected as a whole");
+                new FieldframeRegistry.Override(BuiltinModules.FUEL_ENGINE, "rf_per_tick", 1e9, "test"),
+                new FieldframeRegistry.Override(BuiltinModules.FUEL_ENGINE, "no_such_key", 1, "test"),
+                new FieldframeRegistry.Override(FfId.ff("no_such_module"), "rf_per_tick", 1, "test"),
+                new FieldframeRegistry.Override(BuiltinModules.FUEL_ENGINE, "burn_divisor", 2, "test")),
+                Set.of(FfId.ff("no_such_module"), BuiltinModules.HEATER));
+        assertEquals(4, errors.size(), errors.toString());
+        assertEquals(80.0, FieldframeRegistry.tunable(FieldframeRegistry.module(BuiltinModules.FUEL_ENGINE), "rf_per_tick"), "the valid value stays");
+        assertEquals(2.0, FieldframeRegistry.tunable(FieldframeRegistry.module(BuiltinModules.FUEL_ENGINE), "burn_divisor"), "entries after a bad one apply");
+        assertEquals(Set.of(BuiltinModules.HEATER), FieldframeRegistry.dataState().disabled(), "only the known module is switched off");
         assertTrue(FieldframeRegistry.applyData(List.of(
                 new FieldframeRegistry.Override(BuiltinModules.FUEL_ENGINE, "rf_per_tick", 80, "test")), Set.of()).isEmpty());
         assertEquals(80.0, FieldframeRegistry.tunable(FieldframeRegistry.module(BuiltinModules.FUEL_ENGINE), "rf_per_tick"));

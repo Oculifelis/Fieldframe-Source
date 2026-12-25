@@ -187,16 +187,18 @@ public final class Auras {
     }
 
     /** Client side: replaces every layer with what the server sent (see {@link #toJson}); contributors do not run. */
-    public static void acceptSync(String json) {
+    public static boolean acceptSync(String json) {
         try {
             Table t = new Table();
-            apply(t, FfJson.parse(json), "server:sync");
+            apply(t, FfJson.parseSync(json), "server:sync");
             data = Map.copyOf(t.byId);
             removed = Set.of();
             mirrored = List.of();
             rebuild();
+            return true;
         } catch (RuntimeException e) {
             // keep the old table
+            return false;
         }
     }
 }

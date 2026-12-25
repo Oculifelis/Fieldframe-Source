@@ -95,7 +95,7 @@ public final class GalvanicCell implements ModuleBehavior {
             anodeVolts = a;
             anodeTotal = Math.max(1, (int) Math.round(ctx.tunable("anode_ticks")));
             anodeLeft = anodeTotal;
-            ctx.trace("anode " + v.id().path() + " (" + a + " V)");
+            ctx.trace("anode " + v.id() + " (" + a + " V)");
             return true;
         }
         anodeLeft = 0;

@@ -1,5 +1,6 @@
 package dev.fieldframe.neoforge.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.fieldframe.api.id.FfId;
 import dev.fieldframe.core.modules.RecipeAssemblerBehavior;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -143,7 +144,7 @@ public final class PatternScreen extends Screen {
         int button = event.button();
         int c = cellAt(mx, my);
         if (c >= 0) {
-            erasing = button == 1;
+            erasing = button == InputConstants.MOUSE_BUTTON_RIGHT;
             cells[c] = erasing ? null : brush;
             return true;
         }

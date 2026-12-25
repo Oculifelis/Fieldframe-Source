@@ -209,6 +209,13 @@ public final class FieldframeJeiPlugin implements IModPlugin {
     public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration r) {
         r.addGhostIngredientHandler(dev.fieldframe.neoforge.client.PatternScreen.class, new PatternGhostHandler());
         r.addGhostIngredientHandler(dev.fieldframe.neoforge.client.FilterScreen.class, new FilterGhostHandler());
+        // The machine screen's side tabs open beside it; keep the item list out of them.
+        r.addGuiContainerHandler(dev.fieldframe.neoforge.client.WorkshopScreen.class, new mezz.jei.api.gui.handlers.IGuiContainerHandler<dev.fieldframe.neoforge.client.WorkshopScreen>() {
+            @Override
+            public List<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas(dev.fieldframe.neoforge.client.WorkshopScreen screen) {
+                return screen.sideTabAreas().stream().map(a -> new net.minecraft.client.renderer.Rect2i(a[0], a[1], a[2], a[3])).toList();
+            }
+        });
     }
 
     @Override

@@ -96,6 +96,42 @@ public final class FeatureGameTests {
         });
     }
 
+    /**
+     * A cancelled transfer that used two valves and the energy input puts the tank back exactly as it was, and a
+     * cancelled inner transfer leaves the outer one alone.
+     */
+    public static void enderTankCancelledTransferRestoresAll(GameTestHelper h) {
+        BlockPos ctrl = buildTank(h);
+        h.setBlock(new BlockPos(4, 2, 3), part(TankStructure.Part.VALVE));
+        h.runAtTickTime(5, () -> {
+            TankControllerEntity c = h.getBlockEntity(ctrl, TankControllerEntity.class);
+            c.recheck();
+            h.assertTrue(c.core().formed(), "tank formed: " + c.describe());
+            var energy = h.getLevel().getCapability(Capabilities.Energy.BLOCK, h.absolutePos(new BlockPos(2, 2, 3)), Direction.WEST);
+            var top = h.getLevel().getCapability(Capabilities.Fluid.BLOCK, h.absolutePos(new BlockPos(3, 3, 3)), Direction.UP);
+            var side = h.getLevel().getCapability(Capabilities.Fluid.BLOCK, h.absolutePos(new BlockPos(4, 2, 3)), Direction.EAST);
+            var water = net.neoforged.neoforge.transfer.fluid.FluidResource.of(Fluids.WATER);
+            try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+                h.assertTrue(energy.insert(20_000, tx) == 20_000, "energy goes in");
+                h.assertTrue(top.insert(0, water, 1000, tx) == 1000, "first valve fills");
+                h.assertTrue(side.insert(0, water, 1000, tx) == 1000, "second valve fills");
+            }
+            h.assertTrue(c.core().fluid().amount() == 0, "no fluid left after the cancel, got " + c.core().fluid().amount());
+            h.assertTrue(c.core().energy().stored() == 0, "no energy left after the cancel, got " + c.core().energy().stored());
+            try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+                h.assertTrue(energy.insert(20_000, tx) == 20_000, "the cancelled energy does not count against the tick limit");
+                h.assertTrue(top.insert(0, water, 1000, tx) == 1000, "first valve fills again");
+                try (var inner = net.neoforged.neoforge.transfer.transaction.Transaction.open(tx)) {
+                    h.assertTrue(side.insert(0, water, 500, inner) == 500, "second valve fills in the inner transfer");
+                }
+                tx.commit();
+            }
+            h.assertTrue(c.core().fluid().amount() == 1000, "only the kept fill stays, got " + c.core().fluid().amount());
+            h.assertTrue(c.core().energy().stored() == 19_000, "only the kept fill is paid for, got " + c.core().energy().stored());
+            h.succeed();
+        });
+    }
+
     /** A Charge Pad facing up charges an Exchanger lying on it. */
     public static void chargePadChargesItemOnGround(GameTestHelper h) {
         BlockPos pad = new BlockPos(3, 1, 3);

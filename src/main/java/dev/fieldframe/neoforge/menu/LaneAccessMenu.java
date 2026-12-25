@@ -26,6 +26,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 public final class LaneAccessMenu extends AbstractContainerMenu {
     private final ChassisBlockEntity be;
     private final dev.fieldframe.neoforge.chassis.FieldKitRuntime.Kit kit;
+    /** Server: the storages this screen was opened on. */
+    private final Object[] opened = new Object[ChassisSpec.ITEM_LANES];
     private final Player viewer;
     private final BlockPos pos;
     private final int mask;
@@ -109,6 +111,16 @@ public final class LaneAccessMenu extends AbstractContainerMenu {
         return new LaneAccessMenu(id, inv, null, null, pos, mask, sizes);
     }
 
+    /** Whether {@code core} still works on the storages this screen was opened on; bolting or unbolting swaps them. */
+    private boolean sameLanes(dev.fieldframe.core.chassis.ChassisCore core) {
+        for (int i = 0; i < opened.length; i++) {
+            if (core.lane(i) != opened[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private LaneAccessMenu(int id, Inventory inv, ChassisBlockEntity be, dev.fieldframe.neoforge.chassis.FieldKitRuntime.Kit kit, BlockPos pos, int mask, int[] sizes) {
         super(FfContent.LANE_MENU.get(), id);
         this.be = be;
@@ -116,6 +128,10 @@ public final class LaneAccessMenu extends AbstractContainerMenu {
         this.viewer = inv.player;
         this.pos = pos;
         this.mask = mask;
+        var core = be != null ? be.core() : kit != null ? kit.core : null;
+        for (int i = 0; core != null && i < opened.length; i++) {
+            opened[i] = core.lane(i);
+        }
         int y = 18;
         int total = 0;
         for (int lane = 0; lane < ChassisSpec.ITEM_LANES; lane++) {
@@ -166,6 +182,7 @@ public final class LaneAccessMenu extends AbstractContainerMenu {
     public boolean stillValid(Player player) {
         if (kit != null) {
             return !dev.fieldframe.neoforge.chassis.FieldKitRuntime.find(player, kit.id).isEmpty()
+                    && dev.fieldframe.neoforge.chassis.FieldKitRuntime.isCurrent(kit) && sameLanes(kit.core)
                     && java.util.Arrays.equals(sizes(kit.core), laneSlots);
         }
         if (be == null) {
@@ -173,7 +190,7 @@ public final class LaneAccessMenu extends AbstractContainerMenu {
         }
         BlockEntity live = player.level().getBlockEntity(pos);
         return live == be && !be.isRemoved() && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64
-                && mask(be) == mask && java.util.Arrays.equals(sizes(be), sizesFor());
+                && sameLanes(be.core()) && mask(be) == mask && java.util.Arrays.equals(sizes(be), sizesFor());
     }
 
     private int[] sizesFor() {

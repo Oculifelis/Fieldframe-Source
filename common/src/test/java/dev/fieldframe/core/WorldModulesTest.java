@@ -470,4 +470,20 @@ class WorldModulesTest {
                 new dev.fieldframe.core.blueprint.BlueprintOps.Source(0, 0, 0, c))).toData().toString();
         assertFalse(bp.contains("1234-uuid"));
     }
+
+    /** A trial transfer that is called off gives back the Service Port's own allowance too. */
+    @Test
+    void servicePortLimitRollsBackWithTheContents() {
+        c.install(LocalFace.LEFT, FieldframeRegistry.module(BuiltinModules.SERVICE_PORT),
+                cfg(BuiltinModules.SERVICE_PORT, "item_limit", 5));
+        c.lane(0).insert(WHEAT, 64, false);
+        w.time++;
+        c.tick(w);
+        var store = c.exposedItems(Orientation.DEFAULT.toWorld(LocalFace.LEFT));
+        Object before = c.snapshotResources();
+        assertEquals(5, store.extract(WHEAT, 64, false));
+        c.restoreResources(before);
+        assertEquals(64, c.lane(0).countOf(WHEAT));
+        assertEquals(5, store.extract(WHEAT, 64, false), "the called-off transfer used up nothing");
+    }
 }

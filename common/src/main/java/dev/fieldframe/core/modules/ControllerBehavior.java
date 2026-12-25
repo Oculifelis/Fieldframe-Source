@@ -16,6 +16,7 @@ import dev.fieldframe.core.controller.ControllerVM;
 public final class ControllerBehavior implements ModuleBehavior {
     private ControllerVM vm = new ControllerVM(ControllerProgram.empty());
     private String loadedSource;
+    private int loadedMaxRules;
     private String parseError = "";
     private long lastStep;
     private FfData pendingState;
@@ -23,12 +24,18 @@ public final class ControllerBehavior implements ModuleBehavior {
 
     private void ensureProgram(ModuleContext ctx) {
         String src = ctx.config().text("program");
-        if (src.equals(loadedSource)) {
+        int maxRules = ControllerProgram.MAX_RULES + ctx.chassis().extraControllerRules();
+        if (src.equals(loadedSource) && maxRules == loadedMaxRules) {
             return;
         }
+        boolean sameProgram = src.equals(loadedSource) && parseError.isEmpty();
         loadedSource = src;
+        loadedMaxRules = maxRules;
+        if (sameProgram && vm.program().rules().size() <= maxRules) {
+            return; // only the limit moved and the running program still fits
+        }
         try {
-            ControllerProgram p = ControllerProgram.parse(src);
+            ControllerProgram p = ControllerProgram.parse(src, maxRules);
             vm.replaceProgram(p);
             parseError = "";
             if (pendingState != null) {

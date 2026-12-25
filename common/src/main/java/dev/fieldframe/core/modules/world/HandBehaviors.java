@@ -118,6 +118,10 @@ public final class HandBehaviors {
                 if (report(ctx, r.outcome(), t)) {
                     return;
                 }
+                // Whatever the empty hand picked up (the plant from a flower pot, a book) goes to the output lane.
+                if (r.heldAfter() != null && r.heldAfterCount() > 0) {
+                    pending.add(r.heldAfter(), r.heldAfterCount());
+                }
                 finish(ctx, r, cost, "hand");
                 return;
             }
@@ -279,7 +283,7 @@ public final class HandBehaviors {
                     lane.extract(seed, 1, false);
                 }
             } else {
-                ctx.trace("replant " + seed.id() + ": " + o);
+                ctx.trace("replant " + seed.id() + " (" + o + ")");
                 if (fromPending) {
                     pending.add(seed, 1);
                 }
