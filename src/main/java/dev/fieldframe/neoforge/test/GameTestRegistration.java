@@ -206,6 +206,7 @@ public final class GameTestRegistration {
         TESTS.add(new Entry("bolt_chassis_share_storage", 400, MachineGameTests::boltedChassisShareStorage, false));
         TESTS.add(new Entry("bolt_orphaned_part_recovers", 100, MachineGameTests::orphanedBoltPartRecovers, false));
         TESTS.add(new Entry("bolt_covered_face_reached_from_edge", 100, MachineGameTests::coveredFaceReachedFromTheEdge, false));
+        TESTS.add(new Entry("block_drops_can_be_blown_up", 40, FeatureGameTests::blockDropsCanBeBlownUp, false));
         TESTS.add(new Entry("perf_baseline", 320, PerfGameTests::perfBaseline, false, true, "perf24"));
         TESTS.add(new Entry("perf_100", 320, PerfGameTests::perf100, false, true, "perf24"));
         TESTS.add(new Entry("perf_500", 320, PerfGameTests::perf500, false, true, "perf24"));

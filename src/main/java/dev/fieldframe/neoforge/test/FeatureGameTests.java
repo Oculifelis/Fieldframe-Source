@@ -41,6 +41,7 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.fluids.FluidStack;
 
+import java.util.List;
 import java.util.UUID;
 
 /** In-world tests of the EnderTech and FLORA feature sets on Forge 1.20.1. */
@@ -228,5 +229,37 @@ public final class FeatureGameTests {
         h.assertTrue(fp.getEffect(MobEffects.SPEED).getAmplifier() == 2, "level log10(100) = 2");
         fp.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         h.succeed();
+    }
+
+    /** Every loot table of ours drops its block when broken by hand and nothing in a blast far too big to survive. */
+    public static void blockDropsCanBeBlownUp(GameTestHelper h) {
+        int seen = 0;
+        for (net.minecraft.world.level.block.Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            var key = block.getLootTable();
+            if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(dev.fieldframe.neoforge.Fieldframe.MOD_ID) || key.isEmpty()) {
+                continue;
+            }
+            var table = h.getLevel().getServer().reloadableRegistries().getLootTable(key.get());
+            if (table == net.minecraft.world.level.storage.loot.LootTable.EMPTY) {
+                continue;
+            }
+            seen++;
+            h.assertTrue(!roll(h, block, table, 0).isEmpty(), key.get().identifier() + " drops nothing when broken");
+            h.assertTrue(roll(h, block, table, 1.0e9f).isEmpty(), key.get().identifier() + " still drops after a huge explosion");
+        }
+        h.assertTrue(seen == 15, "15 block loot tables loaded, found " + seen);
+        h.succeed();
+    }
+
+    private static List<ItemStack> roll(GameTestHelper h, net.minecraft.world.level.block.Block block,
+            net.minecraft.world.level.storage.loot.LootTable table, float explosionRadius) {
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(h.getLevel())
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(BlockPos.ZERO)))
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, ItemStack.EMPTY)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_STATE, block.defaultBlockState());
+        if (explosionRadius > 0) {
+            params.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.EXPLOSION_RADIUS, explosionRadius);
+        }
+        return table.getRandomItems(params.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.BLOCK));
     }
 }
