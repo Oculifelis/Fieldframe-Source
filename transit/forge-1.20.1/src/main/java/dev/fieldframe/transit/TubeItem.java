@@ -1,6 +1,7 @@
 package dev.fieldframe.transit;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -14,7 +15,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /**
  * Transit Tubes, the item. Placed on a block it is a straight node. Right-click a free end of a node or mouth to start
@@ -99,6 +104,10 @@ public final class TubeItem extends BlockItem {
             }
             return InteractionResult.FAIL;
         }
+        if (p != null && !allowed(level, p, stack, plan)) {
+            tell(p, "protected");
+            return InteractionResult.FAIL;
+        }
         if (plan.newNode()) {
             level.setBlock(plan.to().pos(), TrContent.TUBE.get().defaultBlockState().setValue(TubeBlock.AXIS, plan.to().dir().getAxis()),
                     Block.UPDATE_ALL);
@@ -123,6 +132,40 @@ public final class TubeItem extends BlockItem {
             return InteractionResultHolder.success(stack);
         }
         return super.use(level, p, hand);
+    }
+
+    /**
+     * Whether the player may build in every block the curve fills. A curve reaches far from the block clicked, so each
+     * one is asked about on its own, with the block in place as a claim mod expects, and put back as it was.
+     */
+    private static boolean allowed(Level level, Player p, ItemStack stack, TubePlan plan) {
+        BlockPos far = plan.to().pos();
+        Set<BlockPos> cells = new LinkedHashSet<>(Tubes.bodies(plan.curve(), plan.from().pos(), far).keySet());
+        if (plan.newNode()) {
+            cells.add(far);
+        } else if (!level.mayInteract(p, far)) {
+            return false;
+        }
+        boolean capture = level.captureBlockSnapshots;
+        level.captureBlockSnapshots = false;
+        try {
+            for (BlockPos cell : cells) {
+                if (!level.mayInteract(p, cell) || !p.mayUseItemAt(cell, Direction.UP, stack)) {
+                    return false;
+                }
+                BlockState put = (cell.equals(far) ? TrContent.TUBE : TrContent.BODY).get().defaultBlockState();
+                var before = net.minecraftforge.common.util.BlockSnapshot.create(level.dimension(), level, cell);
+                level.setBlock(cell, put, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                boolean refused = net.minecraftforge.event.ForgeEventFactory.onBlockPlace(p, before, Direction.UP);
+                before.restore(true, false);
+                if (refused) {
+                    return false;
+                }
+            }
+            return true;
+        } finally {
+            level.captureBlockSnapshots = capture;
+        }
     }
 
     private static void tell(Player p, String key) {
