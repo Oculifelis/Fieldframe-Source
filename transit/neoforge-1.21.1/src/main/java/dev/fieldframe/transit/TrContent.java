@@ -34,7 +34,7 @@ public final class TrContent {
             BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.6f).sound(SoundType.GLASS).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)
                     .isSuffocating((s, l, pos) -> false).isViewBlocking((s, l, pos) -> false).isRedstoneConductor((s, l, pos) -> false));
     public static final DeferredBlock<TubeMouthBlock> MOUTH = BLOCKS.registerBlock("tube_mouth", TubeMouthBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK));
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion().pushReaction(PushReaction.BLOCK));
 
     public static final DeferredItem<TubeItem> TUBE_ITEM = ITEMS.registerItem("transit_tube", p -> new TubeItem(TUBE.get(), p));
     public static final DeferredItem<BlockItem> MOUTH_ITEM = ITEMS.registerSimpleBlockItem("tube_mouth", MOUTH);
