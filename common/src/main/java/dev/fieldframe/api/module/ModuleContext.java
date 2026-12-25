@@ -109,6 +109,11 @@ public interface ModuleContext {
             return java.util.List.of();
         }
 
+        /** Controller rules the installed upgrades allow on top of the normal limit. */
+        default int extraControllerRules() {
+            return 0;
+        }
+
         long itemCount(int lane);
 
         long itemCapacity(int lane);

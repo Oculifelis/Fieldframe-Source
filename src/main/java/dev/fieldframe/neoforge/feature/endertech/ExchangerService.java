@@ -9,6 +9,7 @@ import dev.fieldframe.neoforge.adapter.Dirs;
 import dev.fieldframe.neoforge.feature.ItemEnergy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.FrontAndTop;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,13 +20,25 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -71,7 +84,52 @@ public final class ExchangerService {
         if (s.getBlock() instanceof RedstoneLampBlock || !s.getFluidState().isEmpty() || s.canBeReplaced()) {
             return false;
         }
-        return s.getBlock().asItem() != Items.AIR;
+        return s.getBlock().asItem() != Items.AIR && itemState(s) != null;
+    }
+
+    /**
+     * What one item of this block places: how it faces and attaches is kept, while anything the item does not carry
+     * (a second slab, more candles, a charge) goes back to a freshly placed block. Null for a block whose item is not
+     * the whole block: a filled cauldron, a planted flower pot, lichen on several sides.
+     */
+    static BlockState itemState(BlockState s) {
+        Block b = s.getBlock();
+        if (b instanceof AbstractCauldronBlock && b != Blocks.CAULDRON || b instanceof FlowerPotBlock && b != Blocks.FLOWER_POT
+                || b instanceof MultifaceBlock) {
+            return null;
+        }
+        BlockState out = b.defaultBlockState();
+        for (Property<?> p : s.getProperties()) {
+            if (placedByHand(p, s)) {
+                out = copy(s, out, p);
+            }
+        }
+        // Sea pickles and coral are wet by default; the item brings no water with it.
+        if (out.hasProperty(BlockStateProperties.WATERLOGGED)) {
+            out = out.setValue(BlockStateProperties.WATERLOGGED, false);
+        }
+        // Leaves put down by hand never decay.
+        return out.hasProperty(BlockStateProperties.PERSISTENT) ? out.setValue(BlockStateProperties.PERSISTENT, true) : out;
+    }
+
+    private static boolean placedByHand(Property<?> p, BlockState s) {
+        Class<?> c = p.getValueClass();
+        if (c == SlabType.class) {
+            return s.getValue(p) != SlabType.DOUBLE;
+        }
+        return c == Direction.class || c == Direction.Axis.class || c == Half.class || c == DoubleBlockHalf.class || c == StairsShape.class
+                || c == AttachFace.class || c == DoorHingeSide.class || c == FrontAndTop.class || c == RailShape.class
+                || p == BlockStateProperties.ROTATION_16 || p == BlockStateProperties.OPEN || p == BlockStateProperties.HANGING;
+    }
+
+    private static <T extends Comparable<T>> BlockState copy(BlockState from, BlockState to, Property<T> p) {
+        return to.setValue(p, from.getValue(p));
+    }
+
+    /** Joins up with the blocks around it (fences, walls, panes); a block that would fall off there keeps its state. */
+    private static BlockState joined(BlockState s, ServerLevel level, BlockPos pos) {
+        BlockState n = Block.updateFromNeighbourShapes(s, level, pos);
+        return n.is(s.getBlock()) ? n : s;
     }
 
     public static void queue(ServerPlayer p, InteractionHand hand, BlockPos origin, WorldDir normal, BlockState match, BlockState replacement, int radius) {
@@ -80,7 +138,9 @@ public final class ExchangerService {
 
     public static void queue(ServerPlayer p, InteractionHand hand, BlockPos origin, WorldDir normal, BlockState match, BlockState replacement, int radius,
             Options opts) {
-        if (match.equals(replacement) && !opts.directional()) {
+        // Tools set up before 0.4.4 can still hold a state one item does not pay for.
+        replacement = itemState(replacement);
+        if (replacement == null || match.equals(replacement) && !opts.directional()) {
             return;
         }
         ExchangeJob job = new ExchangeJob(normal, radius, opts.mode(), ExchangerTuning.ticksPerRing(), opts.facing());
@@ -125,7 +185,7 @@ public final class ExchangerService {
         if (r.opts().fuzzyPct() < 100 && level.getRandom().nextInt(100) >= r.opts().fuzzyPct()) {
             return ExchangeJob.Swap.PASS;
         }
-        BlockState placed = r.opts().directional() ? oriented(p, r, level, pos) : r.replacement();
+        BlockState placed = joined(r.opts().directional() ? oriented(p, r, level, pos) : r.replacement(), level, pos);
         if (placed.equals(state)) {
             return ExchangeJob.Swap.PASS;
         }
@@ -204,7 +264,8 @@ public final class ExchangerService {
             if (s == null || !s.is(r.replacement().getBlock())) {
                 return r.replacement();
             }
-            return Block.updateFromNeighbourShapes(s, level, pos);
+            s = itemState(s); // placing onto a slab or candle of its own kind would add to it
+            return s == null ? r.replacement() : s;
         } catch (RuntimeException ex) {
             return r.replacement();
         }

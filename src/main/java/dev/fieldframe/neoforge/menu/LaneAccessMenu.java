@@ -29,6 +29,8 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 public final class LaneAccessMenu extends AbstractContainerMenu {
     private final ChassisBlockEntity be;
     private final dev.fieldframe.neoforge.chassis.FieldKitRuntime.Kit kit;
+    /** Server: the storages this screen was opened on. */
+    private final Object[] opened = new Object[ChassisSpec.ITEM_LANES];
     private final Player viewer;
     private final BlockPos pos;
     private final int mask;
@@ -112,6 +114,16 @@ public final class LaneAccessMenu extends AbstractContainerMenu {
         return new LaneAccessMenu(id, inv, null, null, pos, mask, sizes);
     }
 
+    /** Whether {@code core} still works on the storages this screen was opened on; bolting or unbolting swaps them. */
+    private boolean sameLanes(dev.fieldframe.core.chassis.ChassisCore core) {
+        for (int i = 0; i < opened.length; i++) {
+            if (core.lane(i) != opened[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private LaneAccessMenu(int id, Inventory inv, ChassisBlockEntity be, dev.fieldframe.neoforge.chassis.FieldKitRuntime.Kit kit, BlockPos pos, int mask, int[] sizes) {
         super(FfContent.LANE_MENU.get(), id);
         this.be = be;
@@ -119,6 +131,10 @@ public final class LaneAccessMenu extends AbstractContainerMenu {
         this.viewer = inv.player;
         this.pos = pos;
         this.mask = mask;
+        var core = be != null ? be.core() : kit != null ? kit.core : null;
+        for (int i = 0; core != null && i < opened.length; i++) {
+            opened[i] = core.lane(i);
+        }
         int y = 18;
         int total = 0;
         for (int lane = 0; lane < ChassisSpec.ITEM_LANES; lane++) {
@@ -169,6 +185,7 @@ public final class LaneAccessMenu extends AbstractContainerMenu {
     public boolean stillValid(Player player) {
         if (kit != null) {
             return !dev.fieldframe.neoforge.chassis.FieldKitRuntime.find(player, kit.id).isEmpty()
+                    && dev.fieldframe.neoforge.chassis.FieldKitRuntime.isCurrent(kit) && sameLanes(kit.core)
                     && java.util.Arrays.equals(sizes(kit.core), laneSlots);
         }
         if (be == null) {
@@ -176,7 +193,7 @@ public final class LaneAccessMenu extends AbstractContainerMenu {
         }
         BlockEntity live = player.level().getBlockEntity(pos);
         return live == be && !be.isRemoved() && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64
-                && mask(be) == mask && java.util.Arrays.equals(sizes(be), sizesFor());
+                && sameLanes(be.core()) && mask(be) == mask && java.util.Arrays.equals(sizes(be), sizesFor());
     }
 
     private int[] sizesFor() {
@@ -215,9 +232,13 @@ public final class LaneAccessMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
         if (index < laneSlotCount) {
-            if (!moveItemStackTo(stack, laneSlotCount, slots.size(), true)) {
+            // A lane slot hands out a copy, so what moved is taken from the lane itself.
+            ItemStack rest = stack.copy();
+            if (!moveItemStackTo(rest, laneSlotCount, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
+            slot.remove(copy.getCount() - rest.getCount());
+            return copy;
         } else {
             int lane = laneFor(stack);
             if (lane < 0) {
@@ -227,9 +248,19 @@ public final class LaneAccessMenu extends AbstractContainerMenu {
             for (int l = 0; l < lane; l++) {
                 from += laneSlots[l];
             }
-            if (!moveItemStackTo(stack, from, from + laneSlots[lane], false)) {
+            IItemHandler h = ((SlotItemHandler) slots.get(from)).getItemHandler();
+            ItemStack rest = stack.copy();
+            for (boolean started : new boolean[]{true, false}) {
+                for (int s = 0; s < laneSlots[lane] && !rest.isEmpty(); s++) {
+                    if (slots.get(from + s).hasItem() == started) {
+                        rest = h.insertItem(s, rest, false);
+                    }
+                }
+            }
+            if (rest.getCount() == stack.getCount()) {
                 return ItemStack.EMPTY;
             }
+            stack.setCount(rest.getCount());
         }
         if (stack.isEmpty()) {
             slot.set(ItemStack.EMPTY);

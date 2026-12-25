@@ -18,20 +18,28 @@ import java.util.List;
  * event are face-local: x = depth, y = right, z = up; whole-face actions (entities, items) use 0, 0, 0.
  * Probing is never vetoed.
  */
-final class GuardedActions implements WorldActions {
+public final class GuardedActions implements WorldActions {
     private final WorldActions inner;
     private final ModuleContext ctx;
 
-    GuardedActions(WorldActions inner, ModuleContext ctx) {
+    private boolean vetoed;
+
+    public GuardedActions(WorldActions inner, ModuleContext ctx) {
         this.inner = inner;
         this.ctx = ctx;
+    }
+
+    @Override
+    public boolean refusedByClaim() {
+        return !vetoed && inner.refusedByClaim();
     }
 
     private boolean allowed(String action, WorkTarget t) {
         int x = t == null ? 0 : t.depth();
         int y = t == null ? 0 : t.right();
         int z = t == null ? 0 : t.up();
-        return ctx.post(new FieldframeEvents.WorldAction(ctx.address(), ctx.definition().id(), action, x, y, z));
+        vetoed = !ctx.post(new FieldframeEvents.WorldAction(ctx.address(), ctx.definition().id(), action, x, y, z));
+        return !vetoed;
     }
 
     @Override
@@ -100,6 +108,22 @@ final class GuardedActions implements WorldActions {
     @Override
     public int applyEffect(int range, dev.fieldframe.api.id.FfId effect, int ticks, int amplifier) {
         return allowed("apply_effect", null) ? inner.applyEffect(range, effect, ticks, amplifier) : 0;
+    }
+
+    @Override
+    public AttackResult attackMobs(LocalFace face, int range, ItemVariant weapon, boolean named, int maxTargets) {
+        return allowed("attack", null) ? inner.attackMobs(face, range, weapon, named, maxTargets)
+                : new AttackResult(Outcome.PROTECTED, 0, 0, weapon);
+    }
+
+    @Override
+    public int temperature(WorkTarget t) {
+        return inner.temperature(t);
+    }
+
+    @Override
+    public WalkingAnimal animalOnTreadmill(LocalFace face) {
+        return inner.animalOnTreadmill(face);
     }
 
     @Override

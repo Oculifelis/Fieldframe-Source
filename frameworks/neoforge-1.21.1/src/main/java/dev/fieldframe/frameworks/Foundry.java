@@ -29,7 +29,8 @@ import java.util.Map;
  *       to {@value #maxK()} K; without power it cools. A metal melts only once the pool is as hot as the metal's fluid
  *       (capped at {@value #meltCap()} K, so every metal melts at full heat).</li>
  *   <li>Melting: Fieldframe's melting recipes (Metallurgy's metals included), one item per crucible every half
- *       second, {@value #meltRfPerMb()} RF per mB. Ores of a metal with a molten form melt to two ingots' worth.</li>
+ *       second, {@code foundry.melt_rf_per_mb} RF per mB, and more for lava
+ *       ({@link MeltPower}). Ores of a metal with a molten form melt to two ingots' worth.</li>
  *   <li>Pouring: a metal waits in the pool while an alloy it belongs to has all its other metals present (in the
  *       pool, or still unmelted in the Orange storage), so alloys get the chance to form; anything else pours, densest
  *       first, up to an ingot a tick. Nothing waits while the pool is too full to melt more.</li>
@@ -71,11 +72,6 @@ public final class Foundry {
         return FwTuning.get("foundry.melt_cap");
     }
 
-    /** Tuning {@code foundry.melt_rf_per_mb}. */
-    public static long meltRfPerMb() {
-        return FwTuning.getLong("foundry.melt_rf_per_mb");
-    }
-
     /** Tuning {@code foundry.pour_per_tick}. */
     public static long pourPerTick() {
         return FwTuning.getLong("foundry.pour_per_tick");
@@ -92,6 +88,7 @@ public final class Foundry {
     /** The last melting pass found no room in the pool. */
     private boolean crowded;
     private double temperature = ambient();
+    private final MeltPower power = new MeltPower();
     private int crucibles;
 
     public int crucibles() {
@@ -169,14 +166,16 @@ public final class Foundry {
                 crowded = true;
                 continue;
             }
-            long rf = meltRfPerMb() * m.amount();
-            if (hub.energy().extract(rf, true) < rf) {
+            long rf = MeltPower.cost(m.fluid().toString(), m.amount());
+            long before = power.paid();
+            if (!power.ready(hub.energy(), rf, heatRf() * crucibles)) {
+                changed |= power.paid() != before;
                 break;
             }
             if (in.extractSlot(s, m.count(), false) != m.count()) {
                 continue;
             }
-            hub.energy().extract(rf, false);
+            power.pay(hub.energy(), rf);
             pool.merge(m.fluid(), m.amount(), Long::sum);
             budget--;
             changed = true;
@@ -314,7 +313,7 @@ public final class Foundry {
     FfData save() {
         List<Object> list = new ArrayList<>();
         pool.forEach((f, a) -> list.add(new FfData().putString("fluid", f.toString()).putLong("amount", a)));
-        return new FfData().putList("pool", list).putDouble("temperature", temperature);
+        return new FfData().putList("pool", list).putDouble("temperature", temperature).putLong("meltPaid", power.paid());
     }
 
     void load(FfData d) {
@@ -329,6 +328,7 @@ public final class Foundry {
             }
         }
         temperature = Math.max(ambient(), Math.min(maxK(), d.getDouble("temperature", ambient())));
+        power.setPaid(d.getLong("meltPaid", 0));
     }
 
     /** What is lost when the crucibles are gone: the pool beyond the remaining capacity (fluid, like a broken tank). */

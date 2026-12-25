@@ -272,7 +272,7 @@ public final class DeviceBehaviors {
             int range = (int) Math.max(1, Math.round(ctx.tunable("range")));
             int points = a.collectExperience(ctx.face(), range, room);
             if (points <= 0) {
-                ctx.setStatus(Statuses.NOTHING_TO_DO);
+                ctx.setStatus(a.refusedByClaim() ? Statuses.protectedTarget(ctx.face().key()) : Statuses.NOTHING_TO_DO);
                 interval(ctx);
                 return;
             }

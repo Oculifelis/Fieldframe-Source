@@ -65,7 +65,9 @@ public class TankPartBlock extends BaseEntityBlock {
     @SuppressWarnings("deprecation")
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
         super.onPlace(state, level, pos, old, moving);
-        TankControllerEntity.requestRecheck(level, pos);
+        if (!old.is(this)) { // only a new part changes the structure; a controller lighting up does not
+            TankControllerEntity.requestRecheck(level, pos);
+        }
     }
 
     @Override

@@ -53,6 +53,7 @@ public final class FwTuning {
         d.put("foundry.max_k", new Spec(2_000, 1, 10_000, "hottest it gets, K"));
         d.put("foundry.melt_cap", new Spec(1_600, 1, 10_000, "melting point used for metals without one, K"));
         d.put("foundry.melt_rf_per_mb", new Spec(14, 0, 1_000_000, "RF per mB melted"));
+        d.put("foundry.lava_rf_per_mb", new Spec(51, 0, 1_000_000, "RF per mB melted into lava, a fuel worth 50 RF per mB (never less than melt_rf_per_mb)"));
         d.put("foundry.pour_per_tick", new Spec(144, 1, 1_000_000, "mB poured a tick"));
         d.put("cooling_tower.mb_per_fin", new Spec(40, 0, 1_000_000, "steam turned back into water a tick per Cooling Fin, mB"));
         d.put("foundry.ore_bonus_mb", new Spec(288, 0, 1_000_000, "extra mB from an ore"));

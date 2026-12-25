@@ -101,6 +101,21 @@ class FluidArmorEffectsTest {
         assertEquals(500, FluidArmorEffects.all().get(0).minMb());
     }
 
+    /** A big pack's fluid armor table is larger than one file may be; building and reading the synced copy both have to cope. */
+    @Test
+    void largeTablesReachTheClient() {
+        FluidArmorEffects.load(Map.of(), List.of(s -> {
+            for (int i = 0; i < 4_000; i++) {
+                s.effect("pack:molten_metal_number_" + i, FfId.parse("minecraft:luck"), 1, 500, 0, 1);
+            }
+        }));
+        assertTrue(FluidArmorEffects.toJson().length() > dev.fieldframe.api.data.FfJson.DEFAULT_MAX_CHARS);
+        String json = TableSync.toJson();
+        FluidArmorEffects.load(Map.of(), List.of());
+        assertTrue(TableSync.acceptSync(json));
+        assertEquals(4_000, FluidArmorEffects.all().size());
+    }
+
     @Test
     void chargeHoldsAnyFluidAndInfuserAcceptsTableFluids() {
         Flora.Charge c = new Flora.Charge();

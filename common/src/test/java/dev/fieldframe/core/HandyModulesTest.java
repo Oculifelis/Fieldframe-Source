@@ -168,4 +168,30 @@ class HandyModulesTest {
         assertTrue(!cfg.getBool("named", true), "named mobs are off by default");
         assertEquals(List.of("metallurgy", "minecraft", "fieldframe"), Unification.DEFAULT);
     }
+
+    @Test
+    void grinderSwitchedOffLeavesDropsAloneAndPacksCanVetoIt() {
+        ItemVariant bone = ItemVariant.Simple.of("minecraft:bone");
+        w.actions.groundItems.put(LocalFace.FRONT, new java.util.ArrayList<>(List.of(new dev.fieldframe.api.world.WorldActions.Drop(bone, 2))));
+        w.actions.mobs.put(LocalFace.FRONT, 5);
+        c.energy().receive(10_000, false);
+        install(LocalFace.FRONT, SmallModules.MOB_GRINDER, null);
+        assertTrue(c.setBinding(LocalFace.FRONT, "enable", 3).ok());
+        TestSupport.run(c, w, 30);
+        assertEquals(0, c.lane(1).totalCount(), "off: nothing is picked up");
+        assertEquals(5, w.actions.mobs.get(LocalFace.FRONT));
+        assertTrue(c.setBinding(LocalFace.FRONT, "enable", -1).ok());
+        Object owner = new Object();
+        dev.fieldframe.api.event.FieldframeEvents.register(dev.fieldframe.api.event.FieldframeEvents.WorldAction.class, e -> e.cancel("quiet_zone"), owner);
+        try {
+            TestSupport.run(c, w, 30);
+            assertEquals(5, w.actions.mobs.get(LocalFace.FRONT), "a pack said no");
+            assertEquals(0, c.lane(1).totalCount());
+        } finally {
+            dev.fieldframe.api.event.FieldframeEvents.unregisterOwner(owner);
+        }
+        TestSupport.run(c, w, 30);
+        assertTrue(w.actions.mobs.get(LocalFace.FRONT) < 5);
+        assertEquals(2, c.lane(1).countOf(bone));
+    }
 }

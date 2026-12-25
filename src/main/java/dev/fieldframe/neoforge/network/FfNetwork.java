@@ -76,12 +76,18 @@ public final class FfNetwork {
             return TYPE;
         }
 
+        private static void checkSync(String what, boolean ok) {
+            if (!ok) {
+                dev.fieldframe.neoforge.Fieldframe.LOG.warn("Fieldframe could not read the {} sent by the server; keeping the old ones", what);
+            }
+        }
+
         static void handle(FuelSync m, IPayloadContext ctx) {
             ctx.enqueueWork(() -> {
-                dev.fieldframe.core.material.Fuels.acceptSync(m.json());
-                dev.fieldframe.core.material.Auras.acceptSync(m.auras());
-                dev.fieldframe.core.material.RecipeFilters.acceptSync(m.filters());
-                dev.fieldframe.core.material.TableSync.acceptSync(m.tables());
+                checkSync("fuels", dev.fieldframe.core.material.Fuels.acceptSync(m.json()));
+                checkSync("Aura Chamber recipes", dev.fieldframe.core.material.Auras.acceptSync(m.auras()));
+                checkSync("recipe filters", dev.fieldframe.core.material.RecipeFilters.acceptSync(m.filters()));
+                checkSync("machine tables", dev.fieldframe.core.material.TableSync.acceptSync(m.tables()));
             });
         }
 
@@ -279,6 +285,13 @@ public final class FfNetwork {
                 return;
             }
             if (a.action.equals("open")) {
+                // Opening from afar is still a use of the block: claim and lock mods get their say first.
+                net.minecraft.core.Direction side = dev.fieldframe.neoforge.adapter.Dirs.toMc(core.orientation().toWorld(face));
+                var use = net.neoforged.neoforge.common.CommonHooks.onRightClickBlock(p, net.minecraft.world.InteractionHand.MAIN_HAND, a.pos,
+                        new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(a.pos).relative(side, 0.5), side, a.pos, false));
+                if (use.isCanceled() || use.getUseBlock() == net.neoforged.neoforge.common.util.TriState.FALSE) {
+                    return;
+                }
                 openInspector(p, be, face);
                 return;
             }

@@ -262,20 +262,27 @@ public final class BoltLinks {
             return;
         }
         if (info.has("lead")) {
-            List<Object[]> spill = core.group() != null ? BoltGroup.breakPart(core) : List.of();
-            drop(level, be.getBlockPos(), spill);
+            boolean linked = core.group() != null;
+            drop(level, be.getBlockPos(), linked ? BoltGroup.breakPart(core) : List.of());
+            dropBolts(level, be.getBlockPos(), 1);
             BlockPos lp = apply(be.getBlockPos(), info.getString("lead", ""));
             ChassisBlockEntity lead = at(level, lp);
             if (lead != null) {
                 List<String> list = parts(lead.core());
                 list.remove(offset(lp, be.getBlockPos()));
                 setParts(lead, list);
+                if (!linked) {
+                    // Broken before it had linked up again after loading: the lead must stop waiting for it.
+                    drop(level, be.getBlockPos(), lead.core().group() != null ? BoltGroup.forgetMissing(lead.core(), list.size() + 1)
+                            : list.isEmpty() ? lead.core().shrinkToOwn() : List.of());
+                }
             }
         } else {
             List<String> list = parts(core);
             if (core.group() != null) {
                 BoltGroup.breakPart(core);
             }
+            dropBolts(level, be.getBlockPos(), list.size());
             for (String off : list) {
                 ChassisBlockEntity p = at(level, apply(be.getBlockPos(), off));
                 if (p != null) {
@@ -290,6 +297,14 @@ public final class BoltLinks {
 
     static void onUnload(ChassisBlockEntity be) {
         BoltGroup.unload(be.core());
+    }
+
+    /** The Frame Bolts that held a broken machine together, one for each part it had besides the lead. */
+    private static void dropBolts(Level level, BlockPos pos, int count) {
+        if (count > 0) {
+            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                    new ItemStack(FfContent.FRAME_BOLT.get(), count));
+        }
     }
 
     private static void drop(Level level, BlockPos pos, List<Object[]> spill) {

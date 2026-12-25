@@ -14,6 +14,13 @@ public final class ConfiguratorItem extends Item {
         super(props);
     }
 
+    /** Sneak-use on a chassis goes to the chassis (sneaking normally skips the block). */
+    @Override
+    public boolean doesSneakBypassUse(ItemStack stack, net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.entity.player.Player player) {
+        return level.getBlockState(pos).getBlock() instanceof dev.fieldframe.neoforge.chassis.ChassisBlock;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.translatable("item.fieldframe.configurator.desc1").withStyle(ChatFormatting.GRAY));

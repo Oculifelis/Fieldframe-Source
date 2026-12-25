@@ -146,6 +146,9 @@ public final class ManualScreen extends Screen {
 
     private void back() {
         if (!HISTORY.isEmpty()) {
+            if (noteOpen) {
+                toggleNote(); // saves it to the page being left
+            }
             current = HISTORY.pop();
             scroll = 0;
         }
@@ -488,7 +491,8 @@ public final class ManualScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double delta) {
         if (mouseX < x0 + SIDE) {
-            sideScroll = Math.max(0, sideScroll - (int) (delta * 10));
+            int most = Math.max(0, sideItems().size() * 10 - (H - 38));
+            sideScroll = Math.max(0, Math.min(most, sideScroll - (int) (delta * 10)));
         } else {
             scrollBy((int) (-delta * 12));
         }
@@ -500,8 +504,21 @@ public final class ManualScreen extends Screen {
         scroll = Math.max(0, Math.min(Math.max(0, contentHeight - viewH), scroll + d));
     }
 
+    /** The key that opened a text box also types its letter; that one is dropped. */
+    private boolean dropNextChar;
+
+    @Override
+    public boolean charTyped(char c, int mods) {
+        if (dropNextChar) {
+            dropNextChar = false;
+            return true;
+        }
+        return super.charTyped(c, mods);
+    }
+
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        dropNextChar = false;
         if (getFocused() instanceof EditBox box && box.isFocused()) {
             if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER) {
                 if (box == note) {
@@ -517,6 +534,7 @@ public final class ManualScreen extends Screen {
             case GLFW.GLFW_KEY_SLASH -> {
                 setFocused(search);
                 search.setFocused(true);
+                dropNextChar = true;
                 return true;
             }
             case GLFW.GLFW_KEY_BACKSPACE -> {
@@ -547,6 +565,7 @@ public final class ManualScreen extends Screen {
             }
             case GLFW.GLFW_KEY_N -> {
                 toggleNote();
+                dropNextChar = noteOpen;
                 return true;
             }
             default -> {

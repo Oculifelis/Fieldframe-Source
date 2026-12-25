@@ -454,15 +454,33 @@ public final class FieldframeKubeJSPlugin implements KubeJSPlugin {
         }
 
         public void tune(String module, String key, double value) {
-            collector.tune(FfId.parse(module), key, value, "kubejs server script");
+            FfId id = moduleId(module);
+            if (id != null) {
+                collector.tune(id, key, value, "kubejs server script");
+            }
         }
 
         public void disable(String module) {
-            collector.disable(FfId.parse(module));
+            FfId id = moduleId(module);
+            if (id != null) {
+                collector.disable(id);
+            }
         }
 
         public void enable(String module) {
-            collector.enable(FfId.parse(module));
+            FfId id = moduleId(module);
+            if (id != null) {
+                collector.enable(id);
+            }
+        }
+
+        /** The id, or null and a log line when it is not one, so the rest of the script still applies. */
+        private static FfId moduleId(String module) {
+            FfId id = FfId.tryParse(module);
+            if (id == null) {
+                Fieldframe.LOG.error("Fieldframe tuning, entry skipped: kubejs server script: {} is not a module id", module);
+            }
+            return id;
         }
     }
 

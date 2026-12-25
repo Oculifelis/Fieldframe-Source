@@ -56,21 +56,45 @@ public final class ProcessorBehavior implements ModuleBehavior {
         final List<Stack> products = new ArrayList<>();
         FluidVariant productFluid;
         long productFluidAmount;
+        /** What screens call this operation; worked out once, not saved. */
+        String makes;
     }
 
     private final ModuleDefinition def;
     private Operation op;
 
-    /** What the running operation makes, as an item or fluid id (screens show its name), else the recipe id. */
-    static String producing(Operation o) {
+    /**
+     * What an operation makes, as an item or fluid id (screens show its name): the recipe's main product, even when a
+     * chance roll gave none of it. An operation whose recipe is gone names what it holds, else the recipe's own name.
+     */
+    private String producing(ModuleContext ctx, Operation o) {
+        if (o.makes == null) {
+            o.makes = nameOf(ctx.world().recipes().recipes(def.processFamily()), o);
+        }
+        return o.makes;
+    }
+
+    static String nameOf(List<ProcessRecipe> recipes, Operation o) {
+        for (ProcessRecipe r : recipes) {
+            if (r.id().equals(o.recipe)) {
+                if (!r.itemResults().isEmpty()) {
+                    return r.itemResults().get(0).item().id().toString();
+                }
+                if (r.fluidResult() != null) {
+                    return r.fluidResult().fluid().id().toString();
+                }
+            }
+        }
         if (!o.products.isEmpty()) {
             return o.products.get(0).item().id().toString();
         }
         if (o.productFluid != null) {
             return o.productFluid.id().toString();
         }
-        return o.recipe.toString();
+        String path = o.recipe.path();
+        return path.substring(path.lastIndexOf('/') + 1).replace('_', ' ');
     }
+
     private FfId lastRecipe;
     private long lastGeneration = -1;
     private int completed;
@@ -125,7 +149,7 @@ public final class ProcessorBehavior implements ModuleBehavior {
             }
             op.progress++;
             ctx.emit("active", 15);
-            ctx.setStatus(Statuses.working(producing(op)));
+            ctx.setStatus(Statuses.working(producing(ctx, op)));
             if (op.progress >= op.duration) {
                 op.stage = Stage.OUTPUT_PENDING;
             } else {
@@ -158,9 +182,9 @@ public final class ProcessorBehavior implements ModuleBehavior {
         op = null;
         completed++;
         ctx.emit("done", 15);
-        ctx.trace("done " + done.recipe.path() + " #" + done.id);
+        ctx.trace("done " + producing(ctx, done));
         ctx.post(new FieldframeEvents.OperationCompleted(ctx.address(), def.id(), done.recipe, done.id));
-        ctx.setStatus(Statuses.working("cycle"));
+        ctx.setStatus(Statuses.working(producing(ctx, done)));
     }
 
     private boolean tryStart(ModuleContext ctx, ItemStore in, ItemStore out) {
@@ -284,7 +308,7 @@ public final class ProcessorBehavior implements ModuleBehavior {
             o.productFluidAmount = match.fluidResult().amount();
         }
         op = o;
-        ctx.trace("start " + match.id().path() + " #" + o.id);
+        ctx.trace("start " + producing(ctx, o));
         return true;
     }
 
@@ -355,7 +379,7 @@ public final class ProcessorBehavior implements ModuleBehavior {
                     ctx.spillFluid(op.reservedFluid, op.reservedFluidAmount - back);
                 }
             }
-            ctx.trace("refunded #" + op.id);
+            ctx.trace("refunded " + producing(ctx, op));
         } else {
             for (Stack s : op.products) {
                 settle(ctx, out, in, s);
@@ -367,7 +391,7 @@ public final class ProcessorBehavior implements ModuleBehavior {
                     ctx.spillFluid(op.productFluid, op.productFluidAmount - placed);
                 }
             }
-            ctx.trace("delivered #" + op.id + " on removal");
+            ctx.trace("delivered " + producing(ctx, op) + " on removal");
         }
         ctx.post(new FieldframeEvents.OperationFailed(ctx.address(), def.id(), "module_removed"));
         op = null;

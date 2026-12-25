@@ -138,7 +138,7 @@ public final class ExchangerItem extends Item {
         BlockState clicked = level.getBlockState(ctx.getClickedPos());
         if (player.isShiftKeyDown()) {
             if (ExchangerService.selectable(level, ctx.getClickedPos(), clicked, tier)) {
-                ItemEnergy.editData(stack, t -> t.put("source", NbtUtils.writeBlockState(clicked)));
+                ItemEnergy.editData(stack, t -> t.put("source", NbtUtils.writeBlockState(ExchangerService.itemState(clicked))));
                 player.displayClientMessage(Component.translatable("fieldframe.exchanger.source_set", clicked.getBlock().getName()), true);
             } else {
                 player.displayClientMessage(Component.translatable("fieldframe.exchanger.not_selectable"), true);
@@ -148,6 +148,10 @@ public final class ExchangerItem extends Item {
         BlockState source = source(stack);
         if (source == null) {
             player.displayClientMessage(Component.translatable("fieldframe.exchanger.no_source"), true);
+            return InteractionResult.FAIL;
+        }
+        if (ExchangerService.itemState(source) == null) {
+            player.displayClientMessage(Component.translatable("fieldframe.exchanger.not_selectable"), true);
             return InteractionResult.FAIL;
         }
         WorldDir normal = Dirs.toWorld(ctx.getClickedFace());

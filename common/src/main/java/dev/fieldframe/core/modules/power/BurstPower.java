@@ -228,7 +228,7 @@ public final class BurstPower {
                 if (fuel.extractSlot(s, 1, false) == 1) {
                     cap.charge(rf, capacity);
                     nextChamber = now + Math.max(20, Math.round(ctx.tunable("chamber_interval")));
-                    ctx.trace("chamber: detonated " + v.id().path() + ", +" + rf + " RF");
+                    ctx.trace("chamber: detonated " + v.id() + " for +" + rf + " RF");
                 }
                 return null;
             }

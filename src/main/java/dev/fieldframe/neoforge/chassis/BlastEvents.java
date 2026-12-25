@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 /**
  * Lets Blast Dampers catch explosions: on an explosion's start, the nearest damper whose radius covers it (from
  * {@link BurstPower#registry()}) cancels it and stores its energy on its next tick. Nothing breaks and nobody is hurt.
+ * Bursts of wind (wind charges, the Breeze, a Wind Burst mace) are not explosions to a damper: they pass and give nothing.
  */
 public final class BlastEvents {
     private BlastEvents() {
@@ -24,6 +25,9 @@ public final class BlastEvents {
 
     private static void explosion(net.neoforged.neoforge.event.level.ExplosionEvent.Start e) {
         if (!(e.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        if (e.getExplosion().getBlockInteraction() == net.minecraft.world.level.Explosion.BlockInteraction.TRIGGER_BLOCK) {
             return;
         }
         net.minecraft.world.phys.Vec3 c = e.getExplosion().center();

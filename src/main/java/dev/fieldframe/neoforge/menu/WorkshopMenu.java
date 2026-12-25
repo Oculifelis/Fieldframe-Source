@@ -40,6 +40,8 @@ public final class WorkshopMenu extends AbstractContainerMenu {
     private int face;
     private int mask;
     private final int[] sizes = new int[ChassisSpec.ITEM_LANES];
+    /** Server: the storages this screen was opened on; bolting or unbolting swaps them for others. */
+    private final Object[] opened = new Object[ChassisSpec.ITEM_LANES];
     /** Client: which lane each role shows (-1 none), set by the screen from the snapshot. Index: Role ordinal. */
     private final int[] roleLane = {-1, -1, -1};
 
@@ -77,6 +79,7 @@ public final class WorkshopMenu extends AbstractContainerMenu {
             mask = liveMask();
             for (int i = 0; i < sizes.length; i++) {
                 sizes[i] = be.core().lane(i).slots();
+                opened[i] = be.core().lane(i);
             }
         }
         for (int lane = 0; lane < ChassisSpec.ITEM_LANES; lane++) {
@@ -196,6 +199,11 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         if (be == null) {
             return true;
         }
+        for (int i = 0; i < opened.length; i++) {
+            if (be.core().lane(i) != opened[i]) {
+                return false;
+            }
+        }
         BlockEntity live = player.level().getBlockEntity(pos);
         return live == be && !be.isRemoved() && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64;
     }
@@ -210,9 +218,13 @@ public final class WorkshopMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
         if (index < LANE_SLOTS) {
-            if (!slot.mayPickup(player) || !moveItemStackTo(stack, LANE_SLOTS, slots.size(), true)) {
+            // A lane slot hands out a copy, so what moved is taken from the lane itself.
+            ItemStack rest = stack.copy();
+            if (!slot.mayPickup(player) || !moveItemStackTo(rest, LANE_SLOTS, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
+            slot.remove(copy.getCount() - rest.getCount());
+            return copy;
         } else {
             int lane = shiftLane(stack);
             if (lane < 0 || !laneOpen(lane) || stack.getItem() instanceof dev.fieldframe.neoforge.item.FieldKitItem) {

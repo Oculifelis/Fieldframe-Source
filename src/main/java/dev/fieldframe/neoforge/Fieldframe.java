@@ -61,6 +61,9 @@ public final class Fieldframe {
         bus.addListener(this::registerPayloads);
         NeoForge.EVENT_BUS.addListener(this::addReloadListeners);
         NeoForge.EVENT_BUS.addListener(this::serverTick);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent e) -> dev.fieldframe.neoforge.chassis.FieldKitRuntime.clear());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload e) -> dev.fieldframe.neoforge.chassis.ForgeWorldActions.levelClosed(e.getLevel()));
+        dev.fieldframe.neoforge.chassis.ForgeWorldActions.guardGrinder();
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.OnDatapackSyncEvent e) -> {
             // Build the bridge now so the Aura Chamber's mirrored Metallurgy recipes are in the table synced below.
             RecipeBridge.forLevel(e.getPlayerList().getServer().overworld());

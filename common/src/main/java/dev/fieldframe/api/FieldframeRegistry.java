@@ -25,8 +25,8 @@ import java.util.Set;
  *       tier above the base gets an item.</li>
  *   <li><b>Freeze</b>: the platform freezes the registry when it registers items. Later registration throws.</li>
  *   <li><b>Reloadable data</b> (datapacks, KubeJS server scripts): {@link #applyData} stages tunable overrides and
- *       disable flags, validates the whole batch, then swaps it in atomically. Invalid batches are rejected and
- *       the previous effective state is kept.</li>
+ *       disable flags, validates each entry, then swaps the valid ones in atomically. A bad entry is
+ *       skipped and reported; it never holds back the others.</li>
  * </ol>
  * Precedence: built-in defaults &lt; datapack data (pack order) &lt; script overrides.
  */
@@ -171,8 +171,9 @@ public final class FieldframeRegistry {
     }
 
     /**
-     * Validates and atomically applies a complete batch of reloadable overrides. Returns the list of errors;
-     * when non-empty nothing was applied and the previous state remains effective.
+     * Applies a complete batch of reloadable overrides in one swap. Entries that are not valid (unknown module or
+     * tunable, value outside its range) are skipped and returned as errors; the rest apply. When several valid entries
+     * set the same tunable the last one wins.
      */
     public static synchronized List<String> applyData(List<Override> tunables, Set<FfId> disabled) {
         List<String> errors = new ArrayList<>();
@@ -194,17 +195,17 @@ public final class FieldframeRegistry {
             }
             staged.computeIfAbsent(o.module(), k -> new HashMap<>()).put(o.key(), o.value());
         }
+        Set<FfId> off = new HashSet<>();
         for (FfId id : disabled) {
-            if (!MODULES.containsKey(id)) {
+            if (MODULES.containsKey(id)) {
+                off.add(id);
+            } else {
                 errors.add("disable: unknown module " + id);
             }
         }
-        if (!errors.isEmpty()) {
-            return errors;
-        }
         Map<FfId, Map<String, Double>> frozenMap = new HashMap<>();
         staged.forEach((k, v) -> frozenMap.put(k, Map.copyOf(v)));
-        data = new DataState(Map.copyOf(frozenMap), Set.copyOf(new HashSet<>(disabled)), data.generation() + 1);
+        data = new DataState(Map.copyOf(frozenMap), Set.copyOf(off), data.generation() + 1);
         return errors;
     }
 

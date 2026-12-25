@@ -75,9 +75,16 @@ public final class ForgeWorldActions implements WorldActions {
     private final Orientation orientation;
     private final UUID ownerId;
     private final String ownerName;
+    /** Nobody is recorded for the machine. */
+    private final boolean ownerless;
     private FakePlayer actor;
+    private boolean refused;
 
     public ForgeWorldActions(ServerLevel level, BlockPos pos, Orientation orientation, String ownerId, String ownerName) {
+        this(level, pos, orientation, ownerId, ownerName, false);
+    }
+
+    public ForgeWorldActions(ServerLevel level, BlockPos pos, Orientation orientation, String ownerId, String ownerName, boolean ownerless) {
         this.level = level;
         this.pos = pos;
         this.orientation = orientation;
@@ -91,6 +98,20 @@ public final class ForgeWorldActions implements WorldActions {
         }
         this.ownerId = id;
         this.ownerName = ownerName == null || ownerName.isEmpty() ? "?" : ownerName;
+        this.ownerless = ownerless;
+    }
+
+    /** The player a machine acts as when nobody is recorded for it. */
+    static FakePlayer anonymous(ServerLevel level) {
+        return FakePlayerFactory.get(level, new GameProfile(ANONYMOUS, "[Fieldframe]"));
+    }
+
+    /**
+     * Spawn protection and the world border. A machine with no owner is always asked about as nobody, so it never has an
+     * operator's rights there.
+     */
+    private boolean mayEnter(Player by, BlockPos p) {
+        return level.mayInteract(ownerless ? anonymous(level) : by, p);
     }
 
     private BlockPos at(WorkTarget t) {
@@ -120,6 +141,44 @@ public final class ForgeWorldActions implements WorldActions {
         if (actor != null) {
             actor.getInventory().clearContent();
         }
+    }
+
+    /**
+     * May the owner act at {@code p}? Asked the way the Block Placer asks: spawn protection, then the place event
+     * that claim mods listen to. Nothing is placed. The answer is kept for a second, because machines ask often.
+     */
+    private boolean mayActAt(LocalFace face, BlockPos p) {
+        return (!ownerless || mayEnter(null, p)) && ClaimChecks.allowed(level, ownerId, p, () -> {
+            FakePlayer fp = actor(face, ItemStack.EMPTY);
+            try {
+                return level.mayInteract(fp, p)
+                        && !EventHooks.onBlockPlace(fp, BlockSnapshot.create(level.dimension(), level, p), Direction.UP);
+            } finally {
+                release();
+            }
+        });
+    }
+
+    /** The entities that stand where the owner may act; the others are left alone and {@link #refusedByClaim} says so. */
+    private <E extends Entity> List<E> permitted(LocalFace face, List<E> found) {
+        refused = false;
+        if (found.isEmpty() || !dev.fieldframe.neoforge.FfConfig.checkClaims()) {
+            return found;
+        }
+        List<E> out = new ArrayList<>(found.size());
+        for (E e : found) {
+            if (mayActAt(face, e.blockPosition())) {
+                out.add(e);
+            } else {
+                refused = true;
+            }
+        }
+        return out;
+    }
+
+    @Override
+    public boolean refusedByClaim() {
+        return refused;
     }
 
     @Override
@@ -193,7 +252,7 @@ public final class ForgeWorldActions implements WorldActions {
             if (requireCorrectTool && st.requiresCorrectToolForDrops() && !fp.hasCorrectToolForDrops(st, level, p)) {
                 return BreakResult.fail(Outcome.WRONG_TOOL, tool);
             }
-            if (!level.mayInteract(fp, p)) {
+            if (!mayEnter(fp, p)) {
                 return BreakResult.fail(Outcome.PROTECTED, tool);
             }
             if (NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, p, st, fp)).isCanceled()) {
@@ -232,23 +291,78 @@ public final class ForgeWorldActions implements WorldActions {
         }
         FakePlayer fp = actor(t.face(), stack);
         try {
-            if (!level.mayInteract(fp, p)) {
+            if (!mayEnter(fp, p)) {
                 return Outcome.PROTECTED;
             }
             Direction toChassis = normal(t.face()).getOpposite();
-            BlockSnapshot snapshot = BlockSnapshot.create(level.dimension(), level, p);
+            Placement before = new Placement(p);
             BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(p), toChassis, p, false);
             InteractionResult r = bi.place(new BlockPlaceContext(fp, InteractionHand.MAIN_HAND, stack, hit));
             if (!r.consumesAction()) {
                 return Outcome.NOT_PLACEABLE;
             }
-            if (EventHooks.onBlockPlace(fp, snapshot, toChassis)) {
-                snapshot.restore(net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            if (before.refused(fp, toChassis)) {
+                before.undo();
                 return Outcome.PROTECTED;
             }
             return Outcome.OK;
         } finally {
             release();
+        }
+    }
+
+    /**
+     * What stood where an item is about to be placed. A bed or a door puts down two blocks, so the blocks around the
+     * target are remembered as well, and every block the item put down is in the place event and is taken back with it.
+     */
+    private final class Placement {
+        private final List<BlockSnapshot> snapshots = new ArrayList<>();
+        private final List<BlockState> states = new ArrayList<>();
+
+        Placement(BlockPos target) {
+            remember(target);
+            for (Direction d : Direction.values()) {
+                BlockPos beside = target.relative(d);
+                if (level.isLoaded(beside) && level.getBlockState(beside).canBeReplaced()) {
+                    remember(beside);
+                }
+            }
+        }
+
+        private void remember(BlockPos at) {
+            snapshots.add(BlockSnapshot.create(level.dimension(), level, at));
+            states.add(level.getBlockState(at));
+        }
+
+        /** True when a claim refuses any of the blocks that were put down. */
+        boolean refused(FakePlayer by, Direction against) {
+            Block placed = level.getBlockState(snapshots.get(0).getPos()).getBlock();
+            for (int i = snapshots.size() - 1; i > 0; i--) {
+                if (states.get(i).is(placed) || !level.getBlockState(snapshots.get(i).getPos()).is(placed)) {
+                    snapshots.remove(i);
+                    states.remove(i);
+                }
+            }
+            for (BlockSnapshot s : snapshots) {
+                if (!mayEnter(by, s.getPos())) {
+                    return true;
+                }
+            }
+            return snapshots.size() == 1 ? EventHooks.onBlockPlace(by, snapshots.get(0), against)
+                    : EventHooks.onMultiBlockPlace(by, List.copyOf(snapshots), against);
+        }
+
+        /** Puts the old blocks back. Half a bed must not break and drop itself while the other half is taken back. */
+        void undo() {
+            for (int i = 0; i < snapshots.size(); i++) {
+                level.setBlock(snapshots.get(i).getPos(), states.get(i),
+                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+            }
+            for (int i = 0; i < snapshots.size(); i++) {
+                BlockSnapshot snapshot = snapshots.get(i);
+                snapshot.restore(Block.UPDATE_CLIENTS);
+                states.get(i).updateNeighbourShapes(level, snapshot.getPos(), Block.UPDATE_CLIENTS);
+            }
         }
     }
 
@@ -261,7 +375,7 @@ public final class ForgeWorldActions implements WorldActions {
         ItemStack stack = held == null ? ItemStack.EMPTY : McItemVariant.toStack(held, count);
         FakePlayer fp = actor(t.face(), stack);
         try {
-            if (!level.mayInteract(fp, p)) {
+            if (!mayEnter(fp, p)) {
                 return new UseResult(Outcome.PROTECTED, held, count, List.of());
             }
             Direction toChassis = normal(t.face()).getOpposite();
@@ -343,7 +457,7 @@ public final class ForgeWorldActions implements WorldActions {
         }
         FakePlayer fp = actor(t.face(), ItemStack.EMPTY);
         try {
-            if (!level.mayInteract(fp, p) || NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, p, st, fp)).isCanceled()) {
+            if (!mayEnter(fp, p) || NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, p, st, fp)).isCanceled()) {
                 return null;
             }
             return pickup.pickupBlock(fp, level, p, st).isEmpty() ? null : v;
@@ -372,7 +486,7 @@ public final class ForgeWorldActions implements WorldActions {
         }
         FakePlayer fp = actor(t.face(), ItemStack.EMPTY);
         try {
-            if (!level.mayInteract(fp, p)) {
+            if (!mayEnter(fp, p)) {
                 return Outcome.PROTECTED;
             }
             BlockSnapshot snapshot = BlockSnapshot.create(level.dimension(), level, p);
@@ -434,7 +548,7 @@ public final class ForgeWorldActions implements WorldActions {
     @Override
     public int collectExperience(LocalFace face, int range, int max) {
         int taken = 0;
-        for (var orb : level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, box(face, range), Entity::isAlive)) {
+        for (var orb : permitted(face, level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, box(face, range), Entity::isAlive))) {
             // Merged orbs count several times; read the count from the orb's own saved data (no private access).
             net.minecraft.nbt.CompoundTag tag = orb.saveWithoutId(new net.minecraft.nbt.CompoundTag());
             int points = orb.getValue() * Math.max(1, tag.contains("Count") ? tag.getInt("Count") : 1);
@@ -447,16 +561,45 @@ public final class ForgeWorldActions implements WorldActions {
         return taken;
     }
 
+    /** Drops what was kept for a level that is closing. */
+    public static void guardGrinder() {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(GrinderPlayer::damage);
+    }
+
+    public static void levelClosed(net.minecraft.world.level.LevelAccessor level) {
+        GrinderPlayer.forget(level);
+        ClaimChecks.forget(level);
+    }
+
+    private static final short NEVER_PICKED_UP = 32767;
+
+    /** Display items (shop signs, showcases) are marked so nobody can pick them up; that includes machines. */
+    private static boolean neverPickedUp(ItemEntity e) {
+        if (!e.hasPickUpDelay()) {
+            return false;
+        }
+        return e.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getShort("PickupDelay") == NEVER_PICKED_UP;
+    }
+
+    /** Someone's animal: a tamed pet, a tamed horse, donkey, mule or llama, or a saddled camel. */
+    public static boolean isPet(Entity e) {
+        if (e instanceof net.minecraft.world.entity.animal.camel.Camel c) {
+            return c.isSaddled(); // the game calls every camel tamed
+        }
+        return e instanceof net.minecraft.world.entity.TamableAnimal t && t.isTame()
+                || e instanceof net.minecraft.world.entity.animal.horse.AbstractHorse h && h.isTamed();
+    }
+
     @Override
     public int collectItems(LocalFace face, int range, ItemStore into, int max) {
         int total = 0;
         int scanned = 0;
-        for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, box(face, range), Entity::isAlive)) {
+        for (ItemEntity e : permitted(face, level.getEntitiesOfClass(ItemEntity.class, box(face, range), Entity::isAlive))) {
             if (total >= max || scanned++ >= MAX_ENTITY_SCAN) {
                 break;
             }
             // Items reserved for a specific player (e.g. given or dropped on death) are left for them.
-            if (e.getTarget() != null) {
+            if (e.getTarget() != null || neverPickedUp(e)) {
                 continue;
             }
             ItemStack s = e.getItem();
@@ -500,8 +643,8 @@ public final class ForgeWorldActions implements WorldActions {
         Direction d = normal(face);
         double s = pull ? -strength : strength;
         int n = 0;
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box(face, range),
-                x -> x.isAlive() && !x.isSpectator() && (includePlayers || !(x instanceof Player)))) {
+        for (LivingEntity e : permitted(face, level.getEntitiesOfClass(LivingEntity.class, box(face, range),
+                x -> x.isAlive() && !x.isSpectator() && (includePlayers || !(x instanceof Player))))) {
             if (n >= maxEntities) {
                 break;
             }
@@ -519,10 +662,14 @@ public final class ForgeWorldActions implements WorldActions {
     public AttackResult attackMobs(LocalFace face, int range, ItemVariant weapon, boolean named, int maxTargets) {
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, box(face, range), e -> e.isAlive() && !(e instanceof Player)
                 && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
-                && !(e instanceof net.minecraft.world.entity.TamableAnimal t && t.isTame())
+                && !isPet(e)
                 && (named || !e.hasCustomName()));
         if (targets.isEmpty()) {
             return new AttackResult(Outcome.NOTHING_TO_DO, 0, 0, weapon);
+        }
+        targets = permitted(face, targets);
+        if (targets.isEmpty()) {
+            return new AttackResult(Outcome.PROTECTED, 0, 0, weapon);
         }
         GrinderPlayer gp = GrinderPlayer.get(level, ownerId);
         Direction d = normal(face);
@@ -532,6 +679,8 @@ public final class ForgeWorldActions implements WorldActions {
         gp.getInventory().clearContent();
         gp.setItemInHand(InteractionHand.MAIN_HAND, stack);
         gp.weaponModifiers(stack, true);
+        // A weapon that strikes several creatures at once must not reach into a claim next door.
+        gp.mayHit = e -> !dev.fieldframe.neoforge.FfConfig.checkClaims() || mayActAt(face, e.blockPosition());
         int hits = 0;
         int kills = 0;
         try {
@@ -551,6 +700,7 @@ public final class ForgeWorldActions implements WorldActions {
             }
         } finally {
             gp.weaponModifiers(stack, false);
+            gp.mayHit = e -> true;
         }
         ItemStack after = gp.getMainHandItem();
         gp.getInventory().clearContent();
@@ -563,7 +713,10 @@ public final class ForgeWorldActions implements WorldActions {
         if (!level.isLoaded(at)) {
             return null;
         }
-        List<Animal> list = level.getEntitiesOfClass(Animal.class, new net.minecraft.world.phys.AABB(at).inflate(0.2), e -> e.isAlive());
+        List<Animal> list = level.getEntitiesOfClass(Animal.class, new net.minecraft.world.phys.AABB(at).inflate(0.2),
+                // An animal on a lead, in a boat or cart, or being ridden is somebody's to move.
+                e -> e.isAlive() && !e.isLeashed() && !e.isPassenger() && !e.isVehicle());
+        list = permitted(face, list);
         if (list.isEmpty()) {
             return null;
         }

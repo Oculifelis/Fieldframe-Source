@@ -6,7 +6,8 @@ import net.minecraft.world.entity.player.Player;
 /**
  * Multiplayer authorization for changing a chassis. A chassis remembers who placed it; only that player and
  * operators (permission level 2) may install, remove, reconfigure or rotate it. Anyone may look (inspector,
- * manual). Chassis without a recorded owner (placed by machines or older saves) are open to everyone.
+ * manual). Chassis without a recorded owner (placed by machines or older saves) are open to everyone
+ * and count as a stranger inside every land claim.
  */
 public final class ChassisAccess {
     private ChassisAccess() {

@@ -166,13 +166,15 @@ public final class Fuels {
     }
 
     /** Replaces the table with one received from the server (see {@link #toJson}); bad input leaves it unchanged. */
-    public static void acceptSync(String json) {
+    public static boolean acceptSync(String json) {
         try {
             Table t = new Table();
-            apply(t, FfJson.parse(json));
+            apply(t, FfJson.parseSync(json));
             install(List.copyOf(t.byKey.values()));
+            return true;
         } catch (RuntimeException e) {
             // keep the old table
+            return false;
         }
     }
 
