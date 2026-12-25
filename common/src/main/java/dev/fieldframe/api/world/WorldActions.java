@@ -180,6 +180,14 @@ public interface WorldActions {
         return 0;
     }
 
+    /**
+     * True when the last entity action (items, experience, pushing, attacking, treadmill) left something alone because
+     * the actor may not act there, for example inside another player's land claim.
+     */
+    default boolean refusedByClaim() {
+        return false;
+    }
+
     default void mark(WorkTarget t) {
     }
 }

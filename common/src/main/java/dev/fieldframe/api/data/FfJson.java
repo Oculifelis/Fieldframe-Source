@@ -19,6 +19,8 @@ import java.util.Map;
 public final class FfJson {
     public static final int DEFAULT_MAX_CHARS = 256 * 1024;
     public static final int MAX_ELEMENTS = 20_000;
+    public static final int SYNC_MAX_CHARS = 1 << 20;
+    public static final int SYNC_MAX_ELEMENTS = 400_000;
 
     private FfJson() {
     }
@@ -33,7 +35,16 @@ public final class FfJson {
         return parse(json, DEFAULT_MAX_CHARS, FfData.MAX_DEPTH);
     }
 
+    /** Whole tables sent from the server to its players, which can be larger than any single pack file. */
+    public static FfData parseSync(String json) {
+        return parse(json, SYNC_MAX_CHARS, FfData.MAX_DEPTH, SYNC_MAX_ELEMENTS);
+    }
+
     public static FfData parse(String json, int maxChars, int maxDepth) {
+        return parse(json, maxChars, maxDepth, MAX_ELEMENTS);
+    }
+
+    private static FfData parse(String json, int maxChars, int maxDepth, int maxElements) {
         if (json.length() > maxChars) {
             throw new LimitException("Input is " + json.length() + " characters; limit is " + maxChars);
         }
@@ -47,7 +58,7 @@ public final class FfJson {
         if (!el.isJsonObject()) {
             throw new IllegalArgumentException("Top-level JSON value must be an object");
         }
-        int[] budget = {MAX_ELEMENTS};
+        int[] budget = {maxElements};
         return fromJson(el.getAsJsonObject(), 1, maxDepth, budget);
     }
 

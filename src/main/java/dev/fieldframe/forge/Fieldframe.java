@@ -47,6 +47,9 @@ public final class Fieldframe {
         bus.addListener(this::commonSetup);
         MinecraftForge.EVENT_BUS.addListener(this::addReloadListeners);
         MinecraftForge.EVENT_BUS.addListener(this::serverTick);
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStoppedEvent e) -> dev.fieldframe.forge.chassis.FieldKitRuntime.clear());
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.level.LevelEvent.Unload e) -> dev.fieldframe.forge.chassis.ForgeWorldActions.levelClosed(e.getLevel()));
+        dev.fieldframe.forge.chassis.ForgeWorldActions.guardGrinder();
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.OnDatapackSyncEvent e) -> {
             if (e.getPlayer() != null) {
                 FfNetwork.FuelSync.send(e.getPlayer());

@@ -150,7 +150,15 @@ public final class FieldKitRuntime {
             }
             long taken = kit.core.energy().extract(r.accepted(), false);
             budget -= taken;
-            carrier.setItemSlot(slot, McItemVariant.toStack(r.result(), 1));
+            // Straight into the slot: equipping it again would play the armor sound on every charge.
+            var inv = carrier.getInventory();
+            int index = slot == EquipmentSlot.MAINHAND ? inv.selected : slot == EquipmentSlot.OFFHAND ? 40 : 36 + slot.getIndex();
+            ItemStack charged = McItemVariant.toStack(r.result(), 1);
+            if (inv.getItem(index) == s) {
+                inv.setItem(index, charged);
+            } else {
+                carrier.setItemSlot(slot, charged);
+            }
         }
     }
 
@@ -242,6 +250,17 @@ public final class FieldKitRuntime {
             return null;
         }
         return KITS.get(id);
+    }
+
+    /** Whether {@code kit} is still the live one for its item (a forgotten kit is loaded again as a new one). */
+    public static boolean isCurrent(Kit kit) {
+        return KITS.get(kit.id) == kit;
+    }
+
+    /** The world is closed: nothing carries over into the next one opened in the same game. */
+    public static void clear() {
+        KITS.clear();
+        OPEN.clear();
     }
 
     /** Forgets kits nobody has carried for a while (they reload from the item). */

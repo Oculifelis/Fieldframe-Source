@@ -83,11 +83,17 @@ public final class FfNetwork {
             return new FuelSync(buf.readUtf(1 << 20), buf.readUtf(1 << 20), buf.readUtf(1 << 20), buf.readUtf(1 << 20));
         }
 
+        private static void checkSync(String what, boolean ok) {
+            if (!ok) {
+                dev.fieldframe.forge.Fieldframe.LOG.warn("Fieldframe could not read the {} sent by the server; keeping the old ones", what);
+            }
+        }
+
         static void handle(FuelSync m, Supplier<NetworkEvent.Context> ctx) {
-            dev.fieldframe.core.material.Fuels.acceptSync(m.json());
-            dev.fieldframe.core.material.Auras.acceptSync(m.auras());
-            dev.fieldframe.core.material.RecipeFilters.acceptSync(m.filters());
-            dev.fieldframe.core.material.TableSync.acceptSync(m.tables());
+            checkSync("fuels", dev.fieldframe.core.material.Fuels.acceptSync(m.json()));
+            checkSync("Aura Chamber recipes", dev.fieldframe.core.material.Auras.acceptSync(m.auras()));
+            checkSync("recipe filters", dev.fieldframe.core.material.RecipeFilters.acceptSync(m.filters()));
+            checkSync("machine tables", dev.fieldframe.core.material.TableSync.acceptSync(m.tables()));
             ctx.get().setPacketHandled(true);
         }
 
@@ -333,6 +339,13 @@ public final class FfNetwork {
                 return;
             }
             if (a.action.equals("open")) {
+                // Opening from afar is still a use of the block: claim and lock mods get their say first.
+                net.minecraft.core.Direction side = dev.fieldframe.forge.adapter.Dirs.toMc(core.orientation().toWorld(face));
+                var use = net.minecraftforge.common.ForgeHooks.onRightClickBlock(p, net.minecraft.world.InteractionHand.MAIN_HAND, a.pos,
+                        new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(a.pos).relative(side, 0.5), side, a.pos, false));
+                if (use.isCanceled() || use.getUseBlock() == net.minecraftforge.eventbus.api.Event.Result.DENY) {
+                    return;
+                }
                 openInspector(p, be, face);
                 return;
             }

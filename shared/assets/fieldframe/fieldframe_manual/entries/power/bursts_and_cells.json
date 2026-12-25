@@ -11,7 +11,7 @@
     },
     {
       "type": "fieldframe:text",
-      "text": "**Blast Damper.** Explosions within **6 blocks** of the machine are stopped before they happen: nothing breaks and nobody is hurt, and their energy goes into the damper. A creeper gives 31,500 RF, TNT 56,000, a charged creeper 126,000. Only the nearest damper catches an explosion.\n\nOn a **Reinforced** (or better) machine the damper also detonates **TNT** from Purple storage inside the chassis, one every 5 seconds, when it has room for the energy."
+      "text": "**Blast Damper.** Explosions within **6 blocks** of the machine are stopped before they happen: nothing breaks and nobody is hurt, and their energy goes into the damper. A creeper gives 31,500 RF, TNT 56,000, a charged creeper 126,000. Only the nearest damper catches an explosion. Bursts of wind, such as wind charges, pass through and give nothing.\n\nOn a **Reinforced** (or better) machine the damper also detonates **TNT** from Purple storage inside the chassis, one every 5 seconds, when it has room for the energy."
     },
     {
       "type": "fieldframe:text",

@@ -162,7 +162,7 @@ class DocsGenerationTest {
 
                 declare interface FieldframeWorldActionEvent {
                     readonly moduleId: string;
-                    /** break | place | use | drain_fluid | place_fluid | collect_items | drop_item | move_entities | fish | collect_experience */
+                    /** break | place | use | drain_fluid | place_fluid | collect_items | drop_item | move_entities | fish | collect_experience | attack */
                     readonly action: string;
                     /** face-local depth, right, up (0 for whole-face actions) */
                     readonly x: number;

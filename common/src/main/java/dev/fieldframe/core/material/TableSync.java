@@ -45,13 +45,13 @@ public final class TableSync {
         });
         return FfJson.toJsonString(new FfData().putList("treadmill", treadmill).putList("electrodes", electrodes)
                 .putList("temperatures", temperatures).putList("frame_components", frame)
-                .put("fluid_armor", FfJson.parse(dev.fieldframe.core.flora.FluidArmorEffects.toJson()))
-                .put("fluid_armor_pairs", FfJson.parse(dev.fieldframe.core.flora.FloraPairs.toJson())));
+                .put("fluid_armor", FfJson.parseSync(dev.fieldframe.core.flora.FluidArmorEffects.toJson()))
+                .put("fluid_armor_pairs", FfJson.parseSync(dev.fieldframe.core.flora.FloraPairs.toJson())));
     }
 
-    public static void acceptSync(String json) {
+    public static boolean acceptSync(String json) {
         try {
-            FfData d = FfJson.parse(json, 1 << 20, 16);
+            FfData d = FfJson.parseSync(json);
             List<TreadmillMobs.Entry> treadmill = new ArrayList<>();
             for (FfData e : list(d, "treadmill")) {
                 treadmill.add(new TreadmillMobs.Entry(FfId.parse(e.getString("entity", "")), e.getDouble("rf_per_tick", 0),
@@ -85,8 +85,10 @@ public final class TableSync {
             if (pairs != null) {
                 dev.fieldframe.core.flora.FloraPairs.acceptSync(FfJson.toJsonString(pairs));
             }
+            return true;
         } catch (RuntimeException e) {
             // keep the old tables
+            return false;
         }
     }
 

@@ -513,6 +513,26 @@ public final class MachineGameTests {
         h.succeed();
     }
 
+    /** A stranger's machine keeps its program to itself; its owner can still copy it. */
+    @GameTest(template = T, timeoutTicks = 40)
+    public static void programCardCopiesForOwnerOnly(GameTestHelper h) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        ChassisBlockEntity be = chassisAt(h, pos, 0);
+        String program = "states a, b\nin a: when always then goto b\nin b: when always then set ch 4 = 15";
+        install(be, LocalFace.TOP, BuiltinModules.CONTROLLER, config(BuiltinModules.CONTROLLER).putString("program", program));
+        be.core().setOwner(java.util.UUID.randomUUID().toString(), "someone else");
+        net.minecraft.world.entity.player.Player p = h.makeMockSurvivalPlayer();
+        ItemStack card = new ItemStack(FfContent.PROGRAM_CARD.get());
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, card);
+        p.setShiftKeyDown(true);
+        useOnTop(h, p, pos, card);
+        h.assertTrue(dev.fieldframe.forge.item.ProgramCardItem.program(card).isEmpty(), "a stranger copied: " + dev.fieldframe.forge.item.ProgramCardItem.program(card));
+        be.core().setOwner(p.getUUID().toString(), "Mock");
+        useOnTop(h, p, pos, card);
+        h.assertTrue(program.equals(dev.fieldframe.forge.item.ProgramCardItem.program(card)), "the owner copies it");
+        h.succeed();
+    }
+
     /** Uses {@code stack} on the top of the chassis at {@code rel}, as a player's right-click does. */
     /** Hand Crank: an empty-hand right-click turns it for RF; it does not open the machine screen. */
     @GameTest(template = T, timeoutTicks = 100)

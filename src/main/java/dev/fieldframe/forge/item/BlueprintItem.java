@@ -201,7 +201,7 @@ public final class BlueprintItem extends Item {
                 BlockPlaceContext bctx = new BlockPlaceContext(player, ctx.getHand(), new ItemStack(FfContent.CHASSIS_ITEM.get()),
                         new BlockHitResult(Vec3.atCenterOf(p), Direction.UP, p, false));
                 BlockState state = FfContent.CHASSIS.get().getStateForPlacement(bctx);
-                if (state == null || !level.setBlock(p, state.setValue(ChassisBlock.FACING, Dirs.toMc(c.front())), 3)) {
+                if (state == null || !place(level, player, p, state.setValue(ChassisBlock.FACING, Dirs.toMc(c.front())))) {
                     giveBack(player, new ItemStack(FfContent.CHASSIS_ITEM.get()));
                     missing.add("could not place at " + p.toShortString());
                     continue;
@@ -218,9 +218,13 @@ public final class BlueprintItem extends Item {
                 missing.add("not yours at " + p.toShortString());
                 continue;
             }
-            be.setFront(Dirs.toMc(c.front()));
+            ChassisBlock.turn(level, p, be, Dirs.toMc(c.front()));
             for (Map.Entry<LocalFace, Blueprint.Face> e : c.faces().entrySet()) {
                 if (be.core().module(e.getKey()) != null) {
+                    continue;
+                }
+                if (dev.fieldframe.forge.chassis.BoltLinks.touchesOwnMachine(level, be, Dirs.toMc(be.core().orientation().toWorld(e.getKey())))) {
+                    missing.add("bolted side at " + p.toShortString());
                     continue;
                 }
                 var def = FieldframeRegistry.module(e.getValue().module());
@@ -268,6 +272,28 @@ public final class BlueprintItem extends Item {
             player.displayClientMessage(Component.translatable("fieldframe.blueprint.missing", String.join(", ", missing.subList(0, Math.min(8, missing.size())))), false);
         }
         return InteractionResult.CONSUME;
+    }
+
+    /**
+     * Places a chassis as if the player had put it down by hand, so claim mods can refuse it. The game would otherwise
+     * ask them only after this whole use, when the parts are already installed.
+     */
+    private static boolean place(Level level, Player player, BlockPos p, BlockState state) {
+        boolean capture = level.captureBlockSnapshots;
+        level.captureBlockSnapshots = false;
+        try {
+            var snap = net.minecraftforge.common.util.BlockSnapshot.create(level.dimension(), level, p);
+            if (!level.setBlock(p, state, 3)) {
+                return false;
+            }
+            if (net.minecraftforge.event.ForgeEventFactory.onBlockPlace(player, snap, Direction.UP)) {
+                snap.restore(true, false);
+                return false;
+            }
+            return true;
+        } finally {
+            level.captureBlockSnapshots = capture;
+        }
     }
 
     private static int quarterTurnsFrom(Direction facing) {

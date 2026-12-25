@@ -322,13 +322,15 @@ public final class BuiltinPages {
         }
         try {
             if (progressField == null) {
-                progressField = net.minecraft.client.multiplayer.ClientAdvancements.class.getDeclaredField("progress");
-                progressField.setAccessible(true);
+                // "progress"; the helper takes the shipped game's name and also finds the field in development
+                progressField = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(
+                        net.minecraft.client.multiplayer.ClientAdvancements.class, "f_104390_");
             }
             Object progress = ((java.util.Map<?, ?>) progressField.get(adv)).get(holder);
             return progress instanceof net.minecraft.advancements.AdvancementProgress ap && ap.isDone();
         } catch (ReflectiveOperationException | RuntimeException e) {
             progressFieldMissing = true;
+            dev.fieldframe.forge.Fieldframe.LOG.warn("Cannot read advancement progress, so the manual's tutorial steps stay unticked", e);
             return false;
         }
     }

@@ -105,7 +105,7 @@ public class ChassisBlockEntity extends BlockEntity {
     }
 
     public ForgeChassisWorld world() {
-        return new ForgeChassisWorld(level, worldPosition, core.orientation(), core.ownerId(), core.ownerName());
+        return new ForgeChassisWorld(level, worldPosition, core.orientation(), core.ownerId(), core.ownerName(), core.ownerId().isEmpty());
     }
 
     // ------------------------------------------------------------------ ticking

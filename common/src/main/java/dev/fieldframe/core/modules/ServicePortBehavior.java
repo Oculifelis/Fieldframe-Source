@@ -18,7 +18,7 @@ import dev.fieldframe.core.util.FilteredItemStore;
  * never move more than {@code item_limit} items and {@code fluid_limit} mB per tick in total, in either direction.
  * RF follows the chassis RF budgets like a Power Terminal.
  */
-public final class ServicePortBehavior implements ModuleBehavior {
+public final class ServicePortBehavior implements ModuleBehavior, dev.fieldframe.core.chassis.TransferCounters {
     private long tick = Long.MIN_VALUE;
     private long itemsThisTick;
     private long fluidThisTick;
@@ -27,6 +27,18 @@ public final class ServicePortBehavior implements ModuleBehavior {
     public void tick(ModuleContext ctx) {
         ctx.setStatus(ctx.enabledBy("enable") ? Statuses.PASSIVE : Statuses.signalDisabled(ctx.bindingLabel("enable")));
         ctx.sleep(100);
+    }
+
+    @Override
+    public long[] snapshotCounters() {
+        return new long[]{tick, itemsThisTick, fluidThisTick};
+    }
+
+    @Override
+    public void restoreCounters(long[] s) {
+        tick = s[0];
+        itemsThisTick = s[1];
+        fluidThisTick = s[2];
     }
 
     private void roll(ModuleContext ctx) {

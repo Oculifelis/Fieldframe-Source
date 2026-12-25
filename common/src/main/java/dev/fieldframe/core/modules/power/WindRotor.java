@@ -81,7 +81,7 @@ public final class WindRotor implements ModuleBehavior {
         double weather = w.isThundering() ? ctx.tunable("thunder_factor") : w.isRaining() ? ctx.tunable("rain_factor") : ctx.tunable("clear_factor");
         double dim = pos.dimension().equals("minecraft:the_nether") ? ctx.tunable("nether_factor")
                 : pos.dimension().equals("minecraft:the_end") ? ctx.tunable("end_factor") : 1.0;
-        int sharing = SharedSources.claim("wind", pos, (int) Math.round(ctx.tunable("share_radius")), now, interval * 2);
+        int sharing = SharedSources.claim("wind", pos, ctx.face().ordinal(), (int) Math.round(ctx.tunable("share_radius")), now, interval * 2);
         double rf = ctx.tunable("max_rf_per_tick") * height * open * weather * dim / Math.max(1, sharing);
         rate = Math.max(0, Math.round(rf));
         if (open <= 0) {

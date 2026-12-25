@@ -23,7 +23,7 @@ ServerEvents.recipes(event => {
     .json())
 })
 
-// Tune built-in modules within their safe ranges. Invalid values reject the whole batch (see server log).
+// Tune built-in modules within their safe ranges. An invalid entry is skipped and logged, the rest apply.
 FieldframeEvents.tuning(event => {
   event.tune('fieldframe:fuel_engine', 'rf_per_tick', 60)
   event.tune('fieldframe:solar_collector', 'rf_per_tick', 12)
