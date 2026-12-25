@@ -74,7 +74,7 @@ an axis end leaves by the opposite axis end. A rider that came in by a side end 
 - Which face a click acts on comes from `sideFor`, through `EdgeAim`. A click within 3 texels of an edge that borders a
   covered neighbour is redirected to that covered face.
 - A module can read redstone on its own face (`ChassisWorld.redstoneInput(face)` with `Exposure.REDSTONE_IN`) and read
-  or drive the eight signal channels through bindings.
+  or drive the sixteen signal channels through bindings.
 - Lamps on a face come from `ChassisBakedModel.markQuad(quad, sprite, texelRect, lit)`, a full-bright sprite over a
   texel rect, as `FaceGauge` does for the Indicator Panel (sprites `block/mark/lamp_green`, `lamp_amber`, `lamp_red`).
   The chassis already sends per-face data to clients in `ChassisBlockEntity.writeClient` (module, severity, marks,
