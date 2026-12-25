@@ -108,4 +108,68 @@ public final class ShiftClickGameTests {
         h.assertTrue(be.core().laneForPlayerItem(stick, null, new boolean[]{false, false, true}) == -1, "diamond refused on a fuel-only panel");
         h.succeed();
     }
+
+    /** Shift-clicking a lane slot with room for only part of the stack moves that part and leaves the rest. */
+    public static void shiftClickOutKeepsTheRest(GameTestHelper h) {
+        ChassisBlockEntity be = chassis(h);
+        install(be, LocalFace.TOP, BuiltinModules.INVENTORY_PANEL);
+        h.runAfterDelay(5, () -> {
+            for (boolean workshop : new boolean[]{false, true}) {
+                var p = shifter(h);
+                var inv = p.getInventory();
+                for (int i = 0; i < 36; i++) {
+                    inv.setItem(i, new ItemStack(Items.DIAMOND, 64));
+                }
+                inv.setItem(5, new ItemStack(Items.COBBLESTONE, 54));
+                be.core().lane(0).setSlot(0, McItemVariant.of(new ItemStack(Items.COBBLESTONE)), 64);
+                var m = (workshop ? dev.fieldframe.neoforge.menu.WorkshopMenu.provider(be, LocalFace.TOP) : dev.fieldframe.neoforge.menu.LaneAccessMenu.provider(be))
+                        .createMenu(1, inv, p);
+                m.quickMoveStack(p, laneSlot(m, inv));
+                String on = workshop ? " on the machine screen" : " on the panel screen";
+                h.assertTrue(inv.getItem(5).getCount() == 64, "ten moved out" + on + ", stack is " + inv.getItem(5).getCount());
+                h.assertTrue(be.core().lane(0).count(0) == 54, "54 stay in the lane" + on + ", there are " + be.core().lane(0).count(0));
+            }
+            h.succeed();
+        });
+    }
+
+    /** Shift-clicking onto a lane slot that already holds some of the item adds to it; nothing is lost. */
+    public static void shiftClickInAddsToTheLane(GameTestHelper h) {
+        ChassisBlockEntity be = chassis(h);
+        install(be, LocalFace.TOP, BuiltinModules.INVENTORY_PANEL);
+        h.runAfterDelay(5, () -> {
+            var p = shifter(h);
+            var inv = p.getInventory();
+            be.core().lane(0).setSlot(0, McItemVariant.of(new ItemStack(Items.COBBLESTONE)), 10);
+            inv.setItem(0, new ItemStack(Items.COBBLESTONE, 20));
+            var m = dev.fieldframe.neoforge.menu.LaneAccessMenu.provider(be).createMenu(1, inv, p);
+            int at = -1;
+            for (int i = 0; i < m.slots.size(); i++) {
+                if (m.slots.get(i).container == inv && m.slots.get(i).getContainerSlot() == 0) {
+                    at = i;
+                }
+            }
+            m.quickMoveStack(p, at);
+            long held = 0;
+            for (int l = 0; l < 3; l++) {
+                held += be.core().lane(l).totalCount();
+            }
+            h.assertTrue(inv.getItem(0).isEmpty() && held == 30, "thirty in the machine, are " + held + " with " + inv.getItem(0).getCount() + " still held");
+            h.succeed();
+        });
+    }
+
+    private static net.neoforged.neoforge.common.util.FakePlayer shifter(GameTestHelper h) {
+        return net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "[ff-shift-lane]"));
+    }
+
+    private static int laneSlot(net.minecraft.world.inventory.AbstractContainerMenu m, net.minecraft.world.entity.player.Inventory inv) {
+        for (int i = 0; i < m.slots.size(); i++) {
+            if (m.slots.get(i).container != inv && m.slots.get(i).getItem().is(Items.COBBLESTONE)) {
+                return i;
+            }
+        }
+        throw new IllegalStateException("no lane slot shows the cobblestone");
+    }
 }

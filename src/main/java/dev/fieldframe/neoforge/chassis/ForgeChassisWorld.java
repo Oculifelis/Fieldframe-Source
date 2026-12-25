@@ -33,6 +33,7 @@ public final class ForgeChassisWorld implements ChassisWorld {
     private final Orientation orientation;
     private final String ownerId;
     private final String ownerName;
+    private final boolean ownerless;
     private ForgeWorldActions actions;
 
     public ForgeChassisWorld(Level level, BlockPos pos, Orientation orientation) {
@@ -40,6 +41,12 @@ public final class ForgeChassisWorld implements ChassisWorld {
     }
 
     public ForgeChassisWorld(Level level, BlockPos pos, Orientation orientation, String ownerId, String ownerName) {
+        this(level, pos, orientation, ownerId, ownerName, false);
+    }
+
+    /** {@code ownerless}: nobody is recorded for the machine, so it acts as a stranger everywhere. */
+    public ForgeChassisWorld(Level level, BlockPos pos, Orientation orientation, String ownerId, String ownerName, boolean ownerless) {
+        this.ownerless = ownerless;
         this.level = level;
         this.pos = pos;
         this.orientation = orientation;
@@ -50,7 +57,7 @@ public final class ForgeChassisWorld implements ChassisWorld {
     @Override
     public dev.fieldframe.api.world.WorldActions actions() {
         if (actions == null && level instanceof net.minecraft.server.level.ServerLevel sl) {
-            actions = new ForgeWorldActions(sl, pos, orientation, ownerId, ownerName);
+            actions = new ForgeWorldActions(sl, pos, orientation, ownerId, ownerName, ownerless);
         }
         return actions;
     }
@@ -244,6 +251,13 @@ public final class ForgeChassisWorld implements ChassisWorld {
         ItemStack s = McItemVariant.toStack(v, 1);
         var rem = s.getItem().getCraftingRemainder(s);
         return rem == null ? null : McItemVariant.of(rem.create());
+    }
+
+    @Override
+    public ItemVariant foodRemainder(ItemVariant v) {
+        ItemStack s = McItemVariant.toStack(v, 1);
+        var rem = s.get(net.minecraft.core.component.DataComponents.USE_REMAINDER);
+        return rem == null ? fuelRemainder(v) : McItemVariant.of(rem.convertInto().create());
     }
 
     @Override

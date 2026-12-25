@@ -4,6 +4,8 @@ import dev.fieldframe.api.data.FfData;
 import dev.fieldframe.api.face.LocalFace;
 import dev.fieldframe.api.id.FfId;
 import dev.fieldframe.core.gui.TabMotion;
+import dev.fieldframe.core.gui.SidePick;
+import dev.fieldframe.core.gui.TextFit;
 import dev.fieldframe.core.gui.WorkshopArt;
 import dev.fieldframe.core.gui.WorkshopLayout;
 import dev.fieldframe.neoforge.menu.WorkshopMenu;
@@ -31,6 +33,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 /**
@@ -81,12 +84,29 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
     private final EnumMap<Tab, TabMotion> motion = new EnumMap<>(Tab.class);
     private final int[] tabX = new int[Tab.values().length], tabY = new int[Tab.values().length];
     private final int[] tabW = new int[Tab.values().length], tabH = new int[Tab.values().length];
+
+    /** Screen areas of the side tabs as x, y, w, h, so item list mods such as JEI keep out of them. */
+    public List<int[]> sideTabAreas() {
+        List<int[]> out = new java.util.ArrayList<>();
+        for (int i = 0; i < tabX.length; i++) {
+            if (tabW[i] > 0 && tabH[i] > 0) {
+                out.add(new int[] {tabX[i], tabY[i], tabW[i], tabH[i]});
+            }
+        }
+        return out;
+    }
     private final List<Hit> hits = new ArrayList<>();
     private Dropdown dropdown;
+    /** The side picked here, kept until a snapshot for it arrives. */
+    private final SidePick pick = new SidePick();
     private boolean handingOff;
     private long removeArmedAt = -1;
     /** Set while drawing: a shown lane is locked (no Inventory Access Panel opens it). */
     private boolean lockedShown;
+    /** Set while drawing: the shown side has a tank, which takes the right end of the status line. */
+    private boolean tankShown;
+    /** Open height each side tab gets this frame, after fitting its column on the screen. */
+    private final int[] fitH = new int[Tab.values().length];
     /** Energy samples (wall-clock ms, RF) for the 30 s graph. */
     private final ArrayDeque<long[]> energyLog = new ArrayDeque<>();
 
@@ -134,8 +154,12 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
     }
 
     public void update(int face, FfData data) {
-        this.face = face;
+        int shown = this.face;
         this.data = data;
+        this.face = pick.settle(face, System.currentTimeMillis());
+        if (this.face != shown) {
+            dropdown = null; // its choices belong to the side it opened on
+        }
         long now = now();
         energyLog.addLast(new long[]{now, data.getLong("energy", 0)});
         while (energyLog.size() > 2 && now - energyLog.peekFirst()[0] > 32_000) {
@@ -200,7 +224,9 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             return;
         }
         FfNetwork.Action.send(pos, revision(), "select_face", f, "", 0, null);
+        pick.picked(f, System.currentTimeMillis());
         face = f;
+        dropdown = null;
         applyFace();
     }
 
@@ -355,6 +381,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
     }
 
     private void tank(GuiGraphicsExtractor g, FfData fd, int mx, int my) {
+        tankShown = false;
         if (fd == null) {
             return;
         }
@@ -370,6 +397,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         if (lane < 0) {
             return;
         }
+        tankShown = true;
         int x = leftPos + WorkshopLayout.TANK_X, y = topPos + WorkshopLayout.TANK_Y, w = WorkshopLayout.TANK_W, h = WorkshopLayout.TANK_H;
         int c = role == WorkshopLayout.Role.RESULT ? WorkshopArt.TANK_RESULT : role == WorkshopLayout.Role.SUPPLY ? WorkshopArt.TANK_SUPPLY : WorkshopArt.TANK_INPUT;
         rim(g, x, y, w, h, c);
@@ -414,20 +442,29 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             col = WorkshopArt.BAD;
         } else {
             String sev = fd.getString("severity", "IDLE");
-            col = sev.equals("ERROR") ? WorkshopArt.BAD : sev.equals("WARN") || sev.equals("WARNING") ? WorkshopArt.WARN
+            col = sev.equals("FAULT") ? WorkshopArt.BAD : sev.equals("BLOCKED") ? WorkshopArt.WARN
                     : sev.equals("OK") || sev.equals("WORKING") ? WorkshopArt.OK : WorkshopArt.SUB;
             text = statusText(fd);
             double p = fd.getDouble("progress", -1);
             if (p > 0 && p < 1) {
-                text += " " + Math.round(p * 100) + "%";
+                String withPct = text + " " + Math.round(p * 100) + "%";
+                // the arrow already shows progress: the percentage is the first thing to go when the line is full
+                if (font.width(withPct) <= statusRoom()) {
+                    text = withPct;
+                }
             }
         }
-        int room = WorkshopLayout.TANK_X - 6 - WorkshopLayout.STATUS_X;
-        String cut = font.width(text) <= room ? text : font.plainSubstrByWidth(text, room - font.width("...")).stripTrailing() + "...";
+        int room = statusRoom();
+        String cut = TextFit.fit(text, room, font::width);
         g.text(font, cut, x, y, col, false);
         if (!cut.equals(text)) {
             hits.add(new Hit(x, y - 1, room, 10, null, List.of(Component.literal(text))));
         }
+    }
+
+    /** The status line runs under the result grid to the tank, or to the panel edge when no tank is shown. */
+    private int statusRoom() {
+        return (tankShown ? WorkshopLayout.TANK_X - 6 : W - 8) - WorkshopLayout.STATUS_X;
     }
 
     // ------------------------------------------------------------------ face tabs
@@ -465,8 +502,8 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         }
         if (fd != null && !fd.getBool("missing", false)) {
             String sev = fd.getString("severity", "IDLE");
-            if (sev.equals("ERROR") || sev.startsWith("WARN")) {
-                g.fill(x + w - 7, y + 4, x + w - 4, y + 7, sev.equals("ERROR") ? WorkshopArt.BAD : WorkshopArt.WARN);
+            if (sev.equals("FAULT") || sev.equals("BLOCKED")) {
+                g.fill(x + w - 7, y + 4, x + w - 4, y + 7, sev.equals("FAULT") ? WorkshopArt.BAD : WorkshopArt.WARN);
             }
         }
         LocalFace lf = LocalFace.ALL[f];
@@ -496,8 +533,49 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             case REDSTONE -> 20 + Math.max(1, count(fd, "SIGNAL")) * 35 + 26;
             case ROUTING -> 20 + Math.max(1, count(fd, "LANE")) * 24 + 4;
             case SETTINGS -> 20 + simpleConfigs(fd).size() * 24 + (hasOtherConfig(fd) ? 10 : 0) + 3 * 17 + 4;
+            case INFO -> infoHeight(fd);
             default -> t.openH;
         };
+    }
+
+    /**
+     * Sizes each column of side tabs to the screen: an open tab that would push the tabs under it off the bottom first
+     * lifts the column (at most 12 px above the panel), then gets shorter (the Info tab drops description lines into a tooltip).
+     */
+    private void fitColumns() {
+        for (int side = 0; side < 2; side++) {
+            boolean right = side == 1;
+            int closed = 0, open = 0;
+            Tab openTab = null;
+            for (Tab t : Tab.values()) {
+                if (t.right != right) {
+                    continue;
+                }
+                fitH[t.ordinal()] = openHeight(t);
+                if (motion.get(t).isOpen()) {
+                    openTab = t;
+                    open = openHeight(t);
+                } else {
+                    closed += WorkshopLayout.SIDE_TAB_H + WorkshopLayout.SIDE_TAB_GAP;
+                }
+            }
+            if (openTab != null) {
+                int room = columnBottom() - columnTopLimit() - closed - WorkshopLayout.SIDE_TAB_GAP;
+                if (open > room && openTab == Tab.REDSTONE) {
+                    open = 20 + Math.max(1, count(faceData(), "SIGNAL")) * 24 + 26; // pickers instead of channel grids
+                }
+                fitH[openTab.ordinal()] = Math.max(WorkshopLayout.SIDE_TAB_H + 20, Math.min(open, room));
+            }
+        }
+    }
+
+    private int columnBottom() {
+        return height - 4;
+    }
+
+    /** Side tabs may rise a little above the panel to stay on the screen. */
+    private int columnTopLimit() {
+        return Math.max(2, topPos - 12);
     }
 
     private int openWidth(Tab t) {
@@ -521,12 +599,18 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
 
     private void sideTabs(GuiGraphicsExtractor g, int mx, int my) {
         long now = now();
-        int ly = topPos + WorkshopLayout.SIDE_TAB_TOP, ry = ly;
+        fitColumns();
+        int[] total = new int[2];
+        for (Tab t : Tab.values()) {
+            total[t.right ? 1 : 0] += TabMotion.lerp(WorkshopLayout.SIDE_TAB_H, fitH[t.ordinal()], motion.get(t).fraction(now)) + WorkshopLayout.SIDE_TAB_GAP;
+        }
+        int top = topPos + WorkshopLayout.SIDE_TAB_TOP;
+        int ly = Math.max(columnTopLimit(), Math.min(top, columnBottom() - total[0])), ry = Math.max(columnTopLimit(), Math.min(top, columnBottom() - total[1]));
         for (Tab t : Tab.values()) {
             TabMotion m = motion.get(t);
             double f = m.fraction(now);
             int w = TabMotion.lerp(WorkshopLayout.SIDE_TAB_W, openWidth(t), f);
-            int h = TabMotion.lerp(WorkshopLayout.SIDE_TAB_H, openHeight(t), f);
+            int h = TabMotion.lerp(WorkshopLayout.SIDE_TAB_H, fitH[t.ordinal()], f);
             int x = t.right ? leftPos + W - 1 : leftPos - w + 1;
             int y = t.right ? ry : ly;
             if (t.right) {
@@ -551,13 +635,17 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             g.enableScissor(x + 1, y + 1, x + w - 1, y + h - 1);
             int alpha = (int) Math.round(a * 255);
             g.text(font, t.title(), x + (t.right ? 23 : 6), y + 7, WorkshopArt.withAlpha(WorkshopArt.HEAD, alpha), true);
+            int fh = fitH[t.ordinal()];
             if (m.isOpen() && !m.moving(now)) {
-                content(g, t, x, y, openWidth(t), openHeight(t), alpha, a > 0.6);
+                content(g, t, x, y, openWidth(t), fh, alpha, a > 0.6);
             } else {
-                content(g, t, x, y, openWidth(t), openHeight(t), alpha, false);
+                content(g, t, x, y, openWidth(t), fh, alpha, false);
                 // content drawn while moving registers no clicks
                 hits.removeIf(hit -> hit.click() != null && hit.x() >= x && hit.y() >= y + 20 && hit.x() < x + w && hit.y() < y + h);
             }
+            // content cut off by a shortened tab is neither seen nor clicked
+            int below = y + Math.max(h, openHeight(t)) + 40;
+            hits.removeIf(hit -> hit.x() >= x && hit.x() < x + w && hit.y() >= y + h - 2 && hit.y() < below);
             g.disableScissor();
         }
     }
@@ -604,7 +692,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
             case INFO -> info(g, x, y, w, h, alpha);
             case ENERGY -> energy(g, x, y, w, alpha);
             case CHASSIS -> chassis(g, x, y, w, alpha, items);
-            case REDSTONE -> redstone(g, x, y, w, alpha);
+            case REDSTONE -> redstone(g, x, y, w, h, alpha);
             case ROUTING -> routing(g, x, y, w, alpha);
             case SETTINGS -> settings(g, x, y, w, alpha);
             case BAYS -> bays(g, x, y, w, alpha, items);
@@ -615,47 +703,121 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         return WorkshopArt.withAlpha(col, ((col >>> 24) * alpha) / 255);
     }
 
+    /** One line of the Info tab: its text, colour, the space it takes and, when shortened, the full text. */
+    private record InfoLine(String text, int colour, int advance, List<Component> tip, boolean desc) {
+    }
+
+    private static final int INFO_TOP = 22, INFO_RECENT = 3 + 10, INFO_BUTTONS = 4 + 36;
+
+    /** The Info tab's text above "Recent", with the description held to {@code descMax} lines. */
+    private List<InfoLine> infoLines(FfData fd, int tw, int descMax) {
+        List<InfoLine> out = new ArrayList<>();
+        FfId id = FfId.tryParse(fd.getString("module", ""));
+        String descKey = id == null ? "" : "module." + id.namespace() + "." + id.path() + ".desc";
+        if (id != null && I18n.exists(descKey)) {
+            String desc = I18n.get(descKey);
+            List<String> lines = TextFit.wrap(desc, tw, descMax, font::width);
+            List<Component> tip = TextFit.cut(desc, tw, descMax, font::width) ? wrapTip(desc) : List.of();
+            for (int i = 0; i < lines.size(); i++) {
+                out.add(new InfoLine(lines.get(i), WorkshopArt.DIM, i == lines.size() - 1 ? 13 : 9, tip, true));
+            }
+        }
+        String status = statusText(fd);
+        List<String> st = TextFit.wrap(status, tw, 4, font::width);
+        List<Component> stTip = TextFit.cut(status, tw, 4, font::width) ? wrapTip(status) : List.of();
+        for (int i = 0; i < st.size(); i++) {
+            out.add(new InfoLine(st.get(i), 0xFFA8F0A0, i == st.size() - 1 ? 10 : 9, stTip, false));
+        }
+        long used = fd.getLong("rfUsed", 0), made = fd.getLong("rfMade", 0);
+        if (used > 0 || made > 0) {
+            String rf = made > 0 ? I18n.get("fieldframe.gui.rf_make", made) : I18n.get("fieldframe.gui.rf_use", used);
+            String cut = TextFit.fit(rf, tw, font::width);
+            out.add(new InfoLine(cut, WorkshopArt.DIM, 10, cut.equals(rf) ? List.of() : List.of(Component.literal(rf)), false));
+        }
+        String fuels = acceptedFuels(fd, id);
+        if (fuels != null) {
+            String line = I18n.get("fieldframe.ws.fuels", fuels);
+            List<String> fl = TextFit.wrap(line, tw, 2, font::width);
+            List<Component> fTip = TextFit.cut(line, tw, 2, font::width) ? wrapTip(line) : List.of();
+            for (int i = 0; i < fl.size(); i++) {
+                out.add(new InfoLine(fl.get(i), 0xFFD8B070, i == fl.size() - 1 ? 10 : 9, fTip, false));
+            }
+        }
+        return out;
+    }
+
+    private static int advance(List<InfoLine> lines) {
+        int n = 0;
+        for (InfoLine l : lines) {
+            n += l.advance();
+        }
+        return n;
+    }
+
+    /** Long text as tooltip lines about 200 px wide. */
+    private List<Component> wrapTip(String text) {
+        List<Component> out = new ArrayList<>();
+        for (String l : TextFit.wrap(text, 200, font::width)) {
+            out.add(Component.literal(l));
+        }
+        return out;
+    }
+
+    /** Tall enough for the whole description and up to three recent lines; never shorter than before. */
+    private int infoHeight(FfData fd) {
+        if (fd == null) {
+            return Tab.INFO.openH;
+        }
+        int recent = Math.max(1, Math.min(3, data.getList("trace").size()));
+        int need = INFO_TOP + advance(infoLines(fd, Tab.INFO.openW - 12, Integer.MAX_VALUE)) + INFO_RECENT + recent * 9 + INFO_BUTTONS;
+        return Math.max(Tab.INFO.openH, need);
+    }
+
     private void info(GuiGraphicsExtractor g, int x, int y, int w, int h, int al) {
         FfData fd = faceData();
-        int tx = x + 6, tw = w - 12, ty = y + 22;
+        int tx = x + 6, tw = w - 12, ty = y + INFO_TOP;
         if (fd == null) {
             g.textWithWordWrap(font, Component.translatable("fieldframe.ws.no_module.hint"), tx, ty, tw, a(WorkshopArt.DIM, al));
             button(g, tx, y + h - 20, tw, I18n.get("fieldframe.ws.full_editor"), 0xFF2E5878, al, this::openFullEditor);
             return;
         }
-        FfId id = FfId.tryParse(fd.getString("module", ""));
-        if (id != null && I18n.exists("module." + id.namespace() + "." + id.path() + ".desc")) {
-            var lines = font.split(Component.translatable("module." + id.namespace() + "." + id.path() + ".desc"), tw);
-            for (int i = 0; i < Math.min(4, lines.size()); i++) {
-                g.text(font, lines.get(i), tx, ty, a(WorkshopArt.DIM, al), false);
-                ty += 9;
+        // a tab shortened to fit the screen keeps one recent line and gives up description lines first
+        int room = h - INFO_TOP - INFO_RECENT - 9 - INFO_BUTTONS;
+        int descMax = Integer.MAX_VALUE;
+        List<InfoLine> lines = infoLines(fd, tw, descMax);
+        while (advance(lines) > room && descMax > 1) {
+            int desc = 0;
+            for (InfoLine l : lines) {
+                desc += l.desc() ? 1 : 0;
             }
-            ty += 4;
-        }
-        g.text(font, font.plainSubstrByWidth(statusText(fd), tw), tx, ty, a(0xFFA8F0A0, al), false);
-        ty += 10;
-        long used = fd.getLong("rfUsed", 0), made = fd.getLong("rfMade", 0);
-        if (used > 0 || made > 0) {
-            g.text(font, made > 0 ? I18n.get("fieldframe.gui.rf_make", made) : I18n.get("fieldframe.gui.rf_use", used), tx, ty, a(WorkshopArt.DIM, al), false);
-            ty += 10;
-        }
-        String fuels = acceptedFuels(fd, id);
-        if (fuels != null) {
-            String line = I18n.get("fieldframe.ws.fuels", fuels);
-            String cut = font.width(line) <= tw ? line : font.plainSubstrByWidth(line, tw - font.width("...")).stripTrailing() + "...";
-            g.text(font, cut, tx, ty, a(0xFFD8B070, al), false);
-            if (!cut.equals(line)) {
-                hits.add(new Hit(tx, ty - 1, tw, 10, null, List.of(Component.literal(line))));
+            if (desc <= 1) {
+                break;
             }
-            ty += 10;
+            descMax = desc - 1;
+            lines = infoLines(fd, tw, descMax);
+        }
+        for (InfoLine l : lines) {
+            if (ty + 9 > y + h - INFO_BUTTONS) {
+                break;
+            }
+            g.text(font, l.text(), tx, ty, a(l.colour(), al), false);
+            if (!l.tip().isEmpty()) {
+                hits.add(new Hit(tx, ty - 1, tw, 10, null, l.tip()));
+            }
+            ty += l.advance();
         }
         ty += 3;
         g.text(font, I18n.get("fieldframe.ws.recent"), tx, ty, a(WorkshopArt.HEAD, al), false);
         ty += 10;
         List<Object> trace = data.getList("trace");
-        int room = Math.max(0, (y + h - 40 - ty) / 9);
-        for (int i = Math.max(0, trace.size() - room); i < trace.size(); i++) {
-            g.text(font, font.plainSubstrByWidth(String.valueOf(trace.get(i)), tw), tx, ty, a(0xFFB8B8B8, al), false);
+        int shown = Math.max(0, (y + h - INFO_BUTTONS - ty) / 9);
+        for (int i = Math.max(0, trace.size() - shown); i < trace.size(); i++) {
+            String line = ConfiguratorScreen.traceText(String.valueOf(trace.get(i)));
+            String cut = TextFit.fit(line, tw, font::width);
+            g.text(font, cut, tx, ty, a(0xFFB8B8B8, al), false);
+            if (!cut.equals(line)) {
+                hits.add(new Hit(tx, ty - 1, tw, 9, null, List.of(Component.literal(line))));
+            }
             ty += 9;
         }
         button(g, tx, y + h - 36, tw, I18n.get("fieldframe.ws.how"), 0xFF2E5878, al, this::openManual);
@@ -776,10 +938,12 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         };
     }
 
-    private void redstone(GuiGraphicsExtractor g, int x, int y, int w, int al) {
+    private void redstone(GuiGraphicsExtractor g, int x, int y, int w, int h, int al) {
         FfData fd = faceData();
         int ty = y + 20;
         boolean any = false;
+        // too little screen for the channel grids: each signal gets a picker instead
+        boolean compact = h < 20 + Math.max(1, count(fd, "SIGNAL")) * 35 + 26;
         if (fd != null) {
             for (Object o : fd.getList("bindings")) {
                 if (!(o instanceof FfData b) || !b.getString("kind", "").startsWith("SIGNAL")) {
@@ -789,7 +953,22 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
                 String key = b.getString("key", "");
                 int idx = b.getInt("index", -1);
                 boolean optional = b.getBool("optional", false);
-                g.text(font, font.plainSubstrByWidth(ConfiguratorScreen.roleName(key, b.getString("kind", "")), w - 12), x + 6, ty + 2, a(WorkshopArt.DIM, al), false);
+                if (compact) {
+                    g.text(font, TextFit.fit(ConfiguratorScreen.roleName(key, b.getString("kind", "")), w - 12, font::width), x + 6, ty, a(WorkshopArt.DIM, al), false);
+                    String none = I18n.get("enable".equals(key) ? "fieldframe.gui.always_on" : "fieldframe.gui.no_signal");
+                    List<Option> options = new ArrayList<>();
+                    if (optional) {
+                        options.add(new Option(none, Schematic.STEEL, -1));
+                    }
+                    for (int c = 0; c < dev.fieldframe.api.chassis.ChassisSpec.CHANNELS; c++) {
+                        options.add(new Option(I18n.get("fieldframe.gui.signal_n", c + 1), 0xFFC03028, c));
+                    }
+                    picker(g, x + 6, ty + 10, w - 12, idx >= 0 ? 0xFFC03028 : Schematic.STEEL, idx >= 0 ? I18n.get("fieldframe.gui.signal_n", idx + 1) : none, al,
+                            options, v -> act("set_binding", key, v, null));
+                    ty += 24;
+                    continue;
+                }
+                g.text(font, TextFit.fit(ConfiguratorScreen.roleName(key, b.getString("kind", "")), w - 12, font::width), x + 6, ty + 2, a(WorkshopArt.DIM, al), false);
                 for (int c = 0; c < dev.fieldframe.api.chassis.ChassisSpec.CHANNELS; c++) {
                     int bx = x + 8 + (c % 8) * 11, by = ty + 12 + (c / 8) * 11;
                     boolean sel = c == idx;
@@ -835,7 +1014,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
                 String kind = b.getString("kind", "");
                 int idx = b.getInt("index", -1);
                 boolean fluid = kind.startsWith("FLUID");
-                g.text(font, font.plainSubstrByWidth(ConfiguratorScreen.roleName(key, kind), w - 12), x + 6, ty, a(WorkshopArt.DIM, al), false);
+                g.text(font, TextFit.fit(ConfiguratorScreen.roleName(key, kind), w - 12, font::width), x + 6, ty, a(WorkshopArt.DIM, al), false);
                 List<Option> options = new ArrayList<>();
                 if (b.getBool("optional", false)) {
                     options.add(new Option(I18n.get("fieldframe.gui.not_connected"), Schematic.STEEL, -1));
@@ -880,43 +1059,20 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         return out;
     }
 
+    /** Changes one setting on top of the newest settings, so a list left open does not undo someone else's change. */
+    private void editConfig(Consumer<FfData> change) {
+        FfData fd = faceData();
+        if (fd != null) {
+            FfData cfg = currentConfig(fd);
+            change.accept(cfg);
+            act("set_config", "", 0, cfg);
+        }
+    }
+
     private void settings(GuiGraphicsExtractor g, int x, int y, int w, int al) {
         FfData fd = faceData();
         int ty = y + 20, cw = w - 12, cx = x + 6;
-        for (FfData c : simpleConfigs(fd)) {
-            String key = c.getString("key", "");
-            g.text(font, font.plainSubstrByWidth(I18n.get("fieldframe.config." + key), cw), cx, ty, a(WorkshopArt.DIM, al), false);
-            FfData config = currentConfig(fd);
-            switch (c.getString("type", "")) {
-                case "BOOL" -> {
-                    boolean v = c.getBool("value", false);
-                    button(g, cx, ty + 10, cw, I18n.get(v ? "fieldframe.ws.on" : "fieldframe.ws.off"), v ? 0xFF3E6A3E : 0xFF4A4A4A, al,
-                            () -> act("set_config", "", 0, config.copy().putBool(key, !v)));
-                }
-                case "ENUM" -> {
-                    List<String> opts = ConfiguratorScreen.strings(c.getList("options"));
-                    String v = c.getString("value", opts.isEmpty() ? "" : opts.get(0));
-                    List<Option> options = new ArrayList<>();
-                    for (int i = 0; i < opts.size(); i++) {
-                        options.add(new Option(I18n.get("fieldframe.option." + opts.get(i)), Schematic.STEEL, i));
-                    }
-                    picker(g, cx, ty + 10, cw, Schematic.STEEL, I18n.get("fieldframe.option." + v), al, options,
-                            i -> act("set_config", "", 0, config.copy().putString(key, opts.get(i))));
-                }
-                default -> {
-                    long v = c.getLong("value", 0), min = c.getLong("min", 0), max = c.getLong("max", 0);
-                    button(g, cx, ty + 10, 12, "-", 0xFF4E4466, al, () -> act("set_config", "", 0, config.copy().putLong(key, Math.max(min, v - (Schematic.shift() ? 10 : 1)))));
-                    button(g, cx + cw - 12, ty + 10, 12, "+", 0xFF4E4466, al, () -> act("set_config", "", 0, config.copy().putLong(key, Math.min(max, v + (Schematic.shift() ? 10 : 1)))));
-                    String s = String.valueOf(v);
-                    g.text(font, s, cx + cw / 2 - font.width(s) / 2, ty + 13, a(WorkshopArt.WHITE, al), false);
-                }
-            }
-            ty += 24;
-        }
-        if (hasOtherConfig(fd)) {
-            g.text(font, font.plainSubstrByWidth(I18n.get("fieldframe.ws.more_in_editor"), cw), cx, ty, a(WorkshopArt.SUB, al), false);
-            ty += 10;
-        }
+        // sound, pause and Remove come first, so a tab shortened to fit the screen only drops settings (all are in the full editor)
         boolean quiet = data.getBool("quiet", false);
         button(g, cx, ty, cw, I18n.get(quiet ? "fieldframe.ws.sounds_off" : "fieldframe.ws.sounds_on"), 0xFF4E4466, al,
                 () -> act("set_quiet", "", quiet ? 0 : 1, null));
@@ -933,6 +1089,45 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
                     removeArmedAt = now();
                 }
             }, List.of(Component.translatable("fieldframe.ws.remove"), Component.translatable("fieldframe.ws.remove_tip").withStyle(ChatFormatting.GRAY)));
+        }
+        ty += 3 * 17;
+        for (FfData c : simpleConfigs(fd)) {
+            String key = c.getString("key", "");
+            String label = I18n.get("fieldframe.config." + key);
+            String labelCut = TextFit.fit(label, cw, font::width);
+            g.text(font, labelCut, cx, ty, a(WorkshopArt.DIM, al), false);
+            if (!labelCut.equals(label)) {
+                hits.add(new Hit(cx, ty - 1, cw, 10, null, List.of(Component.literal(label))));
+            }
+            switch (c.getString("type", "")) {
+                case "BOOL" -> {
+                    boolean v = c.getBool("value", false);
+                    button(g, cx, ty + 10, cw, I18n.get(v ? "fieldframe.ws.on" : "fieldframe.ws.off"), v ? 0xFF3E6A3E : 0xFF4A4A4A, al,
+                            () -> editConfig(cfg -> cfg.putBool(key, !v)));
+                }
+                case "ENUM" -> {
+                    List<String> opts = ConfiguratorScreen.strings(c.getList("options"));
+                    String v = c.getString("value", opts.isEmpty() ? "" : opts.get(0));
+                    List<Option> options = new ArrayList<>();
+                    for (int i = 0; i < opts.size(); i++) {
+                        options.add(new Option(I18n.get("fieldframe.option." + opts.get(i)), Schematic.STEEL, i));
+                    }
+                    picker(g, cx, ty + 10, cw, Schematic.STEEL, I18n.get("fieldframe.option." + v), al, options,
+                            i -> editConfig(cfg -> cfg.putString(key, opts.get(i))));
+                }
+                default -> {
+                    long v = c.getLong("value", 0), min = c.getLong("min", 0), max = c.getLong("max", 0);
+                    button(g, cx, ty + 10, 12, "-", 0xFF4E4466, al, () -> editConfig(cfg -> cfg.putLong(key, Math.max(min, v - (Schematic.shift() ? 10 : 1)))));
+                    button(g, cx + cw - 12, ty + 10, 12, "+", 0xFF4E4466, al, () -> editConfig(cfg -> cfg.putLong(key, Math.min(max, v + (Schematic.shift() ? 10 : 1)))));
+                    String s = String.valueOf(v);
+                    g.text(font, s, cx + cw / 2 - font.width(s) / 2, ty + 13, a(WorkshopArt.WHITE, al), false);
+                }
+            }
+            ty += 24;
+        }
+        if (hasOtherConfig(fd)) {
+            g.text(font, TextFit.fit(I18n.get("fieldframe.ws.more_in_editor"), cw, font::width), cx, ty, a(WorkshopArt.SUB, al), false);
+            ty += 10;
         }
     }
 
@@ -960,7 +1155,11 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         String effect = ups.isEmpty() ? I18n.get("fieldframe.ws.no_bays")
                 : oc > 0 ? I18n.get("fieldframe.ws.overclock", String.format(Locale.ROOT, "%.1f", 1 + oc), Math.round(data.getDouble("heat", 0)))
                 : I18n.get("fieldframe.ws.bays_hint");
-        g.text(font, font.plainSubstrByWidth(effect, w - 12), x + 6, y + 44, a(data.getBool("overheated", false) ? WorkshopArt.BAD : WorkshopArt.DIM, al), false);
+        String effectCut = TextFit.fit(effect, w - 12, font::width);
+        g.text(font, effectCut, x + 6, y + 44, a(data.getBool("overheated", false) ? WorkshopArt.BAD : WorkshopArt.DIM, al), false);
+        if (!effectCut.equals(effect)) {
+            hits.add(new Hit(x + 6, y + 43, w - 12, 10, null, wrapTip(effect)));
+        }
     }
 
     // ------------------------------------------------------------------ widgets (drawn, not Minecraft widgets)
@@ -977,7 +1176,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         g.fill(x + 1, y + 1, x + 2, y + h - 1, a(WorkshopArt.shade(col, 1.45), al));
         g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, a(WorkshopArt.shade(col, 0.6), al));
         g.fill(x + w - 2, y + 2, x + w - 1, y + h - 1, a(WorkshopArt.shade(col, 0.6), al));
-        String s = font.plainSubstrByWidth(text, w - 4);
+        String s = TextFit.fit(text, w - 4, font::width);
         g.text(font, s, x + (w - font.width(s)) / 2, y + 3, a(WorkshopArt.WHITE, al), true);
         hits.add(new Hit(x, y, w, h, click, tip));
     }
@@ -990,13 +1189,18 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         g.fill(x, y + h - 1, x + w, y + h, a(0xFF8B8B8B, al));
         g.fill(x + w - 1, y, x + w, y + h, a(0xFF8B8B8B, al));
         g.fill(x + 1, y + 1, x + 4, y + 10, a(chip, al));
-        g.text(font, font.plainSubstrByWidth(text, w - 18), x + 7, y + 2, a(0xFFF0F0F0, al), false);
+        g.text(font, TextFit.fit(text, w - 18, font::width), x + 7, y + 2, a(0xFFF0F0F0, al), false);
         for (int i = 0; i < 3; i++) {
             g.fill(x + w - 8 + i, y + 4 + i, x + w - 3 - i, y + 5 + i, a(0xFFD0D0D0, al));
         }
-        Dropdown dd = new Dropdown(x, y + h, w, options, pick);
-        hits.add(new Hit(x, y, w, h, () -> dropdown = dropdown != null && dropdown.x() == x && dropdown.y() == dd.y() ? null : dd,
-                List.of(Component.translatable("fieldframe.gui.choose").withStyle(ChatFormatting.DARK_AQUA))));
+        int listH = options.size() * Dropdown.ROW + 2;
+        // a list that would run off the bottom of the screen opens upward instead
+        int ddY = y + h + listH <= height - 2 ? y + h : Math.max(2, y - listH);
+        Dropdown dd = new Dropdown(x, ddY, w, options, pick);
+        List<Component> tip = TextFit.fit(text, w - 18, font::width).equals(text)
+                ? List.of(Component.translatable("fieldframe.gui.choose").withStyle(ChatFormatting.DARK_AQUA))
+                : List.of(Component.literal(text), Component.translatable("fieldframe.gui.choose").withStyle(ChatFormatting.DARK_AQUA));
+        hits.add(new Hit(x, y, w, h, () -> dropdown = dropdown != null && dropdown.x() == x && dropdown.y() == dd.y() ? null : dd, tip));
     }
 
     @Override
@@ -1004,7 +1208,12 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         FfData fd = faceData();
         String side = I18n.get("fieldframe.ws.side", ConfiguratorScreen.sideName(LocalFace.ALL[face]));
         int sideW = font.width(side);
-        g.text(font, font.plainSubstrByWidth(ConfiguratorScreen.moduleName(fd), W - 22 - sideW), 8, 6, WorkshopArt.TITLE, false);
+        String name = ConfiguratorScreen.moduleName(fd);
+        String nameCut = TextFit.fit(name, W - 22 - sideW, font::width);
+        g.text(font, nameCut, 8, 6, WorkshopArt.TITLE, false);
+        if (!nameCut.equals(name)) {
+            hits.add(new Hit(leftPos + 8, topPos + 5, W - 22 - sideW, 10, null, List.of(Component.literal(name))));
+        }
         g.text(font, side, W - 8 - sideW, 6, WorkshopArt.SUB, false);
         String[] words = {I18n.get("fieldframe.ws.key.in"), I18n.get("fieldframe.ws.key.out"), I18n.get("fieldframe.ws.key.fuel")};
         int[] cols = {WorkshopArt.INPUT, WorkshopArt.RESULT, WorkshopArt.SUPPLY};
@@ -1025,7 +1234,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
         if (lockedShown) {
             String hint = I18n.get("fieldframe.ws.locked_line");
             int room = W - 8 - keyW - 6 - 8;
-            String cut = font.width(hint) <= room ? hint : font.plainSubstrByWidth(hint, room - font.width("...")).stripTrailing() + "...";
+            String cut = TextFit.fit(hint, room, font::width);
             g.text(font, cut, 8, inventoryLabelY, WorkshopArt.WARN, false);
             hits.add(new Hit(leftPos + 8, topPos + inventoryLabelY - 1, room, 10, null, List.of(Component.translatable("fieldframe.ws.locked_tip"))));
         } else {
@@ -1049,7 +1258,7 @@ public final class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> 
                     g.fill(dd.x() + 1, oy, dd.x() + dd.w() - 1, oy + Dropdown.ROW, 0xFF3A4046);
                 }
                 g.fill(dd.x() + 2, oy + 1, dd.x() + 5, oy + 10, o.colour());
-                g.text(font, font.plainSubstrByWidth(o.text(), dd.w() - 10), dd.x() + 8, oy + 2, 0xFFF0F0F0, false);
+                g.text(font, TextFit.fit(o.text(), dd.w() - 10, font::width), dd.x() + 8, oy + 2, 0xFFF0F0F0, false);
             }
             return;
         }

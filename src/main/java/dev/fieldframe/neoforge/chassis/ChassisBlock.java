@@ -130,6 +130,22 @@ public class ChassisBlock extends HorizontalDirectionalBlock implements EntityBl
         return usableFace(level, pos, be, d) ? d : hitSide;
     }
 
+    /** Turns the chassis at {@code pos}, block and machine together. Blocks that never turn stay as they are. */
+    public static void turn(Level level, BlockPos pos, ChassisBlockEntity be, Direction front) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof ChassisBlock b) || !b.rotatable()) {
+            return;
+        }
+        if (state.getValue(FACING) != front) {
+            // Not part of the item use going on: undoing that use would put the machine's old contents back too.
+            boolean capture = level.captureBlockSnapshots;
+            level.captureBlockSnapshots = false;
+            level.setBlock(pos, state.setValue(FACING, front), 3);
+            level.captureBlockSnapshots = capture;
+        }
+        be.setFront(front);
+    }
+
     /** Whether sneak-using the Configurator on an empty side rotates this block. */
     protected boolean rotatable() {
         return true;
@@ -156,6 +172,9 @@ public class ChassisBlock extends HorizontalDirectionalBlock implements EntityBl
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof dev.fieldframe.neoforge.item.BlueprintItem && dev.fieldframe.neoforge.item.BlueprintItem.read(stack) != null) {
+            return InteractionResult.PASS; // the sheet copies its settings onto this machine (BlueprintItem#useOn)
+        }
         if (stack.getItem() instanceof dev.fieldframe.neoforge.item.ProgramCardItem && level.getBlockEntity(pos) instanceof ChassisBlockEntity be) {
             if (!level.isClientSide()) {
                 dev.fieldframe.neoforge.item.ProgramCardItem.useOn(be, localFace(be, sideFor(level, pos, be, hit)), player, stack);

@@ -17,6 +17,7 @@ import java.util.Set;
  *   <li>{@code [groups]}: whole module families and the modules that come with another mod, all on by default.</li>
  *   <li>{@code [machines] disabled}: module ids switched off server-wide, same effect as a tuning file with
  *       {@code "disabled": true}.</li>
+ *   <li>{@code [claims] check_claims}: machines that act on creatures, items and experience ask land claims first.</li>
  * </ul>
  * Everything else (recipes, fuels, tunables, recipe folds) is datapack data; ores belong to Metallurgy. See docs/configuration.md.
  */
@@ -26,6 +27,7 @@ public final class FfConfig {
 
     public static final ModConfigSpec SPEC;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> DISABLED;
+    private static final ModConfigSpec.BooleanValue CHECK_CLAIMS;
     private static final Map<String, ModConfigSpec.BooleanValue> GROUPS = new HashMap<>();
 
     static {
@@ -44,7 +46,25 @@ public final class FfConfig {
         DISABLED = b.defineListAllowEmpty("disabled", List.of(), () -> "fieldframe:example",
                 o -> o instanceof String s && FfId.tryParse(s) != null);
         b.pop();
+        b.comment("Land claims.").push("claims");
+        CHECK_CLAIMS = b.comment("Machines that pick up items or experience, push creatures, attack mobs or hold an animal",
+                "leave everything alone where the machine's owner may not build.").define("check_claims", true);
+        b.pop();
         SPEC = b.build();
+    }
+
+    /** Machines that act on creatures, dropped items and experience respect land claims. On until the config says no. */
+    public static boolean checkClaims() {
+        try {
+            return CHECK_CLAIMS.get();
+        } catch (IllegalStateException notLoaded) {
+            return true;
+        }
+    }
+
+    /** For tests: the switch itself. */
+    public static void setCheckClaims(boolean on) {
+        CHECK_CLAIMS.set(on);
     }
 
     public static Set<FfId> disabledModules() {

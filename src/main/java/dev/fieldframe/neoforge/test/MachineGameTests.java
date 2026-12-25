@@ -483,6 +483,25 @@ public final class MachineGameTests {
         h.succeed();
     }
 
+    /** A stranger's machine keeps its program to itself; its owner can still copy it. */
+    public static void programCardCopiesForOwnerOnly(GameTestHelper h) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        ChassisBlockEntity be = chassisAt(h, pos, 0);
+        String program = "states a, b\nin a: when always then goto b\nin b: when always then set ch 4 = 15";
+        install(be, LocalFace.TOP, BuiltinModules.CONTROLLER, config(BuiltinModules.CONTROLLER).putString("program", program));
+        be.core().setOwner(java.util.UUID.randomUUID().toString(), "someone else");
+        net.minecraft.world.entity.player.Player p = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        ItemStack card = new ItemStack(FfContent.PROGRAM_CARD.get());
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, card);
+        p.setShiftKeyDown(true);
+        useOnTop(h, p, pos, card);
+        h.assertTrue(dev.fieldframe.neoforge.item.ProgramCardItem.program(card).isEmpty(), "a stranger copied: " + dev.fieldframe.neoforge.item.ProgramCardItem.program(card));
+        be.core().setOwner(p.getUUID().toString(), "Mock");
+        useOnTop(h, p, pos, card);
+        h.assertTrue(program.equals(dev.fieldframe.neoforge.item.ProgramCardItem.program(card)), "the owner copies it");
+        h.succeed();
+    }
+
     /** Uses {@code stack} on the top of the chassis at {@code rel}, as a player's right-click does. */
     /** Hand Crank: an empty-hand right-click turns it for RF; it does not open the machine screen. */
     public static void handCrankTurnsForThePlayer(GameTestHelper h) {
@@ -664,6 +683,25 @@ public final class MachineGameTests {
             h.assertTrue(be.core().energy().stored() > 0, "stored its energy");
             h.assertBlockPresent(Blocks.STONE, wall);
             h.assertBlockPresent(FfContent.CHASSIS.get(), C);
+        });
+    }
+
+    /** Blast Damper: a wind burst next to it passes and stores nothing; a real explosion at the same spot is caught. */
+    public static void blastDamperIgnoresWind(GameTestHelper h) {
+        ChassisBlockEntity be = chassisAt(h, C, 0);
+        install(be, LocalFace.FRONT, dev.fieldframe.core.modules.power.BurstPower.BLAST_DAMPER);
+        var damper = (dev.fieldframe.core.modules.power.BurstPower.BlastDamper) be.core().module(LocalFace.FRONT).behavior();
+        BlockPos at = h.absolutePos(C.east(2));
+        h.runAfterDelay(5, () -> h.getLevel().explode(null, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 1.2f,
+                net.minecraft.world.level.Level.ExplosionInteraction.TRIGGER));
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(damper.caught() == 0 && be.core().energy().stored() == 0, "the wind burst gave nothing");
+            h.getLevel().explode(null, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 1.2f,
+                    net.minecraft.world.level.Level.ExplosionInteraction.NONE);
+        });
+        h.runAfterDelay(15, () -> {
+            h.assertTrue(damper.caught() == 1, "the real explosion was caught");
+            h.succeed();
         });
     }
 

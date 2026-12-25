@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "fieldframe:text",
-      "text": "These generators ask you to build something around the machine instead of feeding it a fuel item.\n\n**Steam Loop.** A **Boiler** turns water from the **Orange tank** into steam in the **Green tank**. It burns furnace fuel from **Purple storage**, or boils slowly with no fuel at all (a quarter of the speed, 20 RF/t at the turbine) when something hot (lava, magma, a lit furnace) touches its side. A **Steam Turbine** burns the steam: its rotor takes about 15 seconds to reach full speed and slows down gently when the steam stops. At full speed one Boiler gives 80 RF/t, twice what a Fuel Engine gets from the same coal."
+      "text": "These generators ask you to build something around the machine instead of feeding it a fuel item.\n\n**Steam Loop.** A **Boiler** turns water from the **Orange tank** into steam in the **Green tank**. It burns furnace fuel from **Purple storage**, or boils slowly with no fuel at all (a quarter of the speed, 20 RF/t at the turbine) when something hot (lava, magma, a lit furnace) touches its side. A **Steam Turbine** burns the steam: its rotor takes about 15 seconds to reach full speed and slows down gently when the steam stops. At full speed one Boiler gives 80 RF/t, twice what a Fuel Engine gets from the same coal. A lava bucket gives 50,000 RF, the same as in a Fuel Engine. A faster machine boils and burns faster, so each fuel item gives the same power on every tier."
     },
     {
       "type": "fieldframe:text",
@@ -68,7 +68,7 @@
     },
     {
       "type": "fieldframe:text",
-      "text": "**Wind Rotor.** Mount it on a side of a machine built high up. Below height 64 there is no wind; it gets stronger up to height 192. The 5 by 5 area in front of the rotor must be open air, and storms help (rain x1.0 and thunder x1.4 against x0.6 in clear weather). Up to 32 RF/t clear, 45 in a thunderstorm.\n\nRotors within 4 blocks of each other share the wind, so spread them out on tall towers. The Nether has no wind; the End has half."
+      "text": "**Wind Rotor.** Mount it on a side of a machine built high up. Below height 64 there is no wind; it gets stronger up to height 192. The 5 by 5 area in front of the rotor must be open air, and storms help (rain x1.0 and thunder x1.4 against x0.6 in clear weather). Up to 19 RF/t in clear weather, 32 in rain and 45 in a thunderstorm.\n\nRotors on the same machine or within 4 blocks of each other share the wind, so spread them out on tall towers. The Nether has no wind; the End has half."
     },
     {
       "type": "fieldframe:text",

@@ -26,23 +26,16 @@ public final class TankPortEntity extends BlockEntity {
         fluidCap = new NeoHandlers.ExposedFluids(() -> {
             TankControllerEntity c = controller();
             return c == null ? null : c.core().valve();
-        }, journal());
+        }, this::journal);
         energyCap = new NeoHandlers.ExposedEnergy(() -> {
             TankControllerEntity c = controller();
             return c == null ? null : c.core().energyInput(() -> level == null ? 0 : level.getGameTime());
-        }, journal());
+        }, this::journal);
     }
 
-    /** Transaction journal over whichever controller this port is linked to at snapshot time. */
+    /** The linked controller's one journal: all ports share it, so a cancelled transfer through several puts everything back. */
     private NeoHandlers.ChassisJournal journal() {
-        return new NeoHandlers.ChassisJournal(() -> {
-            TankControllerEntity c = controller();
-            return c == null ? null : new Object[] {c, c.core().snapshot()};
-        }, s -> {
-            if (s instanceof Object[] a && a[0] instanceof TankControllerEntity c) {
-                c.core().restore(a[1]);
-            }
-        });
+        return controller().journal();
     }
 
     private TankStructure.Part part() {

@@ -214,4 +214,25 @@ class ControllerTest {
         assertEquals("PARSE_ERROR", c.module(LocalFace.FRONT).status().code());
         assertEquals(0, c.control().read(0));
     }
+
+    /** An addon upgrade can raise the rule limit; taking it out lowers it again. */
+    @Test
+    void upgradesRaiseTheRuleLimit() {
+        TestSupport.freshRegistry();
+        var roomy = new dev.fieldframe.api.chassis.UpgradeDefinition(dev.fieldframe.api.id.FfId.of("addon", "rule_upgrade"), 0, 0, 0, 0, 0, 0, 4);
+        FieldframeRegistry.registerUpgrade(roomy);
+        SimulatedWorld w = TestSupport.world();
+        ChassisCore c = TestSupport.chassis(w);
+        FfData cfg = FieldframeRegistry.module(BuiltinModules.CONTROLLER).defaultConfig()
+                .putString("program", "when always then set ch 1 = 1\n".repeat(33));
+        c.install(LocalFace.FRONT, FieldframeRegistry.module(BuiltinModules.CONTROLLER), cfg);
+        TestSupport.run(c, w, 2);
+        assertEquals("PARSE_ERROR", c.module(LocalFace.FRONT).status().code(), "33 rules are one too many");
+        assertTrue(c.installUpgrade(0, roomy).ok());
+        TestSupport.run(c, w, 2);
+        assertEquals("RUNNING", c.module(LocalFace.FRONT).status().code());
+        assertTrue(c.removeUpgrade(0).ok());
+        TestSupport.run(c, w, 2);
+        assertEquals("PARSE_ERROR", c.module(LocalFace.FRONT).status().code());
+    }
 }

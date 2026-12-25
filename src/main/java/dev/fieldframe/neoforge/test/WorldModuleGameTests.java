@@ -161,6 +161,78 @@ public final class WorldModuleGameTests {
         });
     }
 
+    /** Blocks no machine may place in, for the tests below, and what each place event listed. */
+    private static final java.util.Set<BlockPos> NO_PLACING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.List<java.util.Set<BlockPos>> PLACED = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    static {
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent e) -> placed(e));
+    }
+
+    private static void placed(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent e) {
+        java.util.Set<BlockPos> at = new java.util.HashSet<>();
+        at.add(e.getPos().immutable());
+        if (e instanceof net.neoforged.neoforge.event.level.BlockEvent.EntityMultiPlaceEvent m) {
+            m.getReplacedBlockSnapshots().forEach(s -> at.add(s.getPos().immutable()));
+        }
+        PLACED.add(at);
+        if (at.stream().anyMatch(NO_PLACING::contains)) {
+            e.setCanceled(true);
+        }
+    }
+
+    private static ChassisBlockEntity placerWith(GameTestHelper h, BlockPos c, net.minecraft.world.item.Item item) {
+        for (int i = 1; i < 3; i++) {
+            h.setBlock(c.relative(Direction.NORTH, i).below(), Blocks.STONE);
+        }
+        ChassisBlockEntity be = chassis(h, c, Direction.NORTH);
+        be.core().lane(0).insert(McItemVariant.of(new ItemStack(item)), 1, false);
+        return be;
+    }
+
+    /** A door is two blocks, and the place event a claim or a log listens to lists both. */
+    public static void placerRecordsBothDoorBlocks(GameTestHelper h) {
+        BlockPos c = new BlockPos(3, 2, 3);
+        ChassisBlockEntity be = placerWith(h, c, Items.OAK_DOOR);
+        install(be, LocalFace.FRONT, BuiltinModules.BLOCK_PLACER, null);
+        BlockPos low = h.absolutePos(c.north());
+        h.succeedWhen(() -> {
+            h.assertBlockPresent(Blocks.OAK_DOOR, c.north());
+            h.assertBlockPresent(Blocks.OAK_DOOR, c.north().above());
+            h.assertTrue(PLACED.stream().anyMatch(s -> s.contains(low) && s.contains(low.above()) && s.size() == 2), "the event lists both halves");
+        });
+    }
+
+    /** The far half of a bed would land in a claim: nothing is placed and the bed stays in the machine. */
+    public static void placerRefusedWhenBedReachesClaim(GameTestHelper h) {
+        BlockPos c = new BlockPos(3, 2, 4);
+        refusedBed(h, c, c.north(2));
+    }
+
+    /** The near half is claimed: the bed is taken back whole, with none dropped on the ground. */
+    public static void placerRefusedBedDropsNothing(GameTestHelper h) {
+        BlockPos c = new BlockPos(3, 2, 4);
+        refusedBed(h, c, c.north());
+    }
+
+    private static void refusedBed(GameTestHelper h, BlockPos c, BlockPos claimed) {
+        BlockPos no = h.absolutePos(claimed);
+        NO_PLACING.add(no);
+        ChassisBlockEntity be = placerWith(h, c, Items.WHITE_BED);
+        install(be, LocalFace.FRONT, BuiltinModules.BLOCK_PLACER, null);
+        h.runAtTickTime(60, () -> {
+            NO_PLACING.remove(no);
+            int dropped = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(h.absolutePos(c)).inflate(4), e -> e.getItem().is(Items.WHITE_BED)).size();
+            String at = "front " + h.getBlockState(c.north()) + ", behind it " + h.getBlockState(c.north(2)) + ", in the machine "
+                    + count(be, 0, Items.WHITE_BED) + ", on the ground " + dropped + ", status " + status(be, LocalFace.FRONT);
+            h.assertTrue(h.getBlockState(c.north()).isAir() && h.getBlockState(c.north(2)).isAir(), "no bed placed: " + at);
+            h.assertTrue(count(be, 0, Items.WHITE_BED) == 1 && dropped == 0, "one bed in all: " + at);
+            h.assertTrue(status(be, LocalFace.FRONT).equals("PROTECTED"), at);
+            h.succeed();
+        });
+    }
+
     /** Crop Tender harvests ripe wheat from loot and replants a seed. */
     public static void cropTenderHarvestsAndReplants(GameTestHelper h) {
         // Tender at the edge of the field, crop at chassis height in front (vanilla crops need light >= 8).

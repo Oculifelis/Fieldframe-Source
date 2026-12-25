@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "fieldframe:text",
-      "text": "**A Grand Frame with Frame Crucibles inside is a Foundry.** It melts what you put into the frame's **Orange storage** into one molten pool that holds several metals at once (8,000 mB per crucible), and pours finished metal into the frame's **Orange tank**. Put a **Blast Chiller** with a cast on the frame to turn it into ingots, nuggets or blocks.\n\nIt needs power: 40 RF a tick per crucible keeps it heating, up to 2,000 K. A metal melts only once the pool is as hot as that metal. Ores melt to two ingots' worth."
+      "text": "**A Grand Frame with Frame Crucibles inside is a Foundry.** It melts what you put into the frame's **Orange storage** into one molten pool that holds several metals at once (8,000 mB per crucible), and pours finished metal into the frame's **Orange tank**. Put a **Blast Chiller** with a cast on the frame to turn it into ingots, nuggets or blocks.\n\nIt needs power: 40 RF a tick per crucible keeps it heating, up to 2,000 K. A metal melts only once the pool is as hot as that metal. Ores melt to two ingots' worth. Melting anything into lava costs more RF than the lava gives as fuel."
     },
     {
       "type": "fieldframe:text",

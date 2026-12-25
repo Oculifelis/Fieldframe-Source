@@ -37,8 +37,20 @@ import java.util.Map;
 public final class RecipeBridge implements RecipeSource {
     public static final int HEATER_RF_PER_TICK = 20;
 
-    private static WeakReference<RecipeMap> cachedFor = new WeakReference<>(null);
-    private static RecipeBridge cached;
+    /** One each for the server and the client, which share a game in singleplayer and would push each other out. */
+    private static final Cache SERVER = new Cache();
+    private static final Cache CLIENT = new Cache();
+
+    private static final class Cache {
+        WeakReference<RecipeMap> madeFor = new WeakReference<>(null);
+        RecipeBridge bridge;
+
+        void clear() {
+            madeFor = new WeakReference<>(null);
+            bridge = null;
+        }
+    }
+
     private static long generation = 1;
     private static volatile RecipeMap clientRecipes;
 
@@ -53,8 +65,8 @@ public final class RecipeBridge implements RecipeSource {
     }
 
     public static synchronized void invalidate() {
-        cachedFor = new WeakReference<>(null);
-        cached = null;
+        SERVER.clear();
+        CLIENT.clear();
         generation++;
     }
 
@@ -72,12 +84,13 @@ public final class RecipeBridge implements RecipeSource {
         if (map == null) {
             return new RecipeBridge(Map.of(), List.of(), 0);
         }
-        if (cached == null || cachedFor.get() != map) {
-            boolean server = level.getServer() != null && !level.isClientSide();
-            cached = build(map, level.registryAccess(), server);
-            cachedFor = new WeakReference<>(map);
+        boolean server = level.getServer() != null && !level.isClientSide();
+        Cache c = server ? SERVER : CLIENT;
+        if (c.bridge == null || c.madeFor.get() != map) {
+            c.bridge = build(map, level.registryAccess(), server);
+            c.madeFor = new WeakReference<>(map);
         }
-        return cached;
+        return c.bridge;
     }
 
     @Override

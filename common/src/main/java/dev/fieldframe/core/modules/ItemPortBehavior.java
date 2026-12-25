@@ -48,7 +48,7 @@ public final class ItemPortBehavior implements ModuleBehavior {
         }
         int batch = (int) Math.min(ctx.config().number("batch"), ctx.itemBudget().remaining());
         if (batch <= 0) {
-            ctx.setStatus(Statuses.working("budget"));
+            // this tick's item share is used up: keep the last status rather than show a raw word
             return;
         }
         ItemFilter filter = ctx.config().itemFilter("filter");

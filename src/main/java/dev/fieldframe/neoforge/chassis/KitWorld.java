@@ -82,6 +82,11 @@ public final class KitWorld implements ChassisWorld {
         return base.fuelRemainder(v);
     }
 
+    @Override
+    public ItemVariant foodRemainder(ItemVariant v) {
+        return base.foodRemainder(v);
+    }
+
     /** Every face sees what the carrier's head sees. */
     @Override
     public boolean canSeeSky(LocalFace face) {

@@ -335,6 +335,7 @@ public final class BuiltinModules {
                 .binding(BindingSpec.signalOut("running"))
                 .tunable(TunableSpec.of("steam_per_tick", 1, 1_000, 20, "mB/t"))
                 .tunable(TunableSpec.of("burn_divisor", 0.25, 64, 4, "x"))
+                .tunable(TunableSpec.of("bucket_max_ticks", 1, 100_000, 625, "ticks"))
                 .tunable(TunableSpec.of("heat_kelvin", 300, 10_000, 600, "K"))
                 .tunable(TunableSpec.of("heat_factor", 0, 1, 0.25, "x"))
                 .behavior(d -> new dev.fieldframe.core.modules.power.HeatPower.Boiler())

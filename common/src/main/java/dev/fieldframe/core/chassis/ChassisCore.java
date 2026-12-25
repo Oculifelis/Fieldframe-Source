@@ -63,6 +63,8 @@ public final class ChassisCore {
     private ItemLane[] lanes = new ItemLane[ChassisSpec.ITEM_LANES];
     private FluidReservoir[] tanks = new FluidReservoir[ChassisSpec.FLUID_LANES];
     private EnergyBuffer energy;
+    /** The platform's rollback journal for the stores above; bolted parts use the lead's, like the stores. */
+    private Object[] storesJournal = new Object[1];
     private ControlBus control = new ControlBus();
     private BoltGroup group;
     /** The stores belong to someone else (a bolted machine's lead or a frame hub): saved empty here. */
@@ -291,6 +293,7 @@ public final class ChassisCore {
         lanes = lead.lanes;
         tanks = lead.tanks;
         energy = lead.energy;
+        storesJournal = lead.storesJournal;
         control = lead.control;
     }
 
@@ -306,6 +309,7 @@ public final class ChassisCore {
             tanks[i] = new FluidReservoir(String.valueOf((char) ('A' + i)), caps.fluid());
         }
         energy = new EnergyBuffer(caps.energy());
+        storesJournal = new Object[1];
         control = new ControlBus();
         rewireOwnStores();
     }
@@ -1284,33 +1288,80 @@ public final class ChassisCore {
 
     /**
      * Copies all resource state reachable through exposed faces (lanes, reservoirs, RF buffer and the shared
-     * budgets) so a platform transaction journal can roll back both contents and accounting on abort.
+     * budgets, and each module's own transfer counters) so a platform transaction journal can roll back both contents and accounting on abort.
      */
     public Object snapshotResources() {
-        Object[] s = new Object[11];
-        for (int i = 0; i < 3; i++) {
-            s[i] = lanes[i].snapshot();
-            s[3 + i] = tanks[i].snapshot();
-        }
-        s[6] = energy.snapshot();
-        s[7] = itemBudget.snapshot();
-        s[8] = fluidBudget.snapshot();
-        s[9] = energyInBudget.snapshot();
-        s[10] = energyOutBudget.snapshot();
-        return s;
+        return new Object[]{snapshotStores(lanes, tanks, energy), snapshotAccounting()};
     }
 
     public void restoreResources(Object snapshot) {
         Object[] s = (Object[]) snapshot;
-        for (int i = 0; i < 3; i++) {
-            lanes[i].restore(s[i]);
-            tanks[i].restore(s[3 + i]);
+        ((Runnable) s[0]).run();
+        restoreAccounting(s[1]);
+    }
+
+    /**
+     * The one journal of the stores this chassis works from, made by {@code maker} the first time it is asked for. All
+     * parts of a bolted machine get the same one: with a journal each, an abort would put back the parts' snapshots one
+     * after another and the last, taken after the other parts had already moved something, would win. {@code maker}
+     * gets the function that takes a snapshot; running the snapshot puts the contents back.
+     */
+    @SuppressWarnings("unchecked")
+    public <T> T storesJournal(java.util.function.Function<java.util.function.Supplier<Runnable>, T> maker) {
+        if (storesJournal[0] == null) {
+            ItemLane[] l = lanes;
+            FluidReservoir[] t = tanks;
+            EnergyBuffer e = energy;
+            storesJournal[0] = maker.apply(() -> snapshotStores(l, t, e));
         }
-        energy.restore((long[]) s[6]);
-        itemBudget.restore((long[]) s[7]);
-        fluidBudget.restore((long[]) s[8]);
-        energyInBudget.restore((long[]) s[9]);
-        energyOutBudget.restore((long[]) s[10]);
+        return (T) storesJournal[0];
+    }
+
+    private static Runnable snapshotStores(ItemLane[] lanes, FluidReservoir[] tanks, EnergyBuffer energy) {
+        Object[] s = new Object[6];
+        for (int i = 0; i < 3; i++) {
+            s[i] = lanes[i].snapshot();
+            s[3 + i] = tanks[i].snapshot();
+        }
+        long[] rf = energy.snapshot();
+        return () -> {
+            for (int i = 0; i < 3; i++) {
+                lanes[i].restore(s[i]);
+                tanks[i].restore(s[3 + i]);
+            }
+            energy.restore(rf);
+        };
+    }
+
+    /** The part of the resource state that is this chassis' own even when bolted: budgets and transfer counters. */
+    public Object snapshotAccounting() {
+        Object[] s = new Object[5];
+        s[0] = itemBudget.snapshot();
+        s[1] = fluidBudget.snapshot();
+        s[2] = energyInBudget.snapshot();
+        s[3] = energyOutBudget.snapshot();
+        Object[] counters = new Object[faces.length];
+        for (int i = 0; i < faces.length; i++) {
+            if (faces[i] != null && faces[i].behavior instanceof TransferCounters t) {
+                counters[i] = t.snapshotCounters();
+            }
+        }
+        s[4] = counters;
+        return s;
+    }
+
+    public void restoreAccounting(Object snapshot) {
+        Object[] s = (Object[]) snapshot;
+        itemBudget.restore((long[]) s[0]);
+        fluidBudget.restore((long[]) s[1]);
+        energyInBudget.restore((long[]) s[2]);
+        energyOutBudget.restore((long[]) s[3]);
+        Object[] counters = (Object[]) s[4];
+        for (int i = 0; i < faces.length; i++) {
+            if (counters[i] != null && faces[i] != null && faces[i].behavior instanceof TransferCounters t) {
+                t.restoreCounters((long[]) counters[i]);
+            }
+        }
     }
 
     // ------------------------------------------------------------------ persistence
@@ -1829,6 +1880,18 @@ public final class ChassisCore {
         @Override
         public ChassisView chassis() {
             return new ChassisView() {
+                @Override
+                public int extraControllerRules() {
+                    int extra = 0;
+                    for (FfId id : upgrades) {
+                        UpgradeDefinition u = id == null ? null : FieldframeRegistry.upgrade(id);
+                        if (u != null) {
+                            extra += u.extraControllerRules();
+                        }
+                    }
+                    return extra;
+                }
+
                 @Override
                 public long itemCount(int lane) {
                     return lane < 0 || lane > 2 ? 0 : lanes[lane].totalCount();

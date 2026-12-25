@@ -207,8 +207,10 @@ public final class VerificationGameTests {
         FakePlayer fp = fake(h, new BlockPos(1, 1, 3));
         Cow cow = h.spawn(EntityType.COW, new BlockPos(5, 1, 3));
         cow.setNoAi(true);
-        double z0 = cow.getZ();
+        net.minecraft.world.phys.Vec3 start = cow.position();
         float hp0 = cow.getHealth();
+        // The pulse picks a random spot up to 5 blocks away and 5 up, past the test's barriers and into its neighbors.
+        fillLandingSpace(h, Blocks.STONE);
         fp.setItemSlot(EquipmentSlot.CHEST, armor("ender_alloy_fluid_chestplate", Flora.Fluid.REDSTONE, 1000, Flora.Fluid.COAL, 1000,
                 Flora.Fluid.BLAZING, 1000, Flora.Fluid.GELID, 1000, Flora.Fluid.ENDER, 1000));
         // A pulse hits a random creature within range: leftovers from earlier tests would draw it away from the cow.
@@ -222,8 +224,22 @@ public final class VerificationGameTests {
         h.assertTrue(cow.getHealth() < hp0, "damaging pulse");
         h.assertTrue(cow.isOnFire(), "igniting pulse");
         h.assertTrue(cow.hasEffect(MobEffects.SLOWNESS), "slowness pulse");
-        h.assertTrue(cow.getZ() != z0 || cow.getY() > h.absolutePos(new BlockPos(5, 1, 3)).getY(), "teleport pulse moved the cow");
+        h.assertTrue(cow.position().equals(start), "a teleport pulse with no room at the other end leaves the cow, at " + cow.position());
+        // With the landing space open the same pulse moves a cow up 5. A fresh cow: this armor blows up a burning target.
+        cow.discard();
+        fillLandingSpace(h, Blocks.AIR);
+        Cow second = h.spawn(EntityType.COW, new BlockPos(5, 1, 3));
+        second.setNoAi(true);
+        FloraEvents.tickPlayer(fp, ALWAYS, 1);
+        h.assertTrue(second.getY() == start.y + 5, "teleport pulse moved the cow, " + start + " -> " + second.position());
         h.succeed();
+    }
+
+    /** Every block a cow at (5, 1, 3) can touch after a teleport pulse. */
+    private static void fillLandingSpace(GameTestHelper h, net.minecraft.world.level.block.Block block) {
+        for (BlockPos p : BlockPos.betweenClosed(-1, 6, -3, 11, 7, 9)) {
+            h.setBlock(p, block);
+        }
     }
 
     public static void floraSelfCombustionBreaksNoBlocks(GameTestHelper h) {
@@ -360,8 +376,8 @@ public final class VerificationGameTests {
     // ------------------------------------------------------------------ FLORA: key actions
 
     public static void floraKeyActions(GameTestHelper h) {
-        // Blink: look at a pillar 4 blocks east at eye height; land on top of the block hit.
-        for (int y = 0; y <= 3; y++) {
+        // Blink: look at a pillar 4 blocks east, its top block at eye height; land on top of the block hit.
+        for (int y = 0; y <= 2; y++) {
             h.setBlock(new BlockPos(5, y, 3), Blocks.STONE);
         }
         h.setBlock(new BlockPos(1, 0, 3), Blocks.STONE);
@@ -372,6 +388,22 @@ public final class VerificationGameTests {
         double x0 = fp.getX();
         FloraEvents.keyAction(fp, FloraEvents.KEY_BLINK_OR_SINK);
         h.assertTrue(fp.getX() > x0 + 2, "blink moved the player east, x " + x0 + " -> " + fp.getX());
+        h.assertTrue(fp.blockPosition().equals(h.absolutePos(new BlockPos(5, 3, 3))), "blink landed on top of the pillar, at " + fp.blockPosition());
+        // Back at the start with the same pillar in view, a second press inside the cooldown does nothing.
+        BlockPos start = h.absolutePos(new BlockPos(1, 1, 3));
+        fp.setPos(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
+        double x1 = fp.getX();
+        FloraEvents.keyAction(fp, FloraEvents.KEY_BLINK_OR_SINK);
+        h.assertTrue(fp.getX() == x1, "no blink during the cooldown, x " + x1 + " -> " + fp.getX());
+        // One block taller: the space above the block hit is stone, so a fresh wearer stays put instead of ending up in the wall.
+        h.setBlock(new BlockPos(5, 3, 3), Blocks.STONE);
+        FakePlayer walled = fake(h, new BlockPos(1, 1, 3));
+        walled.setYRot(-90);
+        walled.setXRot(0);
+        walled.setItemSlot(EquipmentSlot.CHEST, armor("ender_alloy_fluid_chestplate", Flora.Fluid.ENDER, 1000));
+        double x2 = walled.getX();
+        FloraEvents.keyAction(walled, FloraEvents.KEY_BLINK_OR_SINK);
+        h.assertTrue(walled.getX() == x2, "no blink into a wall, x " + x2 + " -> " + walled.getX());
         // Sink: standing on a floor with a 2-block gap and solid ground below.
         h.setBlock(new BlockPos(3, 3, 1), Blocks.STONE);
         h.setBlock(new BlockPos(3, 0, 1), Blocks.STONE);

@@ -359,4 +359,37 @@ class ThermalMachinesTest {
             FieldframeEvents.unregisterOwner(owner);
         }
     }
+
+    @Test
+    void foodEngineGivesTheBowlBack() {
+        ItemVariant stew = ItemVariant.Simple.of("minecraft:mushroom_stew");
+        ItemVariant bowl = ItemVariant.Simple.of("minecraft:bowl");
+        w.foods.put(stew.id(), 6);
+        w.fuelRemainders.put(stew.id(), bowl);
+        c.energy().extract(c.energy().stored(), false);
+        install(LocalFace.TOP, BuiltinModules.FOOD_ENGINE);
+        c.lane(2).insert(stew, 1, false);
+        TestSupport.run(c, w, 5);
+        assertEquals(0, c.lane(2).countOf(stew));
+        assertEquals(1, c.lane(2).countOf(bowl));
+    }
+
+    /** A big pack's table is larger than any one file may be, and still has to reach the players. */
+    @Test
+    void largeFuelTablesReachTheClient() {
+        StringBuilder sb = new StringBuilder("{\"fuels\":[");
+        for (int i = 0; i < 9_000; i++) {
+            sb.append(i == 0 ? "" : ",").append("{\"engine\":\"fieldframe:gem_engine\",\"item\":\"pack:gem_").append(i).append("\",\"rf\":10}");
+        }
+        String json = sb.append("]}").toString();
+        assertTrue(json.length() > dev.fieldframe.api.data.FfJson.DEFAULT_MAX_CHARS);
+        try {
+            assertTrue(Fuels.acceptSync(json));
+            assertEquals(9_000, Fuels.all().size());
+            assertFalse(Fuels.acceptSync("not json"), "a bad table is reported");
+            assertEquals(9_000, Fuels.all().size(), "and changes nothing");
+        } finally {
+            Fuels.load(Map.of());
+        }
+    }
 }

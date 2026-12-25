@@ -5,6 +5,7 @@ import dev.fieldframe.api.face.LocalFace;
 import dev.fieldframe.api.id.FfId;
 import dev.fieldframe.api.process.MachineData;
 import dev.fieldframe.api.resource.FluidVariant;
+import dev.fieldframe.api.resource.ItemVariant;
 import dev.fieldframe.api.world.WorkTarget;
 import dev.fieldframe.api.world.WorldPos;
 import dev.fieldframe.core.chassis.ChassisCore;
@@ -226,6 +227,100 @@ class PowerGeneratorsTest {
         assertEquals(4_000 - 2_000, c.tank(0).amountOf(WATER));
     }
 
+    /** Steam one fuel item gives on a chassis of the given tier level, with the steam tank emptied every tick. */
+    private double steamPerItem(int level, ItemVariant fuel, int items) {
+        c = TestSupport.chassis(w);
+        for (int i = 1; i <= level; i++) {
+            assertTrue(c.upgradeTier(FieldframeRegistry.tierAt(i)).ok());
+        }
+        install(LocalFace.BOTTOM, HeatPower.BOILER);
+        long steam = 0;
+        int left = items;
+        for (int i = 0; i < 4_000; i++) {
+            if (left > 0 && c.lane(2).countOf(fuel) == 0) {
+                left -= (int) c.lane(2).insert(fuel, 1, false);
+            }
+            c.tank(0).fill(WATER, 1_000, false);
+            TestSupport.run(c, w, 1);
+            steam += c.tank(1).drain(STEAM, c.tank(1).amountOf(STEAM), false);
+        }
+        assertEquals(0, left, "all fuel was taken");
+        return steam / (double) items;
+    }
+
+    @Test
+    void boilerFuelGivesTheSameSteamOnEveryTier() {
+        for (int level = 0; level <= 4; level++) {
+            assertEquals(8_000, steamPerItem(level, COAL, 5), 40, "coal, tier level " + level);
+        }
+    }
+
+    /** A Boiler held back by its water or its steam room burns fuel only for the steam it makes. */
+    @Test
+    void aSlowedBoilerGetsTheSameSteamFromItsFuel() {
+        for (boolean shortOfWater : new boolean[] {true, false}) {
+            c = TestSupport.chassis(w);
+            install(LocalFace.BOTTOM, HeatPower.BOILER);
+            c.lane(2).insert(COAL, 1, false);
+            if (!shortOfWater) {
+                c.tank(1).fill(STEAM, c.tank(1).capacity(), false);
+            }
+            long steam = 0;
+            for (int i = 0; i < 40_000; i++) {
+                c.tank(0).fill(WATER, shortOfWater ? 1 : 1_000, false);
+                TestSupport.run(c, w, 1);
+                steam += c.tank(1).drain(STEAM, shortOfWater ? 1_000 : 1, false);
+            }
+            // The full tank to begin with was not made by this coal.
+            long made = shortOfWater ? steam : steam + c.tank(1).amountOf(STEAM) - c.tank(1).capacity();
+            assertEquals(8_000, made, 40, shortOfWater ? "short of water" : "short of steam room");
+        }
+    }
+
+    @Test
+    void lavaBucketInTheBoilerMatchesTheFuelEngine() {
+        ItemVariant lava = ItemVariant.Simple.of("minecraft:lava_bucket");
+        w.fuels.put(lava.id(), 20_000);
+        w.fuelRemainders.put(lava.id(), ItemVariant.Simple.of("minecraft:bucket"));
+        double rfPerSteam = FieldframeRegistry.tunable(FieldframeRegistry.module(HeatPower.STEAM_TURBINE), "rf_per_mb");
+        var engine = FieldframeRegistry.module(BuiltinModules.FUEL_ENGINE);
+        double engineRf = FieldframeRegistry.tunable(engine, "rf_per_tick") * FieldframeRegistry.tunable(engine, "bucket_max_ticks");
+        assertEquals(50_000, engineRf);
+        for (int level = 0; level <= 4; level++) {
+            assertEquals(engineRf, steamPerItem(level, lava, 3) * rfPerSteam, 250, "lava, tier level " + level);
+        }
+    }
+
+    /** Lava is a fuel, so it must never be worth more RF than melting a block into it took. */
+    @Test
+    void meltingIntoLavaCostsMoreThanTheLavaGives() throws Exception {
+        List<String> editions = List.of("forge-1.20.1", "neoforge-1.21.1", "neoforge-26.1.2", "neoforge-26.2", "neoforge-26.3");
+        for (String edition : editions) {
+            java.nio.file.Path data = java.nio.file.Path.of("..", edition, "src", "generated", "resources", "data", "fieldframe");
+            double rfPerMb = 0;
+            for (var el : json(data.resolve("fieldframe/fuels/fluid_engine.json")).getAsJsonArray("fuels")) {
+                var o = el.getAsJsonObject();
+                if (o.has("fluid") && o.get("fluid").getAsString().equals("minecraft:lava")) {
+                    rfPerMb = o.get("rf_per_mb").getAsDouble();
+                }
+            }
+            assertEquals(50, rfPerMb, edition);
+            for (String item : List.of("cobblestone", "stone", "netherrack", "magma_block", "obsidian")) {
+                var r = json(data.resolve(edition.equals("forge-1.20.1") ? "recipes" : "recipe").resolve("melting/" + item + ".json"));
+                double worth = r.getAsJsonObject("fluid_result").get("amount").getAsLong() * rfPerMb;
+                for (var tier : FieldframeRegistry.tiers()) {
+                    long ticks = Math.max(1, Math.round(r.get("duration").getAsInt() / tier.speed()));
+                    long cost = ticks * Math.round(r.get("energy").getAsInt() * tier.speed());
+                    assertTrue(cost > worth, edition + " " + item + " on " + tier.id() + ": costs " + cost + ", gives " + worth);
+                }
+            }
+        }
+    }
+
+    private static com.google.gson.JsonObject json(java.nio.file.Path p) throws java.io.IOException {
+        return com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(p)).getAsJsonObject();
+    }
+
     @Test
     void handCrankTurnsOnlyWhileUsedAndNeverFasterThanHeld() {
         install(LocalFace.TOP, dev.fieldframe.core.modules.power.HandCrank.ID);
@@ -329,5 +424,19 @@ class PowerGeneratorsTest {
         }
         assertEquals("WIND_SHARED", c2.module(LocalFace.LEFT).status().code());
         assertEquals("WIND_SHARED", c.module(LocalFace.LEFT).status().code());
+    }
+
+    @Test
+    void rotorsOnOneMachineShareTheWind() {
+        w.pos = new WorldPos("minecraft:overworld", 0, 192, 0);
+        install(LocalFace.LEFT, WindRotor.ID);
+        rfDrained(201);
+        long one = rfDrained(100);
+        install(LocalFace.RIGHT, WindRotor.ID);
+        rfDrained(201);
+        long two = rfDrained(100);
+        assertEquals(one, two, one * 0.06, "two rotors on one machine make what one makes");
+        assertEquals("WIND_SHARED", c.module(LocalFace.LEFT).status().code());
+        assertEquals("WIND_SHARED", c.module(LocalFace.RIGHT).status().code());
     }
 }

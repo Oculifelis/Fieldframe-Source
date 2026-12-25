@@ -191,11 +191,13 @@ public final class HeatPower {
     /**
      * Boiler: turns water from its {@code water} tank (Orange) into steam in its {@code steam} tank (Green). Heat comes
      * from the block in front when it is at least {@code heat_kelvin} (lava, magma), otherwise from burning furnace fuel
-     * from {@code fuel} (Purple): burn time / {@code burn_divisor} ticks per item, like the Fuel Engine. It never burns
-     * fuel without water to boil and room for the steam.
+     * from {@code fuel} (Purple): burn time / {@code burn_divisor} ticks per item, like the Fuel Engine, with bucket fuels
+     * capped at {@code bucket_max_ticks}. Those ticks are at the base steam rate: a faster chassis burns the item faster
+     * and gets the same steam out of it. It never burns fuel without water to boil and room for the steam.
      */
     public static final class Boiler implements ModuleBehavior {
-        private int burnLeft;
+        /** Base-rate ticks left. Goes a little below 0 when a fast tick outruns the item; the next item pays that back. */
+        private double burnLeft;
         private int burnTotal;
         private long nextCheck;
         private boolean hotFront;
@@ -207,7 +209,7 @@ public final class HeatPower {
 
         @Override
         public double progress() {
-            return burnTotal <= 0 ? 0 : burnLeft / (double) burnTotal;
+            return burnTotal <= 0 ? 0 : Math.max(0, Math.min(1, burnLeft / burnTotal));
         }
 
         @Override
@@ -230,7 +232,8 @@ public final class HeatPower {
             }
             FluidVariant w = ctx.world().fluidVariant(WATER);
             FluidVariant s = ctx.world().fluidVariant(STEAM);
-            double rate = ctx.tunable("steam_per_tick") * ctx.chassisSpeed();
+            double baseRate = ctx.tunable("steam_per_tick");
+            double rate = baseRate * ctx.chassisSpeed();
             // A hot block boils slower than a fire: free steam is a trickle, fuel is the fast route.
             boolean onHeat = hotFront && burnLeft <= 0;
             long want = Math.max(1, Math.round(onHeat ? rate * ctx.tunable("heat_factor") : rate));
@@ -240,13 +243,21 @@ public final class HeatPower {
                 ctx.sleep(20);
                 return;
             }
-            if (!onHeat && burnLeft <= 0 && !refuel(ctx)) {
-                return;
+            while (!onHeat && burnLeft <= 0) {
+                if (!refuel(ctx)) {
+                    return;
+                }
             }
             long drained = water.drain(w, amount, false);
+            if (drained <= 0) {
+                ctx.setStatus(Statuses.noFluid(ctx.bindingLabel("water")));
+                ctx.sleep(20);
+                return;
+            }
             steam.fill(s, drained, false);
             if (!onHeat) {
-                burnLeft--;
+                // Fuel pays for the steam made, also when little water or room slows the Boiler down.
+                burnLeft -= drained / baseRate;
             }
             ctx.emit("running", 15);
             ctx.setStatus(Status.of(onHeat ? "BOILING_ON_HEAT" : "BOILING", Status.Severity.WORKING, String.valueOf(drained)));
@@ -276,7 +287,10 @@ public final class HeatPower {
                     ctx.spill(remainder, 1);
                 }
                 burnTotal = Math.max(1, (int) Math.round(burn / divisor));
-                burnLeft = burnTotal;
+                if (remainder != null) {
+                    burnTotal = Math.min(burnTotal, (int) Math.round(ctx.tunable("bucket_max_ticks")));
+                }
+                burnLeft += burnTotal;
                 return true;
             }
             ctx.setStatus(Status.of("NO_HEAT", Status.Severity.IDLE, ctx.bindingLabel("fuel")));
@@ -286,18 +300,18 @@ public final class HeatPower {
 
         @Override
         public String detail() {
-            return hotFront ? "heated" : burnLeft > 0 ? burnLeft + "t left" : "cold";
+            return hotFront ? "heated" : burnLeft > 0 ? (long) Math.ceil(burnLeft) + "t left" : "cold";
         }
 
         @Override
         public FfData save() {
-            return new FfData().putInt("burnLeft", burnLeft).putInt("burnTotal", burnTotal);
+            return new FfData().putDouble("burnLeft", burnLeft).putInt("burnTotal", burnTotal);
         }
 
         @Override
         public void load(FfData d) {
             burnTotal = d.getIntClamped("burnTotal", 0, 0, 1_000_000);
-            burnLeft = d.getIntClamped("burnLeft", 0, 0, burnTotal);
+            burnLeft = Math.max(-100, Math.min(burnTotal, d.getDouble("burnLeft", 0)));
         }
     }
 
