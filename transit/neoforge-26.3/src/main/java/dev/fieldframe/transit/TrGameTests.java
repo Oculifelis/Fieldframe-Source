@@ -86,6 +86,7 @@ public final class TrGameTests {
                 {"picked_stop_gone_is_refused", "100"},
                 {"panel_dust_leaves_the_mouth_open", "100"},
                 {"claimed_block_stops_curve", "40"},
+                {"block_drops_can_be_blown_up", "40"},
         };
         FUNCTIONS.register(tests[0][0], () -> TrGameTests::pigRides);
         FUNCTIONS.register(tests[1][0], () -> TrGameTests::playerRightClicks);
@@ -110,6 +111,7 @@ public final class TrGameTests {
         FUNCTIONS.register(tests[20][0], () -> TrGameTests::pickedStopGone);
         FUNCTIONS.register(tests[21][0], () -> TrGameTests::panelDustLeavesMouthOpen);
         FUNCTIONS.register(tests[22][0], () -> TrGameTests::claimedBlockStopsCurve);
+        FUNCTIONS.register(tests[23][0], () -> TrGameTests::blockDropsCanBeBlownUp);
         FUNCTIONS.register(bus);
         bus.addListener((RegisterGameTestsEvent event) -> {
             Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(id("default"), new TestEnvironmentDefinition.AllOf(List.of()));
@@ -808,5 +810,37 @@ public final class TrGameTests {
     private static void place(GameTestHelper h, Player p, BlockPos against, Direction face) {
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TrContent.TUBE_ITEM.get()));
         click(h, p, against, face);
+    }
+
+    /** Every loot table of ours drops its block when broken by hand and nothing in a blast far too big to survive. */
+    private static void blockDropsCanBeBlownUp(GameTestHelper h) {
+        int seen = 0;
+        for (net.minecraft.world.level.block.Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            var key = block.getLootTable();
+            if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Transit.MOD_ID) || key.isEmpty()) {
+                continue;
+            }
+            var table = h.getLevel().getServer().reloadableRegistries().getLootTable(key.get());
+            if (table == net.minecraft.world.level.storage.loot.LootTable.EMPTY) {
+                continue;
+            }
+            seen++;
+            h.assertTrue(!roll(h, block, table, 0).isEmpty(), key.get().identifier() + " drops nothing when broken");
+            h.assertTrue(roll(h, block, table, 1.0e9f).isEmpty(), key.get().identifier() + " still drops after a huge explosion");
+        }
+        h.assertTrue(seen == 2, "2 block loot tables loaded, found " + seen);
+        h.succeed();
+    }
+
+    private static List<ItemStack> roll(GameTestHelper h, net.minecraft.world.level.block.Block block,
+            net.minecraft.world.level.storage.loot.LootTable table, float explosionRadius) {
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(h.getLevel())
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(BlockPos.ZERO)))
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, ItemStack.EMPTY)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_STATE, block.defaultBlockState());
+        if (explosionRadius > 0) {
+            params.withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.EXPLOSION_RADIUS, explosionRadius);
+        }
+        return table.getRandomItems(params.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.BLOCK));
     }
 }
